@@ -336,12 +336,44 @@
       lt = STD.t; lu = STD.u;
       if (!pm) {
         const ok = x => isNak(x) || parseList(x).length > 1;
-        const b = await exch(p, 'QMCHGCR', ok); if (!isNak(b)) lt = parseList(b);
-        const c = await exch(p, 'QMUCHGCR', ok); if (!isNak(c)) lu = parseList(c);
+        try { const b = await exch(p, 'QMCHGCR', ok); if (!isNak(b)) lt = parseList(b); } catch (e) { }
+        try { const c = await exch(p, 'QMUCHGCR', ok); if (!isNak(c)) lu = parseList(c); } catch (e) { }
       }
     }
     d.amp = { ...v, lt, lu };
     return d.amp;
+  }
+  // Основной путь: прошивка сама публикует токи в select/max_…_charging_current/state (значение из инвертора)
+  // и принимает команду в …/command. Консоль — запасной вариант, если этих топиков нет.
+  const AMP_SEL = { t: 'max_charging_current', u: 'max_utility_charging_current' };
+  const AMP_OPT = {
+    pi: { t: STD.t, u: STD.u },
+    pm: { t: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120], u: [2, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100] }
+  };
+  function ampFromSel(d, pm) {
+    const g = k => { const m = /^(\d+)\s*A$/.exec(d.sel[AMP_SEL[k]] || ''); return m ? +m[1] : null; };
+    const t = g('t'), u = g('u'), o = AMP_OPT[pm ? 'pm' : 'pi'];
+    return t === null && u === null ? null : { t, u, lt: o.t, lu: o.u, sel: true };
+  }
+  // пришло новое значение тока — обновить поля (список не перерисовываем, если ничего не изменилось)
+  function ampSync(dv) {
+    const d = st(dv.p), v = ampFromSel(d, dv.t === 'pm');
+    if (!v || ampBusy || cfg.demo) return;
+    if (d.amp && d.amp.sel && d.amp.t === v.t && d.amp.u === v.u) return;
+    d.amp = v; d.ampMsg = '';
+    if (dv === dev() && view === 'ctl') renderAmps();
+  }
+  async function ampSetSel(p, pm, k, n) {
+    const d = st(p);
+    if (pub(`select/${AMP_SEL[k]}/command`, n + ' A') === false) throw new Error('to');
+    // прошивка перечитывает настройки инвертора не сразу — ждём подтверждения до 45 с
+    for (let i = 0; i < 90; i++) {
+      await new Promise(f => setTimeout(f, 500));
+      const v = ampFromSel(d, pm);
+      if (v && v[k] === n) { d.amp = v; return T('amp_ok').replace('{v}', n); }
+    }
+    d.amp = ampFromSel(d, pm);
+    return T('amp_diff').replace('{v}', d.amp && d.amp[k] !== null ? d.amp[k] : '—');
   }
   async function ampRun(fn) {
     if (ampBusy) return;
@@ -351,11 +383,16 @@
     catch (e) { d.ampMsg = T(e.message === 'bad' ? 'amp_bad' : 'amp_to'); if (e.message === 'bad' || e.message === 'to') d.amp = null; }
     ampBusy = false; renderAmps();
   }
-  const ampLoad = () => ampRun(async (p, pm) => { await ampRead(p, pm); });
+  const ampLoad = () => ampRun(async (p, pm) => {
+    const v = cfg.demo ? null : ampFromSel(st(p), pm);
+    if (v) { st(p).amp = v; return ''; }
+    await ampRead(p, pm);
+  });
   async function ampSet(k, n) {
     const p0 = dev().p;
     if (!await ask(T('amp_q').replace('{n}', T('amp_' + k)).replace('{v}', n)) || dev().p !== p0) { renderAmps(); return; }
     await ampRun(async (p, pm) => {
+      if (!cfg.demo && ampFromSel(st(p), pm)) return ampSetSel(p, pm, k, n);
       const z = (x, l) => String(x).padStart(l, '0');
       let a;
       if (pm) a = await exch(p, `W ${k === 't' ? 5022 : 5024} ${n}`, () => true);
@@ -373,8 +410,8 @@
   function renderAmps() {
     const d = st(dev().p), a = d.amp;
     $('amps').innerHTML = [['u', 'lu'], ['t', 'lt']].map(([k, l]) => {
-      const o = a ? [...new Set([...a[l], a[k]])].sort((x, y) => x - y) : [];
-      return `<label class="amp"><span>${esc(T('amp_' + k))}</span><select class="in" data-amp="${k}"${!a || ampBusy ? ' disabled' : ''}>${a ? o.map(n => `<option value="${n}"${n === a[k] ? ' selected' : ''}>${n} A</option>`).join('') : '<option>—</option>'}</select></label>`;
+      const has = a && a[k] !== null, o = a ? [...new Set([...a[l], ...(has ? [a[k]] : [])])].sort((x, y) => x - y) : [];
+      return `<label class="amp"><span>${esc(T('amp_' + k))}</span><select class="in" data-amp="${k}"${!a || ampBusy ? ' disabled' : ''}>${a ? (has ? '' : '<option value="" selected disabled>—</option>') + o.map(n => `<option value="${n}"${n === a[k] ? ' selected' : ''}>${n} A</option>`).join('') : '<option>—</option>'}</select></label>`;
     }).join('');
     $('ampread').disabled = ampBusy;
     $('ampmsg').textContent = d.ampMsg || '';
@@ -423,7 +460,7 @@
       if (r === 'state') { try { d.j = JSON.parse(msg); d.ts = Date.now(); } catch (e) { } }
       else if (r === 'status') d.on = msg;
       else if (parts[0] === 'sensor' && parts[2] === 'state') d.s[parts[1]] = num(msg);
-      else if (parts[0] === 'select' && parts[2] === 'state') d.sel[parts[1]] = msg;
+      else if (parts[0] === 'select' && parts[2] === 'state') { d.sel[parts[1]] = msg; if (/charging_current$/.test(parts[1])) ampSync(dv); }
       else if (r === 'text_sensor/command_answer/state') { d.ans = msg; if (wait && wait.p === p && msg) wait.f(msg); }
       if (dv === dev()) render();
     }
