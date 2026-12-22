@@ -1,5 +1,5 @@
 // Solar Flow — офлайн-кэш оболочки приложения. При изменении файлов увеличьте VER.
-const VER = 'sf-v5';
+const VER = 'sf-v6';
 const FILES = ['./', 'index.html', 'app.js', 'mqtt.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

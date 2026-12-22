@@ -347,11 +347,13 @@
   // и принимает команду в …/command. Консоль — запасной вариант, если этих топиков нет.
   const AMP_SEL = { t: 'max_charging_current', u: 'max_utility_charging_current' };
   const AMP_OPT = {
-    pi: { t: STD.t, u: STD.u },
+    pi: { t: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100], u: [2, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100] },
     pm: { t: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120], u: [2, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100] }
   };
   function ampFromSel(d, pm) {
-    const g = k => { const m = /^(\d+)\s*A$/.exec(d.sel[AMP_SEL[k]] || ''); return m ? +m[1] : null; };
+    // прошивки 1.1+: точное значение в JSON <p>/state; иначе — состояние списка
+    const J = { t: 'chg_max_a', u: 'chg_ac_max_a' };
+    const g = k => { const j = num(d.j[J[k]]); if (j !== null) return j; const m = /^(\d+)\s*A$/.exec(d.sel[AMP_SEL[k]] || ''); return m ? +m[1] : null; };
     const t = g('t'), u = g('u'), o = AMP_OPT[pm ? 'pm' : 'pi'];
     return t === null && u === null ? null : { t, u, lt: o.t, lu: o.u, sel: true };
   }
@@ -366,8 +368,8 @@
   async function ampSetSel(p, pm, k, n) {
     const d = st(p);
     if (pub(`select/${AMP_SEL[k]}/command`, n + ' A') === false) throw new Error('to');
-    // прошивка перечитывает настройки инвертора не сразу — ждём подтверждения до 45 с
-    for (let i = 0; i < 90; i++) {
+    // прошивка перечитывает настройки инвертора не сразу — ждём подтверждения до 75 с
+    for (let i = 0; i < 150; i++) {
       await new Promise(f => setTimeout(f, 500));
       const v = ampFromSel(d, pm);
       if (v && v[k] === n) { d.amp = v; return T('amp_ok').replace('{v}', n); }
@@ -457,7 +459,7 @@
     for (const dv of cfg.devs) {
       const p = dv.p; if (!p || !topic.startsWith(p + '/')) continue;
       const d = st(p), r = topic.slice(p.length + 1), parts = r.split('/');
-      if (r === 'state') { try { d.j = JSON.parse(msg); d.ts = Date.now(); } catch (e) { } }
+      if (r === 'state') { try { d.j = JSON.parse(msg); d.ts = Date.now(); ampSync(dv); } catch (e) { } }
       else if (r === 'status') d.on = msg;
       else if (parts[0] === 'sensor' && parts[2] === 'state') d.s[parts[1]] = num(msg);
       else if (parts[0] === 'select' && parts[2] === 'state') { d.sel[parts[1]] = msg; if (/charging_current$/.test(parts[1])) ampSync(dv); }
