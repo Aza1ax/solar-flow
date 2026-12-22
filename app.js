@@ -31,7 +31,8 @@
       current: 'Ток', chg_a: 'Ток заряда', dis_a: 'Ток разряда', level: 'Заряд', light: 'Свет', grid_chg: 'Заряд от сети',
       sol_chg: 'Заряд от солнца', mode: 'Режим', temp: 'Температура', bus: 'Шина DC', warn: 'Предупреждения', fault: 'Авария',
       yes: 'да', no: 'нет', updated: 'Обновлено', charging: 'заряд', discharging: 'разряд', idle: 'покой',
-      type_pi: 'Lutian (PI30)', type_pm: 'PowMr (Modbus)'
+      type_pi: 'Lutian (PI30)', type_pm: 'PowMr (Modbus)',
+      ui: 'Что показывать', ui_note: 'Для инвертора «{v}». Применяется сразу.', ui_m: 'Режим и приоритет', ui_d: 'Сегодня, кВт·ч'
     },
     uk: {
       t_flow: 'Схема', t_data: 'Дані', t_ctl: 'Керування', t_set: 'Налаштування',
@@ -55,7 +56,8 @@
       current: 'Струм', chg_a: 'Струм заряду', dis_a: 'Струм розряду', level: 'Заряд', light: 'Світло', grid_chg: 'Заряд від мережі',
       sol_chg: 'Заряд від сонця', mode: 'Режим', temp: 'Температура', bus: 'Шина DC', warn: 'Попередження', fault: 'Аварія',
       yes: 'так', no: 'ні', updated: 'Оновлено', charging: 'заряд', discharging: 'розряд', idle: 'спокій',
-      type_pi: 'Lutian (PI30)', type_pm: 'PowMr (Modbus)'
+      type_pi: 'Lutian (PI30)', type_pm: 'PowMr (Modbus)',
+      ui: 'Що показувати', ui_note: 'Для інвертора «{v}». Застосовується одразу.', ui_m: 'Режим і пріоритет', ui_d: 'Сьогодні, кВт·год'
     },
     en: {
       t_flow: 'Flow', t_data: 'Data', t_ctl: 'Control', t_set: 'Settings',
@@ -79,7 +81,8 @@
       current: 'Current', chg_a: 'Charge current', dis_a: 'Discharge current', level: 'Charge', light: 'Grid', grid_chg: 'Grid charging',
       sol_chg: 'Solar charging', mode: 'Mode', temp: 'Temperature', bus: 'DC bus', warn: 'Warnings', fault: 'Fault',
       yes: 'yes', no: 'no', updated: 'Updated', charging: 'charging', discharging: 'discharging', idle: 'idle',
-      type_pi: 'Lutian (PI30)', type_pm: 'PowMr (Modbus)'
+      type_pi: 'Lutian (PI30)', type_pm: 'PowMr (Modbus)',
+      ui: 'What to show', ui_note: 'For inverter “{v}”. Applied immediately.', ui_m: 'Mode and priority', ui_d: 'Today, kWh'
     }
   };
   const OUT = ['Utility (USB)', 'Solar (SUB)', 'Battery (SBU)'];
@@ -116,68 +119,95 @@
     return { pv, load, batW, chg, dis, gridW, gridOk };
   }
 
+  // ---------- что показывать ----------
+  // cfg.hide = { префикс: { s, g, b, m, d } } — скрытые блоки отдельно для каждого инвертора
+  const UI = [['s', 'solar'], ['g', 'grid'], ['b', 'battery'], ['m', 'ui_m'], ['d', 'ui_d']];
+  const shown = k => !((cfg.hide || {})[dev().p] || {})[k];
+  function renderUi() {
+    $('ui').innerHTML = UI.map(([k, t]) => `<label class="sw"><span>${esc(T(t))}</span><input type="checkbox" role="switch" data-ui="${k}"${shown(k) ? ' checked' : ''}></label>`).join('');
+    $('ui-note').textContent = T('ui_note').replace('{v}', dev().n || dev().p);
+  }
+
   // ---------- схема ----------
-  const C = { s: 'var(--sun)', g: 'var(--grid)', b: 'var(--bat)', h: 'var(--home)' };
-  const P = {
-    s2h: 'M214 99 Q222 186 296 194', s2b: 'M200 102 L200 298', g2h: 'M104 200 L296 200',
-    g2b: 'M101 214 Q178 218 186 299', b2h: 'M214 301 Q222 214 296 206'
+  // Инвертор в центре: любая энергия входит в него и выходит из него.
+  const C = { s: 'var(--sun)', g: 'var(--grid)', b: 'var(--bat)', h: 'var(--home)', i: 'var(--inv)' };
+  // линии «узел — инвертор»
+  const P = { s: 'M200 102V158', g: 'M98 200H158', h: 'M242 200H302', b: 'M200 242V298' };
+  // потоки: линия, начало стрелок, угол направления
+  const FLOW = {
+    s2i: ['s', 200, 102, 90], g2i: ['g', 98, 200, 0], i2h: ['h', 242, 200, 0],
+    b2i: ['b', 200, 298, -90], i2b: ['b', 200, 242, 90]
   };
-  const LCOL = { s2h: C.s, s2b: C.s, g2h: C.g, g2b: C.g, b2h: C.b };
   const ICON = {
     s: '<circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>',
     g: '<path d="M8 22 12 2l4 20M6 7h12M5 12h14M9.5 12l5 6M14.5 12l-5 6"/>',
     h: '<path d="M3 11 12 3l9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/>',
-    b: '<rect x="6" y="4" width="12" height="18" rx="2"/><path d="M10 2h4M9 10h6M9 15h6"/>'
+    b: '<rect x="6" y="4" width="12" height="18" rx="2"/><path d="M10 2h4M9 10h6M9 15h6"/>',
+    i: '<rect x="2" y="3" width="20" height="18" rx="3"/><path d="M5.5 12c1.6-5.5 4.6-5.5 6.5 0s4.9 5.5 6.5 0"/>'
   };
-  function node(k, x, y, label) {
-    return `<g><circle class="ring" cx="${x}" cy="${y}" r="44" stroke="${C[k]}" id="r-${k}"/>
+  function node(k, x, y) {
+    const shape = k === 'i' ? `<rect class="ring" x="${x - 42}" y="${y - 42}" width="84" height="84" rx="18"` : `<circle class="ring" cx="${x}" cy="${y}" r="44"`;
+    return `<g>${shape} stroke="${C[k]}" id="r-${k}"/>
       <g transform="translate(${x - 11} ${y - 34}) scale(.92)" fill="none" stroke="${C[k]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</g>
       <text class="big" x="${x}" y="${y + 9}" text-anchor="middle" fill="currentColor" id="v-${k}">—</text>
       <text class="sm" x="${x}" y="${y + 27}" text-anchor="middle" id="u-${k}"></text></g>`;
   }
+  let flowSig = '';
+  const sigNow = () => cfg.lang + UI.map(([k]) => +shown(k)).join('');
   function buildFlow() {
-    let lines = '', dots = '';
-    for (const k in P) {
-      lines += `<path class="fl" id="l-${k}" d="${P[k]}" stroke="${LCOL[k]}"/>`;
-      dots += `<path class="fd" id="d-${k}" d="${P[k]}" stroke="${LCOL[k]}"/>`;
+    flowSig = sigNow();
+    const S = shown('s'), G = shown('g'), B = shown('b'), M = shown('m');
+    // без солнца или АКБ схема обрезается, чтобы не было пустого места
+    const top = S ? 0 : 122, modeY = B ? 414 : 304, bot = M ? modeY + 6 : (B ? 396 : 282);
+    let lines = '', arrows = '';
+    for (const k in P) if (shown(k)) lines += `<path class="fl" id="l-${k}" d="${P[k]}" stroke="${C[k]}"/>`;
+    // стрелки выезжают из-под узла-источника и уходят под узел-приёмник (узлы рисуются поверх)
+    for (const k in FLOW) {
+      const [c, x, y, a] = FLOW[k];
+      if (!shown(c)) continue;
+      arrows += `<g transform="translate(${x} ${y}) rotate(${a})"><path class="ar" id="a-${k}" stroke="${C[c]}" d="${[-10, 10, 30, 50].map(o => `M${o - 4} -7l7 7-7 7`).join('')}"/></g>`;
     }
-    $('flow').innerHTML = `<svg viewBox="0 0 400 420" role="img" aria-label="Energy flow">
-      ${lines}${dots}
-      ${node('s', 200, 58)}${node('g', 60, 200)}${node('h', 340, 200)}${node('b', 200, 342)}
-      <text class="sm" x="60" y="140" text-anchor="middle">${esc(T('grid'))}</text>
-      <text class="sm" x="340" y="140" text-anchor="middle">${esc(T('home'))}</text>
+    $('flow').innerHTML = `<svg viewBox="0 ${top} 400 ${bot - top}" role="img" aria-label="Energy flow">
+      ${lines}${arrows}
+      ${S ? `${node('s', 200, 58)}
       <text class="sm" x="268" y="44">${esc(T('solar'))}</text>
+      <text class="kwh" x="268" y="62" fill="var(--sun)" id="x-s"></text>` : ''}
+      ${G ? `${node('g', 54, 200)}
+      <text class="sm" x="54" y="140" text-anchor="middle">${esc(T('grid'))}</text>
+      <text class="kwh" x="54" y="268" text-anchor="middle" font-weight="650" id="x-light"></text>` : ''}
+      ${B ? `${node('b', 200, 342)}
       <text class="sm" x="262" y="330">${esc(T('battery'))}</text>
       <text class="kwh" x="262" y="350" fill="var(--bat)" id="x-b1"></text>
-      <text class="kwh" x="262" y="368" fill="var(--bat)" id="x-b2"></text>
-      <text class="kwh" x="60" y="268" text-anchor="middle" font-weight="650" id="x-light"></text>
-      <text class="kwh" x="340" y="268" text-anchor="middle" fill="var(--home)" id="x-h"></text>
-      <text class="kwh" x="268" y="62" fill="var(--sun)" id="x-s"></text>
-      <text class="kwh" x="138" y="342" text-anchor="end" fill="var(--bat)" id="x-t"></text>
-      <text class="sm" x="200" y="414" text-anchor="middle" id="x-mode"></text>
+      <text class="kwh" x="262" y="368" fill="var(--bat)" id="x-b2"></text>` : ''}
+      ${node('h', 346, 200)}${node('i', 200, 200)}
+      <text class="sm" x="346" y="140" text-anchor="middle">${esc(T('home'))}</text>
+      <text class="kwh" x="346" y="268" text-anchor="middle" fill="var(--home)" id="x-h"></text>
+      ${M ? `<text class="sm" x="200" y="${modeY}" text-anchor="middle" id="x-mode"></text>` : ''}
     </svg>`;
-    $('tiles').innerHTML = [['pv', 'k_pv', '--sun'], ['grid', 'k_grid', '--grid'], ['load', 'k_load', '--home'], ['chg', 'k_cd', '--bat']]
+    const tl = [['pv', 'k_pv', '--sun', S], ['grid', 'k_grid', '--grid', G], ['load', 'k_load', '--home', true], ['chg', 'k_cd', '--bat', B]].filter(x => x[3]);
+    $('daycard').classList.toggle('hide', !shown('d'));
+    $('tiles').style.gridTemplateColumns = `repeat(${tl.length},minmax(0,1fr))`;
+    $('tiles').innerHTML = tl
       .map(([id, t, c]) => `<div class="tile" style="--c:var(${c})"><b id="k-${id}">—</b><span>${esc(T(t))}</span></div>`).join('');
   }
   const fw = w => w === null ? '—' : (Math.abs(w) >= 1000 ? (w / 1000).toFixed(2) + ' kW' : Math.round(w) + ' W');
   const f = (x, n = 1, u = '') => num(x) === null ? '—' : (+x).toFixed(n) + (u ? ' ' + u : '');
   const txt = (id, s) => { const e = $(id); if (e) e.textContent = s; };
-  function line(k, w) {
-    const on = w !== null && w > 5;
-    $('l-' + k).classList.toggle('on', on);
-    const d = $('d-' + k);
-    d.classList.toggle('on', on);
-    if (on) d.style.setProperty('--d', Math.max(0.6, Math.min(6, 2400 / (w + 200))).toFixed(2) + 's');
+  function arrow(k, w) {
+    const on = w !== null && w > 5, a = $('a-' + k);
+    if (!a) return false;
+    a.classList.toggle('on', on);
+    if (on) a.style.setProperty('--d', Math.max(0.4, Math.min(3, 1500 / (w + 200))).toFixed(2) + 's');
+    return on;
   }
   function renderFlow(d, v) {
-    const s2h = Math.min(v.pv || 0, v.load || 0);
-    const s2b = Math.min(Math.max((v.pv || 0) - s2h, 0), v.chg);
-    const g2b = Math.max(v.chg - s2b, 0);
-    const b2h = Math.min(v.dis, Math.max((v.load || 0) - s2h, 0));
-    const g2h = Math.max((v.load || 0) - s2h - b2h, 0);
-    const has = v.load !== null;
-    line('s2h', has ? s2h : null); line('s2b', has ? s2b : null); line('g2b', has ? g2b : null);
-    line('b2h', has ? b2h : null); line('g2h', has ? g2h : null);
+    if (flowSig !== sigNow()) buildFlow();
+    const lit = (k, on) => { const e = $('l-' + k); if (e) e.classList.toggle('on', on); };
+    lit('s', arrow('s2i', v.pv));
+    lit('g', arrow('g2i', v.gridOk === false ? 0 : v.gridW));
+    lit('h', arrow('i2h', v.load));
+    const c = arrow('i2b', v.chg), q = arrow('b2i', v.dis);
+    lit('b', c || q);
     const j = d.j;
     txt('v-s', fw(v.pv)); txt('u-s', num(j.pv_v) !== null ? f(j.pv_v, 0, 'V') : '');
     txt('v-g', v.gridOk === false ? '0 W' : fw(v.gridW)); txt('u-g', f(j.grid_v, 0, 'V'));
@@ -185,13 +215,15 @@
     txt('v-b', num(j.bat_pct) !== null ? Math.round(j.bat_pct) + ' %' : '—'); txt('u-b', fw(v.batW === null ? null : Math.abs(v.batW)));
     txt('x-b1', `${f(j.bat_v, 1, 'V')} · ${f(j.bat_a, 1, 'A')}`);
     txt('x-b2', v.batW === null ? '' : (v.batW > 5 ? T('charging') : v.batW < -5 ? T('discharging') : T('idle')));
-    txt('x-t', num(j.temp_c) !== null ? f(j.temp_c, 0, '°C') : '');
+    txt('v-i', f(j.temp_c, 0, '°C')); txt('u-i', T('g_inv'));
     txt('x-s', num(j.pv_a) !== null ? f(j.pv_a, 1, 'A') : '');
     txt('x-h', num(j.out_v) !== null ? f(j.out_v, 0, 'V') : '');
     const l = $('x-light');
-    l.textContent = v.gridOk === null ? '' : (v.gridOk ? T('light_on') : T('light_off'));
-    l.setAttribute('fill', v.gridOk === false ? 'var(--bad)' : 'var(--ok)');
-    $('r-g').setAttribute('stroke', v.gridOk === false ? 'var(--bad)' : 'var(--grid)');
+    if (l) {
+      l.textContent = v.gridOk === null ? '' : (v.gridOk ? T('light_on') : T('light_off'));
+      l.setAttribute('fill', v.gridOk === false ? 'var(--bad)' : 'var(--ok)');
+      $('r-g').setAttribute('stroke', v.gridOk === false ? 'var(--bad)' : 'var(--grid)');
+    }
     txt('x-mode', [j.mode, j.out_prio].filter(Boolean).join(' · '));
     const k = d.s;
     txt('k-pv', f(k.daily_pv_energy, 2)); txt('k-grid', f(k.daily_grid_energy, 2)); txt('k-load', f(k.daily_load_energy, 2));
@@ -209,7 +241,8 @@
       ['g_inv', [['mode', j.mode || '—'], ['temp', f(j.temp_c, 0, '°C')], ['bus', f(j.bus_v, 0, 'V')], ['out_prio', j.out_prio || '—'], ['chg_prio', j.chg_prio || '—'], ['warn', yn(j.warnings)], ['fault', yn(j.faults)]]],
       ['g_day', [['k_pv', f(k.daily_pv_energy, 2, 'kWh')], ['k_grid', f(k.daily_grid_energy, 2, 'kWh')], ['k_load', f(k.daily_load_energy, 2, 'kWh')], ['k_chg', f(k.daily_charge_energy, 2, 'kWh')], ['k_dis', f(k.daily_discharge_energy, 2, 'kWh')]]]
     ];
-    $('data').innerHTML = G.map(([h, r]) => `<div class="card"><h2>${esc(T(h))}</h2><div class="rows">${r.map(([a, b]) => `<span>${esc(T(a))}</span><b>${esc(b)}</b>`).join('')}</div></div>`).join('');
+    const hideG = { g_pv: 's', g_grid: 'g', g_bat: 'b', g_day: 'd' }, hideR = { k_pv: 's', k_grid: 'g', k_chg: 'b', k_dis: 'b' };
+    $('data').innerHTML = G.filter(([h]) => !hideG[h] || shown(hideG[h])).map(([h, r]) => [h, r.filter(([a]) => !hideR[a] || shown(hideR[a]))]).map(([h, r]) => `<div class="card"><h2>${esc(T(h))}</h2><div class="rows">${r.map(([a, b]) => `<span>${esc(T(a))}</span><b>${esc(b)}</b>`).join('')}</div></div>`).join('');
     txt('upd', d.ts ? `${T('updated')}: ${new Date(d.ts).toLocaleTimeString()}` : '');
   }
 
@@ -357,7 +390,7 @@
     document.documentElement.lang = cfg.lang === 'uk' ? 'uk' : cfg.lang;
     document.querySelectorAll('[data-t]').forEach(e => e.textContent = T(e.dataset.t));
     $('langs').innerHTML = [['ru', 'Русский'], ['uk', 'Українська'], ['en', 'English']].map(([k, n]) => `<button type="button" data-l="${k}" class="${k === cfg.lang ? 'cur' : ''}">${n}</button>`).join('');
-    buildFlow(); renderQuick(); render();
+    buildFlow(); renderQuick(); renderUi(); render();
   }
 
   // ---------- события ----------
@@ -369,7 +402,13 @@
     if (view === 'set') fillSettings();
     render(); scrollTo(0, 0);
   });
-  $('dev').addEventListener('change', e => { cfg.cur = +e.target.value; saveCfg(); renderQuick(); render(); });
+  $('dev').addEventListener('change', e => { cfg.cur = +e.target.value; saveCfg(); renderQuick(); renderUi(); render(); });
+  $('ui').addEventListener('change', e => {
+    const k = e.target.dataset.ui; if (!k) return;
+    const p = dev().p, h = { ...((cfg.hide || {})[p] || {}) };
+    if (e.target.checked) delete h[k]; else h[k] = 1;
+    cfg.hide = { ...(cfg.hide || {}), [p]: h }; saveCfg(); render();
+  });
   $('v-ctl').addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.o || b.dataset.c) {
@@ -397,7 +436,7 @@
     if (cfg.cur >= cfg.devs.length) cfg.cur = 0;
     for (const k in D) delete D[k];
     if (cfg.demo) { cfg.demo = false; clearInterval(demoT); $('demo').classList.remove('red'); }
-    saveCfg(); fillDevSelect(); fillSettings(); renderQuick(); connect();
+    saveCfg(); fillDevSelect(); fillSettings(); renderQuick(); renderUi(); connect();
     document.querySelector('nav [data-v="flow"]').click();
   });
   $('demo').addEventListener('click', () => setDemo(!cfg.demo));
