@@ -32,6 +32,9 @@
       sol_chg: 'Заряд от солнца', mode: 'Режим', temp: 'Температура', bus: 'Шина DC', warn: 'Предупреждения', fault: 'Авария',
       yes: 'да', no: 'нет', updated: 'Обновлено', charging: 'заряд', discharging: 'разряд', idle: 'покой',
       type_pi: 'Lutian (PI30)', type_pm: 'PowMr (Modbus)',
+      amp: 'Ток заряда АКБ', amp_u: 'От сети, макс.', amp_t: 'Общий, макс.', amp_read: 'Прочитать из инвертора', amp_busy: 'Обмен с инвертором…',
+      amp_ok: 'Инвертор подтвердил: {v} A', amp_nak: 'Инвертор отклонил значение', amp_diff: 'Команда отправлена, но в инверторе сейчас {v} A', amp_to: 'Инвертор не ответил. Проверьте связь и нажмите «Прочитать».', amp_bad: 'Ответ инвертора не распознан, изменение тока недоступно',
+      amp_q: '{n} {v} A? Убедитесь, что АКБ и BMS рассчитаны на такой ток.', amp_note: '«Общий» ограничивает сумму от сети и солнца.',
       ui: 'Что показывать', ui_note: 'Для инвертора «{v}». Применяется сразу.', ui_m: 'Режим и приоритет', ui_d: 'Сегодня, кВт·ч'
     },
     uk: {
@@ -57,6 +60,9 @@
       sol_chg: 'Заряд від сонця', mode: 'Режим', temp: 'Температура', bus: 'Шина DC', warn: 'Попередження', fault: 'Аварія',
       yes: 'так', no: 'ні', updated: 'Оновлено', charging: 'заряд', discharging: 'розряд', idle: 'спокій',
       type_pi: 'Lutian (PI30)', type_pm: 'PowMr (Modbus)',
+      amp: 'Струм заряду АКБ', amp_u: 'Від мережі, макс.', amp_t: 'Загальний, макс.', amp_read: 'Прочитати з інвертора', amp_busy: 'Обмін з інвертором…',
+      amp_ok: 'Інвертор підтвердив: {v} A', amp_nak: 'Інвертор відхилив значення', amp_diff: 'Команду надіслано, але в інверторі зараз {v} A', amp_to: 'Інвертор не відповів. Перевірте зв’язок і натисніть «Прочитати».', amp_bad: 'Відповідь інвертора не розпізнано, зміна струму недоступна',
+      amp_q: '{n} {v} A? Переконайтеся, що АКБ і BMS розраховані на такий струм.', amp_note: '«Загальний» обмежує суму від мережі та сонця.',
       ui: 'Що показувати', ui_note: 'Для інвертора «{v}». Застосовується одразу.', ui_m: 'Режим і пріоритет', ui_d: 'Сьогодні, кВт·год'
     },
     en: {
@@ -82,6 +88,9 @@
       sol_chg: 'Solar charging', mode: 'Mode', temp: 'Temperature', bus: 'DC bus', warn: 'Warnings', fault: 'Fault',
       yes: 'yes', no: 'no', updated: 'Updated', charging: 'charging', discharging: 'discharging', idle: 'idle',
       type_pi: 'Lutian (PI30)', type_pm: 'PowMr (Modbus)',
+      amp: 'Battery charge current', amp_u: 'From grid, max', amp_t: 'Total, max', amp_read: 'Read from inverter', amp_busy: 'Talking to the inverter…',
+      amp_ok: 'Inverter confirmed: {v} A', amp_nak: 'The inverter rejected the value', amp_diff: 'Command sent, but the inverter now reports {v} A', amp_to: 'No reply from the inverter. Check the connection and tap Read.', amp_bad: 'Inverter reply not recognised, changing the current is unavailable',
+      amp_q: '{n} {v} A? Make sure the battery and BMS are rated for this current.', amp_note: '“Total” limits grid and solar charging combined.',
       ui: 'What to show', ui_note: 'For inverter “{v}”. Applied immediately.', ui_m: 'Mode and priority', ui_d: 'Today, kWh'
     }
   };
@@ -278,6 +287,105 @@
   }
 
   // ---------- общий рендер ----------
+
+  // ---------- ток заряда ----------
+  // Идёт через консоль команд прошивки: чтение → запись → повторное чтение. Показываем только то, что вернул инвертор.
+  let wait = null, ampBusy = false;
+  const isNak = a => /NAK/i.test(a);
+  function exch(p, cmd, ok) {
+    return new Promise((res, rej) => {
+      if (dev().p !== p) return rej(new Error('to'));
+      const d = st(p);
+      if (cfg.demo) return setTimeout(() => res(demoAns(d, cmd)), 150);
+      const t = setTimeout(() => { wait = null; rej(new Error('to')); }, 10000);
+      wait = { p, f: a => { if (!ok(a)) return; clearTimeout(t); wait = null; res(a); } };
+      if (pub('text/command/command', cmd) === false) { clearTimeout(t); wait = null; rej(new Error('to')); }
+    });
+  }
+  function demoAns(d, cmd) {
+    const m = d.dm || (d.dm = { u: 30, t: 60 }), z = n => String(n).padStart(3, '0');
+    if (cmd === 'QPIRI') return `(230.0 26.9 230.0 50.0 26.9 6200 6200 48.0 46.0 42.0 56.4 54.0 2 ${m.u} ${z(m.t)} 1 2 1`;
+    if (cmd === 'QMCHGCR') return '(010 020 030 040 050 060 070 080 090 100 110 120';
+    if (cmd === 'QMUCHGCR') return '(002 010 020 030 040 050 060 070 080 090 100';
+    if (cmd[0] === 'R') return `${m.t} 230 ${m.u}`;
+    let x;
+    if ((x = /^(?:MNCHGC|W 5022 )(\d+)/.exec(cmd))) m.t = +x[1]; else if ((x = /^(?:MUCHGC|W 5024 )(\d+)/.exec(cmd))) m.u = +x[1];
+    return '(ACK';
+  }
+  // QPIRI: поле 14 — макс. ток от сети, 15 — макс. общий
+  function parsePiri(a) {
+    const i = a.search(/\d{2,3}\.\d\s+\d+\.\d\s/); if (i < 0) return null;
+    const w = a.slice(i).trim().split(/\s+/), u = +w[13], t = +w[14];
+    return w.length >= 15 && u >= 0 && u <= 300 && t > 0 && t <= 300 ? { u, t } : null;
+  }
+  // PowMr 4541 общий, 4542 выходное напряжение (по нему проверяем, что разобрали верно), 4543 от сети
+  function parsePm(a) {
+    const w = (a.match(/\d+/g) || []).map(Number).filter(n => n < 4541 || n > 4543);
+    for (let i = 1; i < w.length - 1; i++) if ([220, 230, 240].includes(w[i]) && w[i - 1] > 0 && w[i - 1] <= 200 && w[i + 1] <= 200) return { t: w[i - 1], u: w[i + 1] };
+    return null;
+  }
+  const parseList = a => [...new Set((a.match(/\b\d{3}\b/g) || []).map(Number))].filter(n => n > 0 && n <= 300);
+  const STD = { t: [10, 20, 30, 40, 50, 60, 70, 80], u: [2, 10, 20, 30, 40, 50, 60] };
+  async function ampRead(p, pm) {
+    const parse = pm ? parsePm : parsePiri;
+    const a = await exch(p, pm ? 'R 4541 3' : 'QPIRI', x => pm ? /\d/.test(x) || /err|timeout/i.test(x) : !!parse(x) || isNak(x) || x.length > 60);
+    const v = parse(a); if (!v) throw new Error('bad');
+    const d = st(p), old = d.amp;
+    let lt = old && old.lt, lu = old && old.lu;
+    if (!lt) {
+      lt = STD.t; lu = STD.u;
+      if (!pm) {
+        const ok = x => isNak(x) || parseList(x).length > 1;
+        const b = await exch(p, 'QMCHGCR', ok); if (!isNak(b)) lt = parseList(b);
+        const c = await exch(p, 'QMUCHGCR', ok); if (!isNak(c)) lu = parseList(c);
+      }
+    }
+    d.amp = { ...v, lt, lu };
+    return d.amp;
+  }
+  async function ampRun(fn) {
+    if (ampBusy) return;
+    const p = dev().p, pm = dev().t === 'pm', d = st(p);
+    ampBusy = true; d.ampMsg = T('amp_busy'); renderAmps();
+    try { d.ampMsg = await fn(p, pm) || ''; }
+    catch (e) { d.ampMsg = T(e.message === 'bad' ? 'amp_bad' : 'amp_to'); if (e.message === 'bad' || e.message === 'to') d.amp = null; }
+    ampBusy = false; renderAmps();
+  }
+  const ampLoad = () => ampRun(async (p, pm) => { await ampRead(p, pm); });
+  async function ampSet(k, n) {
+    const p0 = dev().p;
+    if (!await ask(T('amp_q').replace('{n}', T('amp_' + k)).replace('{v}', n)) || dev().p !== p0) { renderAmps(); return; }
+    await ampRun(async (p, pm) => {
+      const z = (x, l) => String(x).padStart(l, '0');
+      let a;
+      if (pm) a = await exch(p, `W ${k === 't' ? 5022 : 5024} ${n}`, () => true);
+      else {
+        const ok = x => /ACK|NAK/i.test(x);
+        a = await exch(p, k === 't' ? 'MNCHGC0' + z(n, 3) : 'MUCHGC' + z(n, 3), ok);
+        // старые версии PI30 знают только MCHGC (до 99 A)
+        if (k === 't' && isNak(a) && n < 100) a = await exch(p, 'MCHGC' + z(n, 3), ok);
+      }
+      await new Promise(f => setTimeout(f, cfg.demo ? 100 : 1500));
+      const v = await ampRead(p, pm);
+      return v[k] === n ? T('amp_ok').replace('{v}', n) : isNak(a) ? T('amp_nak') : T('amp_diff').replace('{v}', v[k]);
+    });
+  }
+  function renderAmps() {
+    const d = st(dev().p), a = d.amp;
+    $('amps').innerHTML = [['u', 'lu'], ['t', 'lt']].map(([k, l]) => {
+      const o = a ? [...new Set([...a[l], a[k]])].sort((x, y) => x - y) : [];
+      return `<label class="amp"><span>${esc(T('amp_' + k))}</span><select class="in" data-amp="${k}"${!a || ampBusy ? ' disabled' : ''}>${a ? o.map(n => `<option value="${n}"${n === a[k] ? ' selected' : ''}>${n} A</option>`).join('') : '<option>—</option>'}</select></label>`;
+    }).join('');
+    $('ampread').disabled = ampBusy;
+    $('ampmsg').textContent = d.ampMsg || '';
+  }
+  // при первом открытии вкладки читаем значения сами
+  function ampAuto() {
+    renderAmps();
+    const d = st(dev().p);
+    if (!d.amp && !d.ampMsg && (cfg.demo || (client && client.connected && d.on !== 'offline'))) ampLoad();
+  }
+
   let view = 'flow';
   function render() {
     const dv = dev(); if (!dv) return;
@@ -316,7 +424,7 @@
       else if (r === 'status') d.on = msg;
       else if (parts[0] === 'sensor' && parts[2] === 'state') d.s[parts[1]] = num(msg);
       else if (parts[0] === 'select' && parts[2] === 'state') d.sel[parts[1]] = msg;
-      else if (r === 'text_sensor/command_answer/state') d.ans = msg;
+      else if (r === 'text_sensor/command_answer/state') { d.ans = msg; if (wait && wait.p === p && msg) wait.f(msg); }
       if (dv === dev()) render();
     }
   }
@@ -390,7 +498,7 @@
     document.documentElement.lang = cfg.lang === 'uk' ? 'uk' : cfg.lang;
     document.querySelectorAll('[data-t]').forEach(e => e.textContent = T(e.dataset.t));
     $('langs').innerHTML = [['ru', 'Русский'], ['uk', 'Українська'], ['en', 'English']].map(([k, n]) => `<button type="button" data-l="${k}" class="${k === cfg.lang ? 'cur' : ''}">${n}</button>`).join('');
-    buildFlow(); renderQuick(); renderUi(); render();
+    buildFlow(); renderQuick(); renderUi(); renderAmps(); render();
   }
 
   // ---------- события ----------
@@ -400,9 +508,10 @@
     document.querySelectorAll('nav button').forEach(x => x.classList.toggle('act', x === b));
     document.querySelectorAll('.view').forEach(x => x.classList.toggle('act', x.id === 'v-' + view));
     if (view === 'set') fillSettings();
+    if (view === 'ctl') ampAuto();
     render(); scrollTo(0, 0);
   });
-  $('dev').addEventListener('change', e => { cfg.cur = +e.target.value; saveCfg(); renderQuick(); renderUi(); render(); });
+  $('dev').addEventListener('change', e => { cfg.cur = +e.target.value; saveCfg(); renderQuick(); renderUi(); render(); if (view === 'ctl') ampAuto(); });
   $('ui').addEventListener('change', e => {
     const k = e.target.dataset.ui; if (!k) return;
     const p = dev().p, h = { ...((cfg.hide || {})[p] || {}) };
@@ -418,10 +527,12 @@
       if (pub(`select/${b.dataset.o ? 'output_priority' : 'charger_priority'}/command`, val) === false) $('ans').textContent = T('mq_off');
     } else if (b.dataset.q) { $('cmdi').value = b.dataset.q; $('cmdi').focus(); }
   });
+  $('ampread').addEventListener('click', ampLoad);
+  $('amps').addEventListener('change', e => { const k = e.target.dataset.amp; if (k) ampSet(k, +e.target.value); });
   $('cmdf').addEventListener('submit', async e => {
-    e.preventDefault();
+    e.preventDefault(); if (ampBusy) return;
     const c = $('cmdi').value.trim(); if (!c) return;
-    if (/^(P|W\s|M|F|MUCHGC|MCHGC|PCVV|PBFT|PBCV|PBDV|PSDV|PGR|POP|PCP)/.test(c) && !await ask(T('confirm_cmd').replace('{v}', c))) return;
+    if (/^(P|W\s|M|F|MUCHGC|MCHGC|MNCHGC|PCVV|PBFT|PBCV|PBDV|PSDV|PGR|POP|PCP)/.test(c) && !await ask(T('confirm_cmd').replace('{v}', c))) return;
     st(dev().p).ans = '';
     $('ans').textContent = pub('text/command/command', c) === false ? T('mq_off') : T('sent');
   });

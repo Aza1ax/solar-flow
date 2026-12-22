@@ -104,6 +104,9 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
 <section class="view" id="v-ctl">
   <div class="card"><h2 data-t="out_prio">Приоритет выхода</h2><div class="seg" id="seg-out"></div></div>
   <div class="card"><h2 data-t="chg_prio">Приоритет зарядки</h2><div class="seg" id="seg-chg"></div></div>
+  <div class="card"><h2 data-t="amp">Ток заряда АКБ</h2><div id="amps"></div>
+    <button type="button" class="btn sec" id="ampread" data-t="amp_read" style="margin-top:10px">Прочитать из инвертора</button>
+    <p class="note" id="ampmsg" role="status" style="color:var(--ink)"></p><p class="note" data-t="amp_note"></p></div>
   <div class="card"><h2 data-t="console">Команда инвертору</h2>
     <form class="cmd" id="cmdf"><input id="cmdi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="QPIGS"><button class="btn" data-t="send">Отправить</button></form>
     <div class="quick" id="quick"></div>
@@ -116,6 +119,8 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
 <style>
 label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 .in{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;font-size:16px}
+.amp{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:16px;color:var(--ink)}
+.amp select{width:120px;flex:none}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;min-height:48px;font-size:16px;color:var(--ink);cursor:pointer;border-bottom:1px solid var(--line)}
 .sw:last-child{border-bottom:0}
 .sw input{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:14px;background:var(--mute);position:relative;cursor:pointer;transition:background .15s}
