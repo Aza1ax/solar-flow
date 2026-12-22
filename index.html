@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f141b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Solar Flow</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#0f141b;--card:#171e27;--line:#253040;--ink:#e8edf3;--mute:#8a97a8;
+  --sun:#ff9800;--grid:#488fc2;--bat:#f06292;--home:#4db6ac;--ok:#43a047;--bad:#e53935;--acc:#ff9800}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f2f4f7;--card:#fff;--line:#dde3ea;--ink:#16202b;--mute:#5d6b7c}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0;font-weight:650;white-space:nowrap}
+#dev{flex:1;max-width:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px}
+.st{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-left:auto;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
+.dot.on{background:var(--ok)}.dot.off{background:var(--bad)}.dot.wait{background:var(--acc)}
+
+main{max-width:720px;margin:0 auto;padding:12px 12px calc(84px + env(safe-area-inset-bottom))}
+.view{display:none}.view.act{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--mute);font-weight:600}
+.banner{border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:600;display:flex;gap:10px;align-items:center}
+.banner.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.banner.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.banner.info{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+.hide{display:none!important}
+
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);min-height:56px;cursor:pointer}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.act{color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Solar Flow</h1>
+  <select id="dev" aria-label="Device"></select>
+  <div class="st"><span class="dot" id="sdot"></span><span id="stxt">—</span></div>
+</header>
+
+<main>
+<!-- ====== Схема ====== -->
+<style>
+#flow svg{width:100%;height:auto;display:block}
+.fl{fill:none;stroke-width:2.5;opacity:.25}
+.fl.on{opacity:1}
+.fd{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:0 16;opacity:0}
+.fd.on{opacity:1;animation:run var(--d,2s) linear infinite}
+.fd.rev{animation-direction:reverse}
+@keyframes run{to{stroke-dashoffset:-32}}
+.ring{fill:var(--card);stroke-width:3}
+.big{font-size:19px;font-weight:650}
+.sm{font-size:12px;fill:var(--mute)}
+.kwh{font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{border-radius:12px;padding:8px;background:color-mix(in srgb,var(--c) 12%,transparent);text-align:center}
+.tile b{display:block;font-size:18px;color:var(--c)}
+.tile span{font-size:11px;color:var(--mute)}
+</style>
+<section class="view act" id="v-flow">
+  <div class="banner hide" id="bn"></div>
+  <div class="card" id="flow"></div>
+  <div class="card"><h2 data-t="today">Сегодня, кВт·ч</h2><div class="tiles" id="tiles"></div></div>
+</section>
+
+<!-- ====== Данные ====== -->
+<style>
+.rows{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px}
+.rows span{color:var(--mute)}.rows b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.grid2{display:grid;gap:12px}
+@media(min-width:620px){.grid2{grid-template-columns:1fr 1fr}.grid2 .card{margin:0}}
+</style>
+<section class="view" id="v-data"><div class="grid2" id="data"></div><p class="sm" id="upd" style="color:var(--mute);font-size:13px;margin-top:12px"></p></section>
+
+<!-- ====== Управление ====== -->
+<style>
+.seg{display:grid;gap:8px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;min-height:48px;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.seg button.cur{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);font-weight:650}
+.seg button.cur::after{content:"●";color:var(--acc)}
+.cmd{display:flex;gap:8px}
+.cmd input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;font-size:16px}
+.btn{background:var(--acc);color:#111;border:0;border-radius:12px;padding:10px 16px;min-height:46px;font-weight:650;cursor:pointer}
+.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--bad);color:#fff}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:44px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin:10px 0 0}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.quick button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px;cursor:pointer}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
+<section class="view" id="v-ctl">
+  <div class="card"><h2 data-t="out_prio">Приоритет выхода</h2><div class="seg" id="seg-out"></div></div>
+  <div class="card"><h2 data-t="chg_prio">Приоритет зарядки</h2><div class="seg" id="seg-chg"></div></div>
+  <div class="card"><h2 data-t="console">Команда инвертору</h2>
+    <form class="cmd" id="cmdf"><input id="cmdi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="QPIGS"><button class="btn" data-t="send">Отправить</button></form>
+    <div class="quick" id="quick"></div>
+    <pre id="ans">—</pre>
+    <p class="note" data-t="cmd_note">Команды отправляются как есть, регистр важен (PEa, PDa).</p>
+  </div>
+</section>
+
+<!-- ====== Настройки ====== -->
+<style>
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.in{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;font-size:16px}
+.devrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px;gap:8px;margin-bottom:8px}
+.devrow button{border:1px solid var(--line);background:var(--bg);border-radius:12px;cursor:pointer;font-size:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.langs{display:flex;gap:8px}
+.langs button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;cursor:pointer}
+.langs button.cur{border-color:var(--acc);color:var(--acc);font-weight:650}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<section class="view" id="v-set">
+  <form class="card" id="setf">
+    <h2>MQTT</h2>
+    <label for="s-url" data-t="broker">Брокер (WebSocket)</label>
+    <input class="in" id="s-url" placeholder="wss://mqtt.flespi.io" autocomplete="off" spellcheck="false">
+    <label for="s-user" data-t="user">Логин / токен flespi</label>
+    <input class="in" id="s-user" type="password" autocomplete="off" spellcheck="false">
+    <label for="s-pass" data-t="pass">Пароль (для flespi пусто)</label>
+    <input class="in" id="s-pass" type="password" autocomplete="off">
+    <h2 style="margin-top:18px" data-t="devices">Инверторы: название и префикс топика</h2>
+    <div id="devs"></div>
+    <button type="button" class="btn sec" id="adddev" data-t="add">+ Добавить</button>
+    <div class="row"><button class="btn" data-t="save">Сохранить и подключиться</button><button type="button" class="btn sec" id="demo" data-t="demo">Демо</button></div>
+    <p class="note" data-t="sec_note">Токен хранится только на этом телефоне. Лучше создать во flespi отдельный токен с доступом только к топикам инверторов.</p>
+  </form>
+  <div class="card"><h2 data-t="lang">Язык</h2><div class="langs" id="langs"></div></div>
+  <div class="card"><h2 data-t="about">О приложении</h2><p class="note" style="margin:0" data-t="about_t">Работает с прошивками Lutian Wi-fi и PowMr-8266: читает топики &lt;префикс&gt;/state, /status, /sensor/…, отправляет команды в /select/…/command и /text/command/command.</p></div>
+</section>
+</main>
+
+<!-- окно подтверждения -->
+<style>
+#dlg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+#dlg .card{width:100%;max-width:440px;margin:0 0 env(safe-area-inset-bottom)}
+#dlg p{margin:0 0 14px;font-size:17px}
+</style>
+<div id="dlg" class="hide"><div class="card"><p id="dlgt"></p><div class="row" style="margin:0"><button class="btn" id="dlgok">OK</button><button class="btn sec" id="dlgno" data-t="cancel">Отмена</button></div></div></div>
+
+<nav>
+  <button class="act" data-v="flow"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M10.5 7.5 6.5 16.5M13.5 7.5l4 9M8 19h8"/></svg><span data-t="t_flow">Схема</span></button>
+  <button data-v="data"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="t_data">Данные</span></button>
+  <button data-v="ctl"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-t="t_ctl">Управление</span></button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-t="t_set">Настройки</span></button>
+</nav>
+
+<script src="mqtt.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

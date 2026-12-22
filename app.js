@@ -1,0 +1,413 @@
+/* Solar Flow — PWA для прошивок Lutian Wi-fi и PowMr-8266 (ESPHome + MQTT).
+   Подключается к брокеру по WebSocket (flespi: wss://mqtt.flespi.io, логин = токен),
+   читает <префикс>/state (JSON раз в 10 с), /status, /sensor/+/state, /select/+/state,
+   /text_sensor/command_answer/state; отправляет /select/…/command и /text/command/command. */
+{
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- тексты ----------
+  const L = {
+    ru: {
+      t_flow: 'Схема', t_data: 'Данные', t_ctl: 'Управление', t_set: 'Настройки',
+      today: 'Сегодня, кВт·ч', solar: 'Солнце', grid: 'Сеть', home: 'Дом', battery: 'АКБ',
+      k_pv: 'Солнце', k_grid: 'Из сети', k_load: 'Дом', k_chg: 'Заряд', k_dis: 'Разряд', k_cd: 'Заряд / разряд',
+      light_on: 'Свет есть', light_off: 'Света нет', light_off_b: 'Света нет — работа от АКБ',
+      nodata: 'Нет данных от инвертора', offline: 'Инвертор офлайн', nocfg: 'Укажите токен и префикс во вкладке «Настройки»',
+      mq_conn: 'подключение…', mq_err: 'ошибка MQTT', mq_off: 'нет связи', online: 'онлайн', s_ago: 'с назад',
+      out_prio: 'Приоритет выхода', chg_prio: 'Приоритет зарядки', console: 'Команда инвертору', send: 'Отправить',
+      cmd_note: 'Команды отправляются как есть, регистр важен (PEa, PDa).',
+      cmd_note_pm: 'Консоль Modbus: R <регистр> [кол-во] — чтение, W <регистр> <значение> — запись.',
+      sent: 'Отправлено, ждём ответ…', confirm_set: 'Установить «{v}»?', confirm_cmd: 'Отправить команду «{v}»?', cancel: 'Отмена',
+      broker: 'Брокер (WebSocket)', user: 'Логин / токен flespi', pass: 'Пароль (для flespi пусто)',
+      devices: 'Инверторы: название и префикс топика', add: '+ Добавить', save: 'Сохранить и подключиться', demo: 'Демо',
+      demo_on: 'Демо-режим: показаны примерные данные', name: 'Название', prefix: 'Префикс', saved: 'Сохранено',
+      sec_note: 'Токен хранится только на этом телефоне. Лучше создать во flespi отдельный токен с доступом только к топикам инверторов.',
+      lang: 'Язык', about: 'О приложении',
+      about_t: 'Работает с прошивками Lutian Wi-fi и PowMr-8266: читает топики <префикс>/state, /status, /sensor/…, отправляет команды в /select/…/command и /text/command/command.',
+      g_grid: 'Сеть', g_out: 'Выход', g_bat: 'АКБ', g_pv: 'Солнечные панели', g_inv: 'Инвертор', g_day: 'Сегодня',
+      voltage: 'Напряжение', freq: 'Частота', power: 'Мощность', apparent: 'Полная мощность', load: 'Нагрузка',
+      current: 'Ток', chg_a: 'Ток заряда', dis_a: 'Ток разряда', level: 'Заряд', light: 'Свет', grid_chg: 'Заряд от сети',
+      sol_chg: 'Заряд от солнца', mode: 'Режим', temp: 'Температура', bus: 'Шина DC', warn: 'Предупреждения', fault: 'Авария',
+      yes: 'да', no: 'нет', updated: 'Обновлено', charging: 'заряд', discharging: 'разряд', idle: 'покой',
+      type_pi: 'Lutian (PI30)', type_pm: 'PowMr (Modbus)'
+    },
+    uk: {
+      t_flow: 'Схема', t_data: 'Дані', t_ctl: 'Керування', t_set: 'Налаштування',
+      today: 'Сьогодні, кВт·год', solar: 'Сонце', grid: 'Мережа', home: 'Дім', battery: 'АКБ',
+      k_pv: 'Сонце', k_grid: 'З мережі', k_load: 'Дім', k_chg: 'Заряд', k_dis: 'Розряд', k_cd: 'Заряд / розряд',
+      light_on: 'Світло є', light_off: 'Світла немає', light_off_b: 'Світла немає — робота від АКБ',
+      nodata: 'Немає даних від інвертора', offline: 'Інвертор офлайн', nocfg: 'Вкажіть токен і префікс у вкладці «Налаштування»',
+      mq_conn: 'підключення…', mq_err: 'помилка MQTT', mq_off: 'немає зв’язку', online: 'онлайн', s_ago: 'с тому',
+      out_prio: 'Пріоритет виходу', chg_prio: 'Пріоритет заряджання', console: 'Команда інвертору', send: 'Надіслати',
+      cmd_note: 'Команди надсилаються як є, регістр важливий (PEa, PDa).',
+      cmd_note_pm: 'Консоль Modbus: R <регістр> [кількість] — читання, W <регістр> <значення> — запис.',
+      sent: 'Надіслано, чекаємо відповідь…', confirm_set: 'Встановити «{v}»?', confirm_cmd: 'Надіслати команду «{v}»?', cancel: 'Скасувати',
+      broker: 'Брокер (WebSocket)', user: 'Логін / токен flespi', pass: 'Пароль (для flespi порожньо)',
+      devices: 'Інвертори: назва і префікс топіка', add: '+ Додати', save: 'Зберегти і підключитися', demo: 'Демо',
+      demo_on: 'Демо-режим: показано приблизні дані', name: 'Назва', prefix: 'Префікс', saved: 'Збережено',
+      sec_note: 'Токен зберігається лише на цьому телефоні. Краще створити у flespi окремий токен з доступом лише до топіків інверторів.',
+      lang: 'Мова', about: 'Про застосунок',
+      about_t: 'Працює з прошивками Lutian Wi-fi і PowMr-8266: читає топіки <префікс>/state, /status, /sensor/…, надсилає команди в /select/…/command і /text/command/command.',
+      g_grid: 'Мережа', g_out: 'Вихід', g_bat: 'АКБ', g_pv: 'Сонячні панелі', g_inv: 'Інвертор', g_day: 'Сьогодні',
+      voltage: 'Напруга', freq: 'Частота', power: 'Потужність', apparent: 'Повна потужність', load: 'Навантаження',
+      current: 'Струм', chg_a: 'Струм заряду', dis_a: 'Струм розряду', level: 'Заряд', light: 'Світло', grid_chg: 'Заряд від мережі',
+      sol_chg: 'Заряд від сонця', mode: 'Режим', temp: 'Температура', bus: 'Шина DC', warn: 'Попередження', fault: 'Аварія',
+      yes: 'так', no: 'ні', updated: 'Оновлено', charging: 'заряд', discharging: 'розряд', idle: 'спокій',
+      type_pi: 'Lutian (PI30)', type_pm: 'PowMr (Modbus)'
+    },
+    en: {
+      t_flow: 'Flow', t_data: 'Data', t_ctl: 'Control', t_set: 'Settings',
+      today: 'Today, kWh', solar: 'Solar', grid: 'Grid', home: 'Home', battery: 'Battery',
+      k_pv: 'Solar', k_grid: 'Grid in', k_load: 'Home', k_chg: 'Charge', k_dis: 'Discharge', k_cd: 'Charge / disch.',
+      light_on: 'Grid on', light_off: 'Grid off', light_off_b: 'Grid is off — running on battery',
+      nodata: 'No data from the inverter', offline: 'Inverter offline', nocfg: 'Enter the token and prefix on the Settings tab',
+      mq_conn: 'connecting…', mq_err: 'MQTT error', mq_off: 'offline', online: 'online', s_ago: 's ago',
+      out_prio: 'Output priority', chg_prio: 'Charger priority', console: 'Inverter command', send: 'Send',
+      cmd_note: 'Commands are sent as typed; case matters (PEa, PDa).',
+      cmd_note_pm: 'Modbus console: R <register> [count] reads, W <register> <value> writes.',
+      sent: 'Sent, waiting for the reply…', confirm_set: 'Set “{v}”?', confirm_cmd: 'Send command “{v}”?', cancel: 'Cancel',
+      broker: 'Broker (WebSocket)', user: 'Username / flespi token', pass: 'Password (empty for flespi)',
+      devices: 'Inverters: name and topic prefix', add: '+ Add', save: 'Save and connect', demo: 'Demo',
+      demo_on: 'Demo mode: sample data shown', name: 'Name', prefix: 'Prefix', saved: 'Saved',
+      sec_note: 'The token is stored on this phone only. Better create a separate flespi token limited to the inverter topics.',
+      lang: 'Language', about: 'About',
+      about_t: 'Works with the Lutian Wi-fi and PowMr-8266 firmware: reads <prefix>/state, /status, /sensor/…, sends to /select/…/command and /text/command/command.',
+      g_grid: 'Grid', g_out: 'Output', g_bat: 'Battery', g_pv: 'Solar panels', g_inv: 'Inverter', g_day: 'Today',
+      voltage: 'Voltage', freq: 'Frequency', power: 'Power', apparent: 'Apparent power', load: 'Load',
+      current: 'Current', chg_a: 'Charge current', dis_a: 'Discharge current', level: 'Charge', light: 'Grid', grid_chg: 'Grid charging',
+      sol_chg: 'Solar charging', mode: 'Mode', temp: 'Temperature', bus: 'DC bus', warn: 'Warnings', fault: 'Fault',
+      yes: 'yes', no: 'no', updated: 'Updated', charging: 'charging', discharging: 'discharging', idle: 'idle',
+      type_pi: 'Lutian (PI30)', type_pm: 'PowMr (Modbus)'
+    }
+  };
+  const OUT = ['Utility (USB)', 'Solar (SUB)', 'Battery (SBU)'];
+  const CHG = ['Utility first', 'Solar first', 'Solar + Utility', 'Solar only'];
+  const QUICK = {
+    pi: ['QPIGS', 'QPIRI', 'QMOD', 'QPIWS', 'QFLAG', 'QMCHGCR', 'QMUCHGCR'],
+    pm: ['R 4502 10', 'R 4535 10', 'R 5017 10']
+  };
+
+  // ---------- настройки ----------
+  const KEY = 'sf_cfg';
+  let cfg = { url: 'wss://mqtt.flespi.io', user: '', pass: '', devs: [{ n: 'Lutian', p: 'Lutian1', t: 'pi' }], lang: 'ru', cur: 0, demo: false };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+  if (!['ru', 'uk', 'en'].includes(cfg.lang)) cfg.lang = 'ru';
+  const saveCfg = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { } };
+  const T = k => (L[cfg.lang] && L[cfg.lang][k]) || L.en[k] || k;
+
+  // ---------- состояние ----------
+  const D = {};            // по префиксу: {j, s, sel, ans, on, ts}
+  const dev = () => cfg.devs[cfg.cur] || cfg.devs[0];
+  const st = p => D[p] || (D[p] = { j: {}, s: {}, sel: {}, ans: '', on: '', ts: 0 });
+  let client = null, mq = 'off';
+
+  const num = x => (x === null || x === undefined || x === '' || isNaN(+x)) ? null : +x;
+  function vals(d) {
+    const j = d.j, s = d.s;
+    const pv = num(j.pv_w), load = num(j.out_w);
+    let batW = num(s.battery_power);
+    if (batW === null && num(j.bat_v) !== null && num(j.bat_a) !== null) batW = j.bat_v * j.bat_a;
+    const chg = Math.max(batW || 0, 0), dis = Math.max(-(batW || 0), 0);
+    let gridW = num(s.grid_power);
+    if (gridW === null && load !== null) gridW = Math.max(0, load + chg - dis - (pv || 0));
+    const gridOk = j.grid_ok !== undefined ? !!+j.grid_ok : (j.grid_fail !== undefined ? !j.grid_fail : null);
+    return { pv, load, batW, chg, dis, gridW, gridOk };
+  }
+
+  // ---------- схема ----------
+  const C = { s: 'var(--sun)', g: 'var(--grid)', b: 'var(--bat)', h: 'var(--home)' };
+  const P = {
+    s2h: 'M214 99 Q222 186 296 194', s2b: 'M200 102 L200 298', g2h: 'M104 200 L296 200',
+    g2b: 'M101 214 Q178 218 186 299', b2h: 'M214 301 Q222 214 296 206'
+  };
+  const LCOL = { s2h: C.s, s2b: C.s, g2h: C.g, g2b: C.g, b2h: C.b };
+  const ICON = {
+    s: '<circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>',
+    g: '<path d="M8 22 12 2l4 20M6 7h12M5 12h14M9.5 12l5 6M14.5 12l-5 6"/>',
+    h: '<path d="M3 11 12 3l9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/>',
+    b: '<rect x="6" y="4" width="12" height="18" rx="2"/><path d="M10 2h4M9 10h6M9 15h6"/>'
+  };
+  function node(k, x, y, label) {
+    return `<g><circle class="ring" cx="${x}" cy="${y}" r="44" stroke="${C[k]}" id="r-${k}"/>
+      <g transform="translate(${x - 11} ${y - 34}) scale(.92)" fill="none" stroke="${C[k]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</g>
+      <text class="big" x="${x}" y="${y + 9}" text-anchor="middle" fill="currentColor" id="v-${k}">—</text>
+      <text class="sm" x="${x}" y="${y + 27}" text-anchor="middle" id="u-${k}"></text></g>`;
+  }
+  function buildFlow() {
+    let lines = '', dots = '';
+    for (const k in P) {
+      lines += `<path class="fl" id="l-${k}" d="${P[k]}" stroke="${LCOL[k]}"/>`;
+      dots += `<path class="fd" id="d-${k}" d="${P[k]}" stroke="${LCOL[k]}"/>`;
+    }
+    $('flow').innerHTML = `<svg viewBox="0 0 400 420" role="img" aria-label="Energy flow">
+      ${lines}${dots}
+      ${node('s', 200, 58)}${node('g', 60, 200)}${node('h', 340, 200)}${node('b', 200, 342)}
+      <text class="sm" x="60" y="140" text-anchor="middle">${esc(T('grid'))}</text>
+      <text class="sm" x="340" y="140" text-anchor="middle">${esc(T('home'))}</text>
+      <text class="sm" x="268" y="44">${esc(T('solar'))}</text>
+      <text class="sm" x="262" y="330">${esc(T('battery'))}</text>
+      <text class="kwh" x="262" y="350" fill="var(--bat)" id="x-b1"></text>
+      <text class="kwh" x="262" y="368" fill="var(--bat)" id="x-b2"></text>
+      <text class="kwh" x="60" y="268" text-anchor="middle" font-weight="650" id="x-light"></text>
+      <text class="kwh" x="340" y="268" text-anchor="middle" fill="var(--home)" id="x-h"></text>
+      <text class="kwh" x="268" y="62" fill="var(--sun)" id="x-s"></text>
+      <text class="kwh" x="138" y="342" text-anchor="end" fill="var(--bat)" id="x-t"></text>
+      <text class="sm" x="200" y="414" text-anchor="middle" id="x-mode"></text>
+    </svg>`;
+    $('tiles').innerHTML = [['pv', 'k_pv', '--sun'], ['grid', 'k_grid', '--grid'], ['load', 'k_load', '--home'], ['chg', 'k_cd', '--bat']]
+      .map(([id, t, c]) => `<div class="tile" style="--c:var(${c})"><b id="k-${id}">—</b><span>${esc(T(t))}</span></div>`).join('');
+  }
+  const fw = w => w === null ? '—' : (Math.abs(w) >= 1000 ? (w / 1000).toFixed(2) + ' kW' : Math.round(w) + ' W');
+  const f = (x, n = 1, u = '') => num(x) === null ? '—' : (+x).toFixed(n) + (u ? ' ' + u : '');
+  const txt = (id, s) => { const e = $(id); if (e) e.textContent = s; };
+  function line(k, w) {
+    const on = w !== null && w > 5;
+    $('l-' + k).classList.toggle('on', on);
+    const d = $('d-' + k);
+    d.classList.toggle('on', on);
+    if (on) d.style.setProperty('--d', Math.max(0.6, Math.min(6, 2400 / (w + 200))).toFixed(2) + 's');
+  }
+  function renderFlow(d, v) {
+    const s2h = Math.min(v.pv || 0, v.load || 0);
+    const s2b = Math.min(Math.max((v.pv || 0) - s2h, 0), v.chg);
+    const g2b = Math.max(v.chg - s2b, 0);
+    const b2h = Math.min(v.dis, Math.max((v.load || 0) - s2h, 0));
+    const g2h = Math.max((v.load || 0) - s2h - b2h, 0);
+    const has = v.load !== null;
+    line('s2h', has ? s2h : null); line('s2b', has ? s2b : null); line('g2b', has ? g2b : null);
+    line('b2h', has ? b2h : null); line('g2h', has ? g2h : null);
+    const j = d.j;
+    txt('v-s', fw(v.pv)); txt('u-s', num(j.pv_v) !== null ? f(j.pv_v, 0, 'V') : '');
+    txt('v-g', v.gridOk === false ? '0 W' : fw(v.gridW)); txt('u-g', f(j.grid_v, 0, 'V'));
+    txt('v-h', fw(v.load)); txt('u-h', num(j.load_pct) !== null ? f(j.load_pct, 0, '%') : '');
+    txt('v-b', num(j.bat_pct) !== null ? Math.round(j.bat_pct) + ' %' : '—'); txt('u-b', fw(v.batW === null ? null : Math.abs(v.batW)));
+    txt('x-b1', `${f(j.bat_v, 1, 'V')} · ${f(j.bat_a, 1, 'A')}`);
+    txt('x-b2', v.batW === null ? '' : (v.batW > 5 ? T('charging') : v.batW < -5 ? T('discharging') : T('idle')));
+    txt('x-t', num(j.temp_c) !== null ? f(j.temp_c, 0, '°C') : '');
+    txt('x-s', num(j.pv_a) !== null ? f(j.pv_a, 1, 'A') : '');
+    txt('x-h', num(j.out_v) !== null ? f(j.out_v, 0, 'V') : '');
+    const l = $('x-light');
+    l.textContent = v.gridOk === null ? '' : (v.gridOk ? T('light_on') : T('light_off'));
+    l.setAttribute('fill', v.gridOk === false ? 'var(--bad)' : 'var(--ok)');
+    $('r-g').setAttribute('stroke', v.gridOk === false ? 'var(--bad)' : 'var(--grid)');
+    txt('x-mode', [j.mode, j.out_prio].filter(Boolean).join(' · '));
+    const k = d.s;
+    txt('k-pv', f(k.daily_pv_energy, 2)); txt('k-grid', f(k.daily_grid_energy, 2)); txt('k-load', f(k.daily_load_energy, 2));
+    txt('k-chg', num(k.daily_charge_energy) === null ? '—' : `${f(k.daily_charge_energy, 2)} / ${f(k.daily_discharge_energy, 2)}`);
+  }
+
+  // ---------- данные ----------
+  function renderData(d, v) {
+    const j = d.j, k = d.s, yn = x => x === undefined ? '—' : (x === true || +x === 1 ? T('yes') : T('no'));
+    const G = [
+      ['g_grid', [['voltage', f(j.grid_v, 1, 'V')], ['freq', f(j.grid_hz, 1, 'Hz')], ['power', fw(v.gridW)], ['light', v.gridOk === null ? '—' : (v.gridOk ? T('light_on') : T('light_off'))], ['grid_chg', yn(j.grid_charging)]]],
+      ['g_out', [['voltage', f(j.out_v, 1, 'V')], ['freq', f(j.out_hz, 1, 'Hz')], ['power', fw(v.load)], ['apparent', f(j.out_va, 0, 'VA')], ['load', f(j.load_pct, 0, '%')]]],
+      ['g_bat', [['voltage', f(j.bat_v, 2, 'V')], ['level', f(j.bat_pct, 0, '%')], ['current', f(j.bat_a, 1, 'A')], ['power', fw(v.batW)], ['chg_a', f(j.bat_chg_a, 1, 'A')], ['dis_a', f(j.bat_dis_a, 1, 'A')]]],
+      ['g_pv', [['voltage', f(j.pv_v, 1, 'V')], ['current', f(j.pv_a, 1, 'A')], ['power', fw(v.pv)], ['sol_chg', yn(j.solar_charging)]]],
+      ['g_inv', [['mode', j.mode || '—'], ['temp', f(j.temp_c, 0, '°C')], ['bus', f(j.bus_v, 0, 'V')], ['out_prio', j.out_prio || '—'], ['chg_prio', j.chg_prio || '—'], ['warn', yn(j.warnings)], ['fault', yn(j.faults)]]],
+      ['g_day', [['k_pv', f(k.daily_pv_energy, 2, 'kWh')], ['k_grid', f(k.daily_grid_energy, 2, 'kWh')], ['k_load', f(k.daily_load_energy, 2, 'kWh')], ['k_chg', f(k.daily_charge_energy, 2, 'kWh')], ['k_dis', f(k.daily_discharge_energy, 2, 'kWh')]]]
+    ];
+    $('data').innerHTML = G.map(([h, r]) => `<div class="card"><h2>${esc(T(h))}</h2><div class="rows">${r.map(([a, b]) => `<span>${esc(T(a))}</span><b>${esc(b)}</b>`).join('')}</div></div>`).join('');
+    txt('upd', d.ts ? `${T('updated')}: ${new Date(d.ts).toLocaleTimeString()}` : '');
+  }
+
+  // ---------- управление ----------
+  let ctlSig = '';
+  function renderCtl(d) {
+    const sig = [cfg.lang, dev().p, d.sel.output_priority, d.j.out_prio, d.sel.charger_priority, d.j.chg_prio, d.ans].join('|');
+    if (sig === ctlSig) return; ctlSig = sig;
+    const curO = d.sel.output_priority || d.j.out_prio, curC = d.sel.charger_priority || d.j.chg_prio;
+    $('seg-out').innerHTML = OUT.map(o => `<button type="button" data-o="${esc(o)}" class="${o === curO ? 'cur' : ''}">${esc(o)}</button>`).join('');
+    $('seg-chg').innerHTML = CHG.map(o => `<button type="button" data-c="${esc(o)}" class="${o === curC ? 'cur' : ''}">${esc(o)}</button>`).join('');
+    $('ans').textContent = d.ans || '—';
+  }
+  function renderQuick() {
+    const t = dev().t || 'pi';
+    $('quick').innerHTML = QUICK[t].map(q => `<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+    $('cmdi').placeholder = QUICK[t][0];
+    document.querySelector('[data-t="cmd_note"]').textContent = T(t === 'pm' ? 'cmd_note_pm' : 'cmd_note');
+  }
+  function ask(text) {
+    return new Promise(res => {
+      $('dlgt').textContent = text; $('dlg').classList.remove('hide');
+      const done = r => { $('dlg').classList.add('hide'); $('dlgok').onclick = $('dlgno').onclick = null; res(r); };
+      $('dlgok').onclick = () => done(true); $('dlgno').onclick = () => done(false);
+    });
+  }
+  function pub(sub, payload) {
+    const p = dev().p;
+    if (cfg.demo) { const d = st(p); if (sub.startsWith('text/')) d.ans = '(demo) ' + payload; else { const k = sub.split('/')[1]; d.sel[k] = payload; } render(); return; }
+    if (!client || !client.connected) return false;
+    client.publish(`${p}/${sub}`, payload, { qos: 0 });
+    return true;
+  }
+
+  // ---------- общий рендер ----------
+  let view = 'flow';
+  function render() {
+    const dv = dev(); if (!dv) return;
+    const d = st(dv.p), v = vals(d), age = d.ts ? Math.round((Date.now() - d.ts) / 1000) : null;
+    // статус в шапке
+    let cls = 'wait', s = T('mq_conn');
+    if (cfg.demo) { cls = 'on'; s = T('demo'); }
+    else if (mq === 'err') { cls = 'off'; s = T('mq_err'); }
+    else if (mq === 'off') { cls = 'off'; s = T('mq_off'); }
+    else if (mq === 'on') {
+      if (d.on === 'offline') { cls = 'off'; s = T('offline'); }
+      else if (age !== null && age < 45) { cls = 'on'; s = `${T('online')} · ${age} ${T('s_ago')}`; }
+      else { cls = 'wait'; s = age === null ? '…' : `${age} ${T('s_ago')}`; }
+    }
+    $('sdot').className = 'dot ' + cls; txt('stxt', s);
+    // баннер
+    const bn = $('bn'); let b = null;
+    if (cfg.demo) b = ['info', T('demo_on')];
+    else if (!cfg.user || !dv.p) b = ['info', T('nocfg')];
+    else if (d.on === 'offline') b = ['bad', T('offline')];
+    else if (mq === 'on' && (age === null || age > 60)) b = ['info', T('nodata')];
+    else if (v.gridOk === false) b = ['bad', T('light_off_b')];
+    bn.className = 'banner' + (b ? ' ' + b[0] : ' hide'); bn.textContent = b ? b[1] : '';
+    if (view === 'flow') renderFlow(d, v);
+    if (view === 'data') renderData(d, v);
+    if (view === 'ctl') renderCtl(d);
+  }
+
+  // ---------- MQTT ----------
+  function onMsg(topic, buf) {
+    const msg = buf.toString();
+    for (const dv of cfg.devs) {
+      const p = dv.p; if (!p || !topic.startsWith(p + '/')) continue;
+      const d = st(p), r = topic.slice(p.length + 1), parts = r.split('/');
+      if (r === 'state') { try { d.j = JSON.parse(msg); d.ts = Date.now(); } catch (e) { } }
+      else if (r === 'status') d.on = msg;
+      else if (parts[0] === 'sensor' && parts[2] === 'state') d.s[parts[1]] = num(msg);
+      else if (parts[0] === 'select' && parts[2] === 'state') d.sel[parts[1]] = msg;
+      else if (r === 'text_sensor/command_answer/state') d.ans = msg;
+      if (dv === dev()) render();
+    }
+  }
+  function connect() {
+    if (client) { try { client.end(true); } catch (e) { } client = null; }
+    mq = 'off';
+    if (cfg.demo || !cfg.url || !cfg.user || typeof mqtt === 'undefined') { render(); return; }
+    mq = 'conn'; render();
+    try {
+      client = mqtt.connect(cfg.url, {
+        username: cfg.user, password: cfg.pass || '', clientId: 'solarflow-' + Math.random().toString(16).slice(2, 10),
+        keepalive: 30, reconnectPeriod: 5000, connectTimeout: 15000, clean: true, protocolVersion: 4
+      });
+    } catch (e) { mq = 'err'; render(); return; }
+    client.on('connect', () => {
+      mq = 'on';
+      const subs = [];
+      for (const dv of cfg.devs) if (dv.p) subs.push(...['state', 'status', 'sensor/+/state', 'select/+/state', 'text_sensor/+/state'].map(s => `${dv.p}/${s}`));
+      if (subs.length) client.subscribe(subs, { qos: 0 });
+      render();
+    });
+    client.on('message', onMsg);
+    client.on('reconnect', () => { mq = 'conn'; render(); });
+    client.on('offline', () => { mq = 'off'; render(); });
+    client.on('error', () => { mq = 'err'; render(); });
+  }
+
+  // ---------- демо ----------
+  let demoT = null;
+  function demoTick() {
+    for (const dv of cfg.devs) {
+      const d = st(dv.p), t = Date.now() / 1000, pv = Math.max(0, 1800 + 600 * Math.sin(t / 40)), load = 900 + 300 * Math.sin(t / 17);
+      const batA = (pv - load) / 26.4, gridOk = Math.sin(t / 90) > -0.6;
+      d.j = { grid_v: gridOk ? 229.8 : 0, grid_hz: gridOk ? 50 : 0, out_v: 230.1, out_hz: 50, out_w: Math.round(load), out_va: Math.round(load * 1.08), load_pct: Math.round(load / 42),
+        bus_v: 392, bat_v: 26.4 + batA / 40, bat_a: +batA.toFixed(1), bat_chg_a: Math.max(batA, 0), bat_dis_a: Math.max(-batA, 0), bat_pct: 78, temp_c: 41,
+        pv_v: 96.5, pv_a: +(pv / 96.5).toFixed(1), pv_w: Math.round(pv), mode: gridOk ? 'Line' : 'Battery', out_prio: d.sel.output_priority || 'Solar (SUB)',
+        chg_prio: d.sel.charger_priority || 'Solar first', solar_charging: pv > load, grid_charging: false, grid_fail: !gridOk, grid_ok: gridOk ? 1 : 0, warnings: false, faults: false };
+      Object.assign(d.s, { daily_pv_energy: 6.42, daily_grid_energy: 1.18, daily_load_energy: 5.37, daily_charge_energy: 2.9, daily_discharge_energy: 1.75 });
+      d.on = 'online'; d.ts = Date.now();
+    }
+    render();
+  }
+  function setDemo(on) {
+    cfg.demo = on; saveCfg(); clearInterval(demoT);
+    if (on) { demoTick(); demoT = setInterval(demoTick, 2000); } else { for (const k in D) delete D[k]; }
+    $('demo').classList.toggle('red', on); connect();
+  }
+
+  // ---------- настройки: форма ----------
+  function devRow(dv, i) {
+    return `<div class="devrow" data-i="${i}" style="grid-template-areas:'n p x' 't t x'">
+      <input class="in" style="grid-area:n" data-f="n" aria-label="${esc(T('name'))}" placeholder="${esc(T('name'))}" value="${esc(dv.n)}">
+      <input class="in" style="grid-area:p" data-f="p" aria-label="${esc(T('prefix'))}" placeholder="${esc(T('prefix'))}" value="${esc(dv.p)}" autocapitalize="off" spellcheck="false">
+      <select class="in" style="grid-area:t" data-f="t"><option value="pi"${dv.t !== 'pm' ? ' selected' : ''}>${esc(T('type_pi'))}</option><option value="pm"${dv.t === 'pm' ? ' selected' : ''}>${esc(T('type_pm'))}</option></select>
+      <button type="button" style="grid-area:x" data-del="${i}" aria-label="delete">×</button></div>`;
+  }
+  let draft = [];
+  function fillSettings() {
+    $('s-url').value = cfg.url; $('s-user').value = cfg.user; $('s-pass').value = cfg.pass;
+    draft = cfg.devs.map(x => ({ ...x }));
+    drawDevs();
+  }
+  function readDevs() {
+    document.querySelectorAll('.devrow').forEach(r => { const d = draft[+r.dataset.i]; r.querySelectorAll('[data-f]').forEach(e => d[e.dataset.f] = e.value.trim()); });
+  }
+  function drawDevs() { $('devs').innerHTML = draft.map(devRow).join(''); }
+  function fillDevSelect() {
+    $('dev').innerHTML = cfg.devs.map((d, i) => `<option value="${i}"${i === cfg.cur ? ' selected' : ''}>${esc(d.n || d.p)}</option>`).join('');
+  }
+  function applyLang() {
+    document.documentElement.lang = cfg.lang === 'uk' ? 'uk' : cfg.lang;
+    document.querySelectorAll('[data-t]').forEach(e => e.textContent = T(e.dataset.t));
+    $('langs').innerHTML = [['ru', 'Русский'], ['uk', 'Українська'], ['en', 'English']].map(([k, n]) => `<button type="button" data-l="${k}" class="${k === cfg.lang ? 'cur' : ''}">${n}</button>`).join('');
+    buildFlow(); renderQuick(); render();
+  }
+
+  // ---------- события ----------
+  document.querySelector('nav').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    view = b.dataset.v;
+    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('act', x === b));
+    document.querySelectorAll('.view').forEach(x => x.classList.toggle('act', x.id === 'v-' + view));
+    if (view === 'set') fillSettings();
+    render(); scrollTo(0, 0);
+  });
+  $('dev').addEventListener('change', e => { cfg.cur = +e.target.value; saveCfg(); renderQuick(); render(); });
+  $('v-ctl').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.o || b.dataset.c) {
+      const val = b.dataset.o || b.dataset.c;
+      if (b.classList.contains('cur')) return;
+      if (!await ask(T('confirm_set').replace('{v}', val))) return;
+      if (pub(`select/${b.dataset.o ? 'output_priority' : 'charger_priority'}/command`, val) === false) $('ans').textContent = T('mq_off');
+    } else if (b.dataset.q) { $('cmdi').value = b.dataset.q; $('cmdi').focus(); }
+  });
+  $('cmdf').addEventListener('submit', async e => {
+    e.preventDefault();
+    const c = $('cmdi').value.trim(); if (!c) return;
+    if (/^(P|W\s|M|F|MUCHGC|MCHGC|PCVV|PBFT|PBCV|PBDV|PSDV|PGR|POP|PCP)/.test(c) && !await ask(T('confirm_cmd').replace('{v}', c))) return;
+    st(dev().p).ans = '';
+    $('ans').textContent = pub('text/command/command', c) === false ? T('mq_off') : T('sent');
+  });
+  $('adddev').addEventListener('click', () => { readDevs(); draft.push({ n: '', p: '', t: 'pi' }); drawDevs(); });
+  $('devs').addEventListener('click', e => { const i = e.target.dataset.del; if (i === undefined) return; readDevs(); draft.splice(+i, 1); drawDevs(); });
+  $('setf').addEventListener('submit', e => {
+    e.preventDefault(); readDevs();
+    cfg.url = $('s-url').value.trim() || 'wss://mqtt.flespi.io';
+    cfg.user = $('s-user').value.trim(); cfg.pass = $('s-pass').value;
+    cfg.devs = draft.filter(d => d.p).map(d => ({ n: d.n || d.p, p: d.p.replace(/\/+$/, ''), t: d.t === 'pm' ? 'pm' : 'pi' }));
+    if (!cfg.devs.length) cfg.devs = [{ n: 'Lutian', p: 'Lutian1', t: 'pi' }];
+    if (cfg.cur >= cfg.devs.length) cfg.cur = 0;
+    for (const k in D) delete D[k];
+    if (cfg.demo) { cfg.demo = false; clearInterval(demoT); $('demo').classList.remove('red'); }
+    saveCfg(); fillDevSelect(); fillSettings(); renderQuick(); connect();
+    document.querySelector('nav [data-v="flow"]').click();
+  });
+  $('demo').addEventListener('click', () => setDemo(!cfg.demo));
+  $('langs').addEventListener('click', e => { const l = e.target.dataset.l; if (!l) return; cfg.lang = l; saveCfg(); applyLang(); if (view === 'set') { readDevs(); drawDevs(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && client && !client.connected && !cfg.demo) client.reconnect(); });
+  setInterval(render, 1000);
+
+  // ---------- старт ----------
+  fillDevSelect(); applyLang();
+  if (cfg.demo) setDemo(true); else connect();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+    navigator.serviceWorker.register('sw.js').catch(() => { });
+}
