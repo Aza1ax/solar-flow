@@ -4,6 +4,8 @@
    /text_sensor/command_answer/state; отправляет /select/…/command и /text/command/command. */
 {
   'use strict';
+  // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
+  const APP_VER = 8;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -35,6 +37,7 @@
       amp: 'Ток заряда АКБ', amp_u: 'От сети, макс.', amp_t: 'Общий, макс.', amp_read: 'Прочитать из инвертора', amp_busy: 'Обмен с инвертором…',
       amp_ok: 'Инвертор подтвердил: {v} A', amp_nak: 'Инвертор отклонил значение', amp_diff: 'Команда отправлена, но в инверторе сейчас {v} A', amp_to: 'Инвертор не ответил. Проверьте связь и нажмите «Прочитать».', amp_bad: 'Ответ инвертора не распознан, изменение тока недоступно',
       amp_q: '{n} {v} A? Убедитесь, что АКБ и BMS рассчитаны на такой ток.', amp_note: '«Общий» ограничивает сумму от сети и солнца.',
+      up_new: 'Вышла новая версия {v}', up_do: 'Обновить', up_wait: 'Обновляю…', up_chk: 'Проверить обновление', up_ver: 'Версия {v}', up_last: 'Установлена последняя версия', up_err: 'Не удалось проверить. Нужен интернет.', up_fail: 'Не удалось обновить. Попробуйте через пару минут.',
       ui: 'Что показывать', ui_note: 'Для инвертора «{v}». Применяется сразу.', ui_m: 'Режим и приоритет', ui_d: 'Сегодня, кВт·ч'
     },
     uk: {
@@ -63,6 +66,7 @@
       amp: 'Струм заряду АКБ', amp_u: 'Від мережі, макс.', amp_t: 'Загальний, макс.', amp_read: 'Прочитати з інвертора', amp_busy: 'Обмін з інвертором…',
       amp_ok: 'Інвертор підтвердив: {v} A', amp_nak: 'Інвертор відхилив значення', amp_diff: 'Команду надіслано, але в інверторі зараз {v} A', amp_to: 'Інвертор не відповів. Перевірте зв’язок і натисніть «Прочитати».', amp_bad: 'Відповідь інвертора не розпізнано, зміна струму недоступна',
       amp_q: '{n} {v} A? Переконайтеся, що АКБ і BMS розраховані на такий струм.', amp_note: '«Загальний» обмежує суму від мережі та сонця.',
+      up_new: 'Вийшла нова версія {v}', up_do: 'Оновити', up_wait: 'Оновлюю…', up_chk: 'Перевірити оновлення', up_ver: 'Версія {v}', up_last: 'Встановлено останню версію', up_err: 'Не вдалося перевірити. Потрібен інтернет.', up_fail: 'Не вдалося оновити. Спробуйте за кілька хвилин.',
       ui: 'Що показувати', ui_note: 'Для інвертора «{v}». Застосовується одразу.', ui_m: 'Режим і пріоритет', ui_d: 'Сьогодні, кВт·год'
     },
     en: {
@@ -91,6 +95,7 @@
       amp: 'Battery charge current', amp_u: 'From grid, max', amp_t: 'Total, max', amp_read: 'Read from inverter', amp_busy: 'Talking to the inverter…',
       amp_ok: 'Inverter confirmed: {v} A', amp_nak: 'The inverter rejected the value', amp_diff: 'Command sent, but the inverter now reports {v} A', amp_to: 'No reply from the inverter. Check the connection and tap Read.', amp_bad: 'Inverter reply not recognised, changing the current is unavailable',
       amp_q: '{n} {v} A? Make sure the battery and BMS are rated for this current.', amp_note: '“Total” limits grid and solar charging combined.',
+      up_new: 'New version {v} is available', up_do: 'Update', up_wait: 'Updating…', up_chk: 'Check for updates', up_ver: 'Version {v}', up_last: 'You have the latest version', up_err: 'Could not check. Internet is required.', up_fail: 'Could not update. Try again in a few minutes.',
       ui: 'What to show', ui_note: 'For inverter “{v}”. Applied immediately.', ui_m: 'Mode and priority', ui_d: 'Today, kWh'
     }
   };
@@ -558,10 +563,43 @@
     document.documentElement.lang = cfg.lang === 'uk' ? 'uk' : cfg.lang;
     document.querySelectorAll('[data-t]').forEach(e => e.textContent = T(e.dataset.t));
     $('langs').innerHTML = [['ru', 'Русский'], ['uk', 'Українська'], ['en', 'English']].map(([k, n]) => `<button type="button" data-l="${k}" class="${k === cfg.lang ? 'cur' : ''}">${n}</button>`).join('');
-    buildFlow(); renderQuick(); renderUi(); renderAmps(); render();
+    buildFlow(); renderQuick(); renderUi(); renderAmps(); renderUp(); render();
+  }
+
+  // ---------- обновление приложения ----------
+  let upVer = 0, upBusy = false, upMsg = '', upAt = 0;
+  const verOf = t => +((/const APP_VER = (\d+)/.exec(t) || [])[1] || 0);
+  function renderUp() {
+    $('up').classList.toggle('hide', !(upVer > APP_VER));
+    $('uptxt').textContent = upMsg && upVer > APP_VER ? T(upMsg) : T('up_new').replace('{v}', upVer);
+    $('upgo').textContent = T(upBusy ? 'up_wait' : 'up_do'); $('upgo').disabled = upBusy;
+    $('upver').textContent = T('up_ver').replace('{v}', APP_VER) + (upMsg && !(upVer > APP_VER) ? ' · ' + T(upMsg) : '');
+  }
+  async function upCheck(manual) {
+    if (upBusy || (!manual && Date.now() - upAt < 300000)) return;
+    upAt = Date.now();
+    try {
+      const q = await fetch('app.js', { cache: 'no-store' }), v = q.ok ? verOf(await q.text()) : 0;
+      if (!v) throw 0;
+      upVer = v; upMsg = manual && v <= APP_VER ? 'up_last' : '';
+    } catch (e) { if (manual) upMsg = 'up_err'; }
+    renderUp();
+  }
+  async function upGo() {
+    if (upBusy) return;
+    upBusy = true; upMsg = ''; renderUp();
+    try {
+      // качаем файлы мимо кэша браузера, чтобы после перезапуска открылась именно новая версия
+      const rs = await Promise.all(['app.js', './', 'index.html', 'mqtt.min.js', 'manifest.webmanifest'].map(f => fetch(f, { cache: 'reload' })));
+      if (rs.some(x => !x.ok) || verOf(await rs[0].text()) <= APP_VER) throw 0;
+      if ('serviceWorker' in navigator) { const g = await navigator.serviceWorker.getRegistration(); if (g) await g.update().catch(() => { }); }
+      location.reload();
+    } catch (e) { upBusy = false; upMsg = 'up_fail'; renderUp(); }
   }
 
   // ---------- события ----------
+  $('upgo').addEventListener('click', upGo);
+  $('upchk').addEventListener('click', () => upCheck(true));
   document.querySelector('nav').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     view = b.dataset.v;
@@ -613,12 +651,15 @@
   });
   $('demo').addEventListener('click', () => setDemo(!cfg.demo));
   $('langs').addEventListener('click', e => { const l = e.target.dataset.l; if (!l) return; cfg.lang = l; saveCfg(); applyLang(); if (view === 'set') { readDevs(); drawDevs(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) upCheck(); });
+  setInterval(() => { if (!document.hidden) upCheck(); }, 1800000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !cfg.demo) for (const o of conns.values()) if (o.c && !o.c.connected) o.c.reconnect(); });
   setInterval(render, 1000);
 
   // ---------- старт ----------
   fillDevSelect(); applyLang();
   if (cfg.demo) setDemo(true); else connect();
+  upCheck();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
     navigator.serviceWorker.register('sw.js').catch(() => { });
 }

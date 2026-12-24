@@ -53,6 +53,7 @@ nav button.act{color:var(--acc)}
 </header>
 
 <main>
+<div class="up hide" id="up" role="status"><span id="uptxt"></span><button type="button" class="btn" id="upgo">Обновить</button></div>
 <!-- ====== Схема ====== -->
 <style>
 #flow svg{width:100%;height:auto;display:block}
@@ -121,6 +122,8 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 .in{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;font-size:16px}
 .amp{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:16px;color:var(--ink)}
 .amp select{width:120px;flex:none}
+.up{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:10px 12px;margin-bottom:12px;font-weight:600}
+.up .btn{flex:none}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;min-height:48px;font-size:16px;color:var(--ink);cursor:pointer;border-bottom:1px solid var(--line)}
 .sw:last-child{border-bottom:0}
 .sw input{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:14px;background:var(--mute);position:relative;cursor:pointer;transition:background .15s}
@@ -152,7 +155,8 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
     <p class="note" data-t="sec_note">Токен хранится только на этом телефоне. Лучше создать во flespi отдельный токен с доступом только к топикам инверторов.</p>
   </form>
   <div class="card"><h2 data-t="lang">Язык</h2><div class="langs" id="langs"></div></div>
-  <div class="card"><h2 data-t="about">О приложении</h2><p class="note" style="margin:0" data-t="about_t">Работает с прошивками Lutian Wi-fi и PowMr-8266: читает топики &lt;префикс&gt;/state, /status, /sensor/…, отправляет команды в /select/…/command и /text/command/command.</p></div>
+  <div class="card"><h2 data-t="about">О приложении</h2><p class="note" style="margin:0" data-t="about_t">Работает с прошивками Lutian Wi-fi и PowMr-8266: читает топики &lt;префикс&gt;/state, /status, /sensor/…, отправляет команды в /select/…/command и /text/command/command.</p>
+    <p class="note" id="upver" role="status"></p><button type="button" class="btn sec" id="upchk" data-t="up_chk" style="margin-top:8px">Проверить обновление</button></div>
 </section>
 </main>
 
