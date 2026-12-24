@@ -20,8 +20,8 @@
       cmd_note: 'Команды отправляются как есть, регистр важен (PEa, PDa).',
       cmd_note_pm: 'Консоль Modbus: R <регистр> [кол-во] — чтение, W <регистр> <значение> — запись.',
       sent: 'Отправлено, ждём ответ…', confirm_set: 'Установить «{v}»?', confirm_cmd: 'Отправить команду «{v}»?', cancel: 'Отмена',
-      broker: 'Брокер (WebSocket)', user: 'Логин / токен flespi', pass: 'Пароль (для flespi пусто)',
-      devices: 'Инверторы: название и префикс топика', add: '+ Добавить', save: 'Сохранить и подключиться', demo: 'Демо',
+      broker: 'Брокер (WebSocket)', user: 'Общий логин / токен flespi', tok: 'Токен, если отдельный', mq_auth: 'токен отклонён', pass: 'Пароль (для flespi пусто)',
+      devices: 'Инверторы: название, префикс, тип, токен', add: '+ Добавить', save: 'Сохранить и подключиться', demo: 'Демо',
       demo_on: 'Демо-режим: показаны примерные данные', name: 'Название', prefix: 'Префикс', saved: 'Сохранено',
       sec_note: 'Токен хранится только на этом телефоне. Лучше создать во flespi отдельный токен с доступом только к топикам инверторов.',
       lang: 'Язык', about: 'О приложении',
@@ -48,8 +48,8 @@
       cmd_note: 'Команди надсилаються як є, регістр важливий (PEa, PDa).',
       cmd_note_pm: 'Консоль Modbus: R <регістр> [кількість] — читання, W <регістр> <значення> — запис.',
       sent: 'Надіслано, чекаємо відповідь…', confirm_set: 'Встановити «{v}»?', confirm_cmd: 'Надіслати команду «{v}»?', cancel: 'Скасувати',
-      broker: 'Брокер (WebSocket)', user: 'Логін / токен flespi', pass: 'Пароль (для flespi порожньо)',
-      devices: 'Інвертори: назва і префікс топіка', add: '+ Додати', save: 'Зберегти і підключитися', demo: 'Демо',
+      broker: 'Брокер (WebSocket)', user: 'Спільний логін / токен flespi', tok: 'Токен, якщо окремий', mq_auth: 'токен відхилено', pass: 'Пароль (для flespi порожньо)',
+      devices: 'Інвертори: назва, префікс, тип, токен', add: '+ Додати', save: 'Зберегти і підключитися', demo: 'Демо',
       demo_on: 'Демо-режим: показано приблизні дані', name: 'Назва', prefix: 'Префікс', saved: 'Збережено',
       sec_note: 'Токен зберігається лише на цьому телефоні. Краще створити у flespi окремий токен з доступом лише до топіків інверторів.',
       lang: 'Мова', about: 'Про застосунок',
@@ -76,8 +76,8 @@
       cmd_note: 'Commands are sent as typed; case matters (PEa, PDa).',
       cmd_note_pm: 'Modbus console: R <register> [count] reads, W <register> <value> writes.',
       sent: 'Sent, waiting for the reply…', confirm_set: 'Set “{v}”?', confirm_cmd: 'Send command “{v}”?', cancel: 'Cancel',
-      broker: 'Broker (WebSocket)', user: 'Username / flespi token', pass: 'Password (empty for flespi)',
-      devices: 'Inverters: name and topic prefix', add: '+ Add', save: 'Save and connect', demo: 'Demo',
+      broker: 'Broker (WebSocket)', user: 'Shared username / flespi token', tok: 'Token, if separate', mq_auth: 'token rejected', pass: 'Password (empty for flespi)',
+      devices: 'Inverters: name, prefix, type, token', add: '+ Add', save: 'Save and connect', demo: 'Demo',
       demo_on: 'Demo mode: sample data shown', name: 'Name', prefix: 'Prefix', saved: 'Saved',
       sec_note: 'The token is stored on this phone only. Better create a separate flespi token limited to the inverter topics.',
       lang: 'Language', about: 'About',
@@ -106,6 +106,13 @@
   let cfg = { url: 'wss://mqtt.flespi.io', user: '', pass: '', devs: [{ n: 'Lutian', p: 'Lutian1', t: 'pi' }], lang: 'ru', cur: 0, demo: false };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
   if (!['ru', 'uk', 'en'].includes(cfg.lang)) cfg.lang = 'ru';
+  // id инвертора — ключ его данных и настроек вида; у разных токенов префиксы могут совпадать.
+  // Для старых настроек id = префикс, поэтому cfg.hide продолжает работать.
+  function ensureIds() {
+    const used = new Set(cfg.devs.map(d => d.id).filter(Boolean));
+    for (const d of cfg.devs) if (!d.id) { let id = d.p, n = 2; while (used.has(id)) id = d.p + '#' + n++; d.id = id; used.add(id); }
+  }
+  ensureIds();
   const saveCfg = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { } };
   const T = k => (L[cfg.lang] && L[cfg.lang][k]) || L.en[k] || k;
 
@@ -113,7 +120,12 @@
   const D = {};            // по префиксу: {j, s, sel, ans, on, ts}
   const dev = () => cfg.devs[cfg.cur] || cfg.devs[0];
   const st = p => D[p] || (D[p] = { j: {}, s: {}, sel: {}, ans: '', on: '', ts: 0 });
-  let client = null, mq = 'off';
+  // подключения: одно на каждый набор логин/пароль. Свой токен инвертора (dv.k) важнее общего.
+  let conns = new Map();
+  const cred = dv => dv.k ? { user: dv.k, pass: '' } : { user: cfg.user, pass: cfg.pass || '' };
+  const credKey = dv => { const c = cred(dv); return JSON.stringify([c.user, c.pass]); };
+  const conn = dv => conns.get(credKey(dv)) || { c: null, mq: 'off' };
+  const isUp = dv => { const o = conn(dv); return !!(o.c && o.c.connected); };
 
   const num = x => (x === null || x === undefined || x === '' || isNaN(+x)) ? null : +x;
   function vals(d) {
@@ -131,7 +143,7 @@
   // ---------- что показывать ----------
   // cfg.hide = { префикс: { s, g, b, m, d } } — скрытые блоки отдельно для каждого инвертора
   const UI = [['s', 'solar'], ['g', 'grid'], ['b', 'battery'], ['m', 'ui_m'], ['d', 'ui_d']];
-  const shown = k => !((cfg.hide || {})[dev().p] || {})[k];
+  const shown = k => !((cfg.hide || {})[dev().id] || {})[k];
   function renderUi() {
     $('ui').innerHTML = UI.map(([k, t]) => `<label class="sw"><span>${esc(T(t))}</span><input type="checkbox" role="switch" data-ui="${k}"${shown(k) ? ' checked' : ''}></label>`).join('');
     $('ui-note').textContent = T('ui_note').replace('{v}', dev().n || dev().p);
@@ -258,7 +270,7 @@
   // ---------- управление ----------
   let ctlSig = '';
   function renderCtl(d) {
-    const sig = [cfg.lang, dev().p, d.sel.output_priority, d.j.out_prio, d.sel.charger_priority, d.j.chg_prio, d.ans].join('|');
+    const sig = [cfg.lang, dev().id, d.sel.output_priority, d.j.out_prio, d.sel.charger_priority, d.j.chg_prio, d.ans].join('|');
     if (sig === ctlSig) return; ctlSig = sig;
     const curO = d.sel.output_priority || d.j.out_prio, curC = d.sel.charger_priority || d.j.chg_prio;
     $('seg-out').innerHTML = OUT.map(o => `<button type="button" data-o="${esc(o)}" class="${o === curO ? 'cur' : ''}">${esc(o)}</button>`).join('');
@@ -279,10 +291,10 @@
     });
   }
   function pub(sub, payload) {
-    const p = dev().p;
-    if (cfg.demo) { const d = st(p); if (sub.startsWith('text/')) d.ans = '(demo) ' + payload; else { const k = sub.split('/')[1]; d.sel[k] = payload; } render(); return; }
-    if (!client || !client.connected) return false;
-    client.publish(`${p}/${sub}`, payload, { qos: 0 });
+    const dv = dev();
+    if (cfg.demo) { const d = st(dv.id); if (sub.startsWith('text/')) d.ans = '(demo) ' + payload; else { const k = sub.split('/')[1]; d.sel[k] = payload; } render(); return; }
+    if (!isUp(dv)) return false;
+    conn(dv).c.publish(`${dv.p}/${sub}`, payload, { qos: 0 });
     return true;
   }
 
@@ -294,7 +306,7 @@
   const isNak = a => /NAK/i.test(a);
   function exch(p, cmd, ok) {
     return new Promise((res, rej) => {
-      if (dev().p !== p) return rej(new Error('to'));
+      if (dev().id !== p) return rej(new Error('to'));
       const d = st(p);
       if (cfg.demo) return setTimeout(() => res(demoAns(d, cmd)), 150);
       const t = setTimeout(() => { wait = null; rej(new Error('to')); }, 10000);
@@ -359,7 +371,7 @@
   }
   // пришло новое значение тока — обновить поля (список не перерисовываем, если ничего не изменилось)
   function ampSync(dv) {
-    const d = st(dv.p), v = ampFromSel(d, dv.t === 'pm');
+    const d = st(dv.id), v = ampFromSel(d, dv.t === 'pm');
     if (!v || ampBusy || cfg.demo) return;
     if (d.amp && d.amp.sel && d.amp.t === v.t && d.amp.u === v.u) return;
     d.amp = v; d.ampMsg = '';
@@ -379,7 +391,7 @@
   }
   async function ampRun(fn) {
     if (ampBusy) return;
-    const p = dev().p, pm = dev().t === 'pm', d = st(p);
+    const p = dev().id, pm = dev().t === 'pm', d = st(p);
     ampBusy = true; d.ampMsg = T('amp_busy'); renderAmps();
     try { d.ampMsg = await fn(p, pm) || ''; }
     catch (e) { d.ampMsg = T(e.message === 'bad' ? 'amp_bad' : 'amp_to'); if (e.message === 'bad' || e.message === 'to') d.amp = null; }
@@ -391,8 +403,8 @@
     await ampRead(p, pm);
   });
   async function ampSet(k, n) {
-    const p0 = dev().p;
-    if (!await ask(T('amp_q').replace('{n}', T('amp_' + k)).replace('{v}', n)) || dev().p !== p0) { renderAmps(); return; }
+    const p0 = dev().id;
+    if (!await ask(T('amp_q').replace('{n}', T('amp_' + k)).replace('{v}', n)) || dev().id !== p0) { renderAmps(); return; }
     await ampRun(async (p, pm) => {
       if (!cfg.demo && ampFromSel(st(p), pm)) return ampSetSel(p, pm, k, n);
       const z = (x, l) => String(x).padStart(l, '0');
@@ -410,7 +422,7 @@
     });
   }
   function renderAmps() {
-    const d = st(dev().p), a = d.amp;
+    const d = st(dev().id), a = d.amp;
     $('amps').innerHTML = [['u', 'lu'], ['t', 'lt']].map(([k, l]) => {
       const has = a && a[k] !== null, o = a ? [...new Set([...a[l], ...(has ? [a[k]] : [])])].sort((x, y) => x - y) : [];
       return `<label class="amp"><span>${esc(T('amp_' + k))}</span><select class="in" data-amp="${k}"${!a || ampBusy ? ' disabled' : ''}>${a ? (has ? '' : '<option value="" selected disabled>—</option>') + o.map(n => `<option value="${n}"${n === a[k] ? ' selected' : ''}>${n} A</option>`).join('') : '<option>—</option>'}</select></label>`;
@@ -421,17 +433,19 @@
   // при первом открытии вкладки читаем значения сами
   function ampAuto() {
     renderAmps();
-    const d = st(dev().p);
-    if (!d.amp && !d.ampMsg && (cfg.demo || (client && client.connected && d.on !== 'offline'))) ampLoad();
+    const d = st(dev().id);
+    if (!d.amp && !d.ampMsg && (cfg.demo || (isUp(dev()) && d.on !== 'offline'))) ampLoad();
   }
 
   let view = 'flow';
   function render() {
     const dv = dev(); if (!dv) return;
-    const d = st(dv.p), v = vals(d), age = d.ts ? Math.round((Date.now() - d.ts) / 1000) : null;
+    const d = st(dv.id), v = vals(d), age = d.ts ? Math.round((Date.now() - d.ts) / 1000) : null;
+    const mq = conn(dv).mq;
     // статус в шапке
     let cls = 'wait', s = T('mq_conn');
     if (cfg.demo) { cls = 'on'; s = T('demo'); }
+    else if (mq === 'auth') { cls = 'off'; s = T('mq_auth'); }
     else if (mq === 'err') { cls = 'off'; s = T('mq_err'); }
     else if (mq === 'off') { cls = 'off'; s = T('mq_off'); }
     else if (mq === 'on') {
@@ -443,7 +457,7 @@
     // баннер
     const bn = $('bn'); let b = null;
     if (cfg.demo) b = ['info', T('demo_on')];
-    else if (!cfg.user || !dv.p) b = ['info', T('nocfg')];
+    else if (!cred(dv).user || !dv.p) b = ['info', T('nocfg')];
     else if (d.on === 'offline') b = ['bad', T('offline')];
     else if (mq === 'on' && (age === null || age > 60)) b = ['info', T('nodata')];
     else if (v.gridOk === false) b = ['bad', T('light_off_b')];
@@ -454,48 +468,54 @@
   }
 
   // ---------- MQTT ----------
-  function onMsg(topic, buf) {
+  function onMsg(key, topic, buf) {
     const msg = buf.toString();
     for (const dv of cfg.devs) {
-      const p = dv.p; if (!p || !topic.startsWith(p + '/')) continue;
-      const d = st(p), r = topic.slice(p.length + 1), parts = r.split('/');
+      const p = dv.p; if (!p || credKey(dv) !== key || !topic.startsWith(p + '/')) continue;
+      const d = st(dv.id), r = topic.slice(p.length + 1), parts = r.split('/');
       if (r === 'state') { try { d.j = JSON.parse(msg); d.ts = Date.now(); ampSync(dv); } catch (e) { } }
       else if (r === 'status') d.on = msg;
       else if (parts[0] === 'sensor' && parts[2] === 'state') d.s[parts[1]] = num(msg);
       else if (parts[0] === 'select' && parts[2] === 'state') { d.sel[parts[1]] = msg; if (/charging_current$/.test(parts[1])) ampSync(dv); }
-      else if (r === 'text_sensor/command_answer/state') { d.ans = msg; if (wait && wait.p === p && msg) wait.f(msg); }
+      else if (r === 'text_sensor/command_answer/state') { d.ans = msg; if (wait && wait.p === dv.id && msg) wait.f(msg); }
       if (dv === dev()) render();
     }
   }
   function connect() {
-    if (client) { try { client.end(true); } catch (e) { } client = null; }
-    mq = 'off';
-    if (cfg.demo || !cfg.url || !cfg.user || typeof mqtt === 'undefined') { render(); return; }
-    mq = 'conn'; render();
+    for (const o of conns.values()) if (o.c) { try { o.c.end(true); } catch (e) { } }
+    conns = new Map();
+    if (cfg.demo || !cfg.url || typeof mqtt === 'undefined') { render(); return; }
+    for (const dv of cfg.devs) if (dv.p && cred(dv).user && !conns.has(credKey(dv))) open(dv);
+    render();
+  }
+  function open(first) {
+    const key = credKey(first), { user, pass } = cred(first), o = { c: null, mq: 'conn' };
+    conns.set(key, o);
+    const set = m => { o.mq = m; if (conns.get(key) === o) render(); };
     try {
-      client = mqtt.connect(cfg.url, {
-        username: cfg.user, password: cfg.pass || '', clientId: 'solarflow-' + Math.random().toString(16).slice(2, 10),
+      o.c = mqtt.connect(cfg.url, {
+        username: user, password: pass, clientId: 'solarflow-' + Math.random().toString(16).slice(2, 10),
         keepalive: 30, reconnectPeriod: 5000, connectTimeout: 15000, clean: true, protocolVersion: 4
       });
-    } catch (e) { mq = 'err'; render(); return; }
-    client.on('connect', () => {
-      mq = 'on';
-      const subs = [];
-      for (const dv of cfg.devs) if (dv.p) subs.push(...['state', 'status', 'sensor/+/state', 'select/+/state', 'text_sensor/+/state'].map(s => `${dv.p}/${s}`));
-      if (subs.length) client.subscribe(subs, { qos: 0 });
-      render();
+    } catch (e) { o.mq = 'err'; return; }
+    o.c.on('connect', () => {
+      const subs = new Set();
+      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'sensor/+/state', 'select/+/state', 'text_sensor/+/state']) subs.add(`${dv.p}/${s}`);
+      if (subs.size) o.c.subscribe([...subs], { qos: 0 });
+      set('on');
     });
-    client.on('message', onMsg);
-    client.on('reconnect', () => { mq = 'conn'; render(); });
-    client.on('offline', () => { mq = 'off'; render(); });
-    client.on('error', () => { mq = 'err'; render(); });
+    o.c.on('message', (t, b) => { if (conns.get(key) === o) onMsg(key, t, b); });
+    // «токен отклонён» держим на экране, пока подключение не удастся
+    o.c.on('reconnect', () => { if (o.mq !== 'auth') set('conn'); });
+    o.c.on('offline', () => { if (o.mq !== 'auth') set('off'); });
+    o.c.on('error', e => set(e && (e.code === 4 || e.code === 5) ? 'auth' : 'err'));
   }
 
   // ---------- демо ----------
   let demoT = null;
   function demoTick() {
     for (const dv of cfg.devs) {
-      const d = st(dv.p), t = Date.now() / 1000, pv = Math.max(0, 1800 + 600 * Math.sin(t / 40)), load = 900 + 300 * Math.sin(t / 17);
+      const d = st(dv.id), t = Date.now() / 1000, pv = Math.max(0, 1800 + 600 * Math.sin(t / 40)), load = 900 + 300 * Math.sin(t / 17);
       const batA = (pv - load) / 26.4, gridOk = Math.sin(t / 90) > -0.6;
       d.j = { grid_v: gridOk ? 229.8 : 0, grid_hz: gridOk ? 50 : 0, out_v: 230.1, out_hz: 50, out_w: Math.round(load), out_va: Math.round(load * 1.08), load_pct: Math.round(load / 42),
         bus_v: 392, bat_v: 26.4 + batA / 40, bat_a: +batA.toFixed(1), bat_chg_a: Math.max(batA, 0), bat_dis_a: Math.max(-batA, 0), bat_pct: 78, temp_c: 41,
@@ -514,10 +534,11 @@
 
   // ---------- настройки: форма ----------
   function devRow(dv, i) {
-    return `<div class="devrow" data-i="${i}" style="grid-template-areas:'n p x' 't t x'">
+    return `<div class="devrow" data-i="${i}" style="grid-template-areas:'n p x' 't t x' 'k k x'">
       <input class="in" style="grid-area:n" data-f="n" aria-label="${esc(T('name'))}" placeholder="${esc(T('name'))}" value="${esc(dv.n)}">
       <input class="in" style="grid-area:p" data-f="p" aria-label="${esc(T('prefix'))}" placeholder="${esc(T('prefix'))}" value="${esc(dv.p)}" autocapitalize="off" spellcheck="false">
       <select class="in" style="grid-area:t" data-f="t"><option value="pi"${dv.t !== 'pm' ? ' selected' : ''}>${esc(T('type_pi'))}</option><option value="pm"${dv.t === 'pm' ? ' selected' : ''}>${esc(T('type_pm'))}</option></select>
+      <input class="in" style="grid-area:k" data-f="k" type="password" aria-label="${esc(T('tok'))}" placeholder="${esc(T('tok'))}" value="${esc(dv.k || '')}" autocomplete="new-password" spellcheck="false">
       <button type="button" style="grid-area:x" data-del="${i}" aria-label="delete">×</button></div>`;
   }
   let draft = [];
@@ -553,7 +574,7 @@
   $('dev').addEventListener('change', e => { cfg.cur = +e.target.value; saveCfg(); renderQuick(); renderUi(); render(); if (view === 'ctl') ampAuto(); });
   $('ui').addEventListener('change', e => {
     const k = e.target.dataset.ui; if (!k) return;
-    const p = dev().p, h = { ...((cfg.hide || {})[p] || {}) };
+    const p = dev().id, h = { ...((cfg.hide || {})[p] || {}) };
     if (e.target.checked) delete h[k]; else h[k] = 1;
     cfg.hide = { ...(cfg.hide || {}), [p]: h }; saveCfg(); render();
   });
@@ -572,7 +593,7 @@
     e.preventDefault(); if (ampBusy) return;
     const c = $('cmdi').value.trim(); if (!c) return;
     if (/^(P|W\s|M|F|MUCHGC|MCHGC|MNCHGC|PCVV|PBFT|PBCV|PBDV|PSDV|PGR|POP|PCP)/.test(c) && !await ask(T('confirm_cmd').replace('{v}', c))) return;
-    st(dev().p).ans = '';
+    st(dev().id).ans = '';
     $('ans').textContent = pub('text/command/command', c) === false ? T('mq_off') : T('sent');
   });
   $('adddev').addEventListener('click', () => { readDevs(); draft.push({ n: '', p: '', t: 'pi' }); drawDevs(); });
@@ -581,8 +602,9 @@
     e.preventDefault(); readDevs();
     cfg.url = $('s-url').value.trim() || 'wss://mqtt.flespi.io';
     cfg.user = $('s-user').value.trim(); cfg.pass = $('s-pass').value;
-    cfg.devs = draft.filter(d => d.p).map(d => ({ n: d.n || d.p, p: d.p.replace(/\/+$/, ''), t: d.t === 'pm' ? 'pm' : 'pi' }));
+    cfg.devs = draft.filter(d => d.p).map(d => ({ n: d.n || d.p, p: d.p.replace(/\/+$/, ''), t: d.t === 'pm' ? 'pm' : 'pi', k: d.k || '', id: d.id }));
     if (!cfg.devs.length) cfg.devs = [{ n: 'Lutian', p: 'Lutian1', t: 'pi' }];
+    ensureIds();
     if (cfg.cur >= cfg.devs.length) cfg.cur = 0;
     for (const k in D) delete D[k];
     if (cfg.demo) { cfg.demo = false; clearInterval(demoT); $('demo').classList.remove('red'); }
@@ -591,7 +613,7 @@
   });
   $('demo').addEventListener('click', () => setDemo(!cfg.demo));
   $('langs').addEventListener('click', e => { const l = e.target.dataset.l; if (!l) return; cfg.lang = l; saveCfg(); applyLang(); if (view === 'set') { readDevs(); drawDevs(); } });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && client && !client.connected && !cfg.demo) client.reconnect(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !cfg.demo) for (const o of conns.values()) if (o.c && !o.c.connected) o.c.reconnect(); });
   setInterval(render, 1000);
 
   // ---------- старт ----------
