@@ -116,6 +116,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
   <div class="card"><h2 data-t="amp">Ток заряда АКБ</h2><div id="amps"></div>
     <button type="button" class="btn sec" id="ampread" data-t="amp_read" style="margin-top:10px">Прочитать из инвертора</button>
     <p class="note" id="ampmsg" role="status" style="color:var(--ink)"></p><p class="note" data-t="amp_note"></p></div>
+  <div class="card hide" id="bmscard"><h2 data-t="g_bms">Батарея · Daly BMS</h2><div id="bmsc"></div><p class="note" data-t="bm_note"></p></div>
   <div class="card"><h2 data-t="console">Команда инвертору</h2>
     <form class="cmd" id="cmdf"><input id="cmdi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="QPIGS"><button class="btn" data-t="send">Отправить</button></form>
     <div class="quick" id="quick"></div>
@@ -163,7 +164,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
     <p class="note" data-t="sec_note">Токен хранится только на этом телефоне. Лучше создать во flespi отдельный токен с доступом только к топикам инверторов.</p>
   </form>
   <div class="card"><h2 data-t="lang">Язык</h2><div class="langs" id="langs"></div></div>
-  <div class="card"><h2 data-t="about">О приложении</h2><p class="note" style="margin:0" data-t="about_t">Работает с прошивками Lutian Wi-fi и PowMr-8266: читает топики &lt;префикс&gt;/state, /status, /sensor/…, отправляет команды в /select/…/command и /text/command/command.</p>
+  <div class="card"><h2 data-t="about">О приложении</h2><p class="note" style="margin:0" data-t="about_t">Работает с прошивками Wi-fi Invertor Monitor, Lutian Wi-fi и PowMr-8266: читает топики &lt;префикс&gt;/state, /status, /sensor/…, отправляет команды в /select/…/command и /text/command/command.</p>
     <p class="note" id="upver" role="status"></p><button type="button" class="btn sec" id="upchk" data-t="up_chk" style="margin-top:8px">Проверить обновление</button></div>
 </section>
 </main>
