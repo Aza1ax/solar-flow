@@ -66,6 +66,12 @@ nav button.act{color:var(--acc)}
 .big{font-size:19px;font-weight:650}
 .sm{font-size:12px;fill:var(--mute)}
 .kwh{font-size:13px}
+.lgnow{font-weight:650;margin-bottom:4px;color:var(--mute)}.lgnow.on{color:var(--ok)}.lgnow.off{color:var(--bad)}
+.lg{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+.lg li{display:grid;grid-template-columns:auto 1fr;gap:0 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lg li:last-child{border-bottom:0}.lg li.none{display:block;color:var(--mute)}
+.lg b{font-weight:600}.lg .on b{color:var(--ok)}.lg .off b{color:var(--bad)}
+.lg span{text-align:right}.lg small{grid-column:1/-1;text-align:right;color:var(--mute);font-size:13px}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tile{border-radius:12px;padding:8px;background:color-mix(in srgb,var(--c) 12%,transparent);text-align:center}
 .tile b{display:block;font-size:18px;color:var(--c)}
@@ -75,6 +81,8 @@ nav button.act{color:var(--acc)}
   <div class="banner hide" id="bn"></div>
   <div class="card" id="flow"></div>
   <div class="card" id="daycard"><h2 data-t="today">Сегодня, кВт·ч</h2><div class="tiles" id="tiles"></div></div>
+  <div class="card" id="logcard"><h2 data-t="lg">Когда был свет</h2><div class="lgnow" id="lgnow"></div><ul class="lg" id="lglist"></ul>
+    <button type="button" class="btn sec hide" id="lgmore" style="margin-top:10px"></button><p class="note" id="lgnote"></p></div>
 </section>
 
 <!-- ====== Данные ====== -->

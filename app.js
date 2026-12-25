@@ -5,7 +5,7 @@
 {
   'use strict';
   // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
-  const APP_VER = 8;
+  const APP_VER = 10;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -38,6 +38,7 @@
       amp_ok: 'Инвертор подтвердил: {v} A', amp_nak: 'Инвертор отклонил значение', amp_diff: 'Команда отправлена, но в инверторе сейчас {v} A', amp_to: 'Инвертор не ответил. Проверьте связь и нажмите «Прочитать».', amp_bad: 'Ответ инвертора не распознан, изменение тока недоступно',
       amp_q: '{n} {v} A? Убедитесь, что АКБ и BMS рассчитаны на такой ток.', amp_note: '«Общий» ограничивает сумму от сети и солнца.',
       up_new: 'Вышла новая версия {v}', up_do: 'Обновить', up_wait: 'Обновляю…', up_chk: 'Проверить обновление', up_ver: 'Версия {v}', up_last: 'Установлена последняя версия', up_err: 'Не удалось проверить. Нужен интернет.', up_fail: 'Не удалось обновить. Попробуйте через пару минут.',
+      lg: 'Когда был свет', lg_on: 'Включили', lg_off: 'Отключили', lg_non: 'Свет есть', lg_noff: 'Света нет', lg_since: 'с {v}', lg_none: 'Отключений и включений пока не записано', lg_wait: 'Ждём данные от инвертора', lg_all: 'Показать все', lg_less: 'Свернуть', today_w: 'сегодня', yest_w: 'вчера', lg_note_p: 'Время записывает сама плата, даже когда приложение закрыто. «≈» — свет переключился, пока плата была выключена.', lg_note: 'Время точное, пока приложение открыто. Если свет переключился, когда оно было закрыто, показан промежуток «≈».', u_d: 'д', u_h: 'ч', u_m: 'мин',
       ui: 'Что показывать', ui_note: 'Для инвертора «{v}». Применяется сразу.', ui_m: 'Режим и приоритет', ui_d: 'Сегодня, кВт·ч'
     },
     uk: {
@@ -67,6 +68,7 @@
       amp_ok: 'Інвертор підтвердив: {v} A', amp_nak: 'Інвертор відхилив значення', amp_diff: 'Команду надіслано, але в інверторі зараз {v} A', amp_to: 'Інвертор не відповів. Перевірте зв’язок і натисніть «Прочитати».', amp_bad: 'Відповідь інвертора не розпізнано, зміна струму недоступна',
       amp_q: '{n} {v} A? Переконайтеся, що АКБ і BMS розраховані на такий струм.', amp_note: '«Загальний» обмежує суму від мережі та сонця.',
       up_new: 'Вийшла нова версія {v}', up_do: 'Оновити', up_wait: 'Оновлюю…', up_chk: 'Перевірити оновлення', up_ver: 'Версія {v}', up_last: 'Встановлено останню версію', up_err: 'Не вдалося перевірити. Потрібен інтернет.', up_fail: 'Не вдалося оновити. Спробуйте за кілька хвилин.',
+      lg: 'Коли було світло', lg_on: 'Увімкнули', lg_off: 'Вимкнули', lg_non: 'Світло є', lg_noff: 'Світла немає', lg_since: 'з {v}', lg_none: 'Вимкнень і ввімкнень ще не записано', lg_wait: 'Чекаємо дані від інвертора', lg_all: 'Показати всі', lg_less: 'Згорнути', today_w: 'сьогодні', yest_w: 'вчора', lg_note_p: 'Час записує сама плата, навіть коли застосунок закритий. «≈» — світло перемкнулося, поки плата була вимкнена.', lg_note: 'Час точний, поки застосунок відкритий. Якщо світло перемкнулося, коли він був закритий, показано проміжок «≈».', u_d: 'д', u_h: 'год', u_m: 'хв',
       ui: 'Що показувати', ui_note: 'Для інвертора «{v}». Застосовується одразу.', ui_m: 'Режим і пріоритет', ui_d: 'Сьогодні, кВт·год'
     },
     en: {
@@ -96,6 +98,7 @@
       amp_ok: 'Inverter confirmed: {v} A', amp_nak: 'The inverter rejected the value', amp_diff: 'Command sent, but the inverter now reports {v} A', amp_to: 'No reply from the inverter. Check the connection and tap Read.', amp_bad: 'Inverter reply not recognised, changing the current is unavailable',
       amp_q: '{n} {v} A? Make sure the battery and BMS are rated for this current.', amp_note: '“Total” limits grid and solar charging combined.',
       up_new: 'New version {v} is available', up_do: 'Update', up_wait: 'Updating…', up_chk: 'Check for updates', up_ver: 'Version {v}', up_last: 'You have the latest version', up_err: 'Could not check. Internet is required.', up_fail: 'Could not update. Try again in a few minutes.',
+      lg: 'Grid on / off times', lg_on: 'On', lg_off: 'Off', lg_non: 'Grid is on', lg_noff: 'Grid is off', lg_since: 'since {v}', lg_none: 'No switches recorded yet', lg_wait: 'Waiting for inverter data', lg_all: 'Show all', lg_less: 'Show less', today_w: 'today', yest_w: 'yesterday', lg_note_p: 'The board records the times itself, even while the app is closed. “≈” means the grid switched while the board was off.', lg_note: 'Times are exact while the app is open. If the grid switched while it was closed, a range “≈” is shown.', u_d: 'd', u_h: 'h', u_m: 'min',
       ui: 'What to show', ui_note: 'For inverter “{v}”. Applied immediately.', ui_m: 'Mode and priority', ui_d: 'Today, kWh'
     }
   };
@@ -147,11 +150,18 @@
 
   // ---------- что показывать ----------
   // cfg.hide = { префикс: { s, g, b, m, d } } — скрытые блоки отдельно для каждого инвертора
-  const UI = [['s', 'solar'], ['g', 'grid'], ['b', 'battery'], ['m', 'ui_m'], ['d', 'ui_d']];
+  const UI = [['s', 'solar'], ['g', 'grid'], ['b', 'battery'], ['m', 'ui_m'], ['d', 'ui_d'], ['e', 'lg']];
   const shown = k => !((cfg.hide || {})[dev().id] || {})[k];
   function renderUi() {
     $('ui').innerHTML = UI.map(([k, t]) => `<label class="sw"><span>${esc(T(t))}</span><input type="checkbox" role="switch" data-ui="${k}"${shown(k) ? ' checked' : ''}></label>`).join('');
     $('ui-note').textContent = T('ui_note').replace('{v}', dev().n || dev().p);
+  }
+
+  // кВт·ч за сегодня: из отдельных топиков, а если их нет — из общего JSON
+  function daily(d) {
+    const k = {}, m = { daily_pv_energy: 'pv_kwh', daily_grid_energy: 'grid_kwh', daily_load_energy: 'load_kwh', daily_charge_energy: 'chg_kwh', daily_discharge_energy: 'dis_kwh' };
+    for (const n in m) k[n] = num(d.s[n]) !== null ? d.s[n] : d.j[m[n]];
+    return k;
   }
 
   // ---------- схема ----------
@@ -212,6 +222,7 @@
     </svg>`;
     const tl = [['pv', 'k_pv', '--sun', S], ['grid', 'k_grid', '--grid', G], ['load', 'k_load', '--home', true], ['chg', 'k_cd', '--bat', B]].filter(x => x[3]);
     $('daycard').classList.toggle('hide', !shown('d'));
+    $('logcard').classList.toggle('hide', !shown('e'));
     $('tiles').style.gridTemplateColumns = `repeat(${tl.length},minmax(0,1fr))`;
     $('tiles').innerHTML = tl
       .map(([id, t, c]) => `<div class="tile" style="--c:var(${c})"><b id="k-${id}">—</b><span>${esc(T(t))}</span></div>`).join('');
@@ -251,14 +262,74 @@
       $('r-g').setAttribute('stroke', v.gridOk === false ? 'var(--bad)' : 'var(--grid)');
     }
     txt('x-mode', [j.mode, j.out_prio].filter(Boolean).join(' · '));
-    const k = d.s;
+    const k = daily(d);
     txt('k-pv', f(k.daily_pv_energy, 2)); txt('k-grid', f(k.daily_grid_energy, 2)); txt('k-load', f(k.daily_load_energy, 2));
     txt('k-chg', num(k.daily_charge_energy) === null ? '—' : `${f(k.daily_charge_energy, 2)} / ${f(k.daily_discharge_energy, 2)}`);
   }
 
+  // ---------- журнал света ----------
+  // LG[id] = { on, ts, ev: [{ on, t, f }] }: последнее известное состояние и переключения (новые в конце).
+  // f — когда приложение в последний раз видело прежнее состояние; есть только у неточных записей.
+  const LKEY = 'sf_grid', LGAP = 60000, LMAX = 200;
+  let LG = {}, lgAll = false, lgSig = '';
+  try { LG = JSON.parse(localStorage.getItem(LKEY) || '{}') || {}; } catch (e) { }
+  function gridLog(dv, on, t) {
+    if (on === null) return;
+    const g = LG[dv.id] || (LG[dv.id] = { on, ts: t, ev: [] });
+    if (g.on !== on) {
+      g.ev.push(t - g.ts > LGAP ? { on, t, f: g.ts } : { on, t });
+      if (g.ev.length > LMAX) g.ev.splice(0, g.ev.length - LMAX);
+      g.on = on;
+    }
+    g.ts = t;
+    try { localStorage.setItem(LKEY, JSON.stringify(LG)); } catch (e) { }
+  }
+  // <p>/grid_log — журнал, который ведёт сама плата: {on, ev:[[unix, 1|0, 1 = приблизительно]]}
+  function boardLog(msg) {
+    try {
+      const o = JSON.parse(msg); if (!Array.isArray(o.ev)) return null;
+      return { on: !!o.on, ev: o.ev.filter(e => e[0] > 1e9).map(e => ({ on: !!e[1], t: e[0] * 1000, a: !!e[2] })) };
+    } catch (e) { return null; }
+  }
+  function demoLog() {
+    const n = Date.now(), h = 3600000, on = vals(st(dev().id)).gridOk !== false;
+    return { on, ts: n, ev: [{ on, t: n - 26 * h }, { on: !on, t: n - 21 * h }, { on, t: n - 9 * h, f: n - 12 * h }, { on: !on, t: n - 5 * h }, { on, t: n - 1.4 * h }] };
+  }
+  const p2 = n => String(n).padStart(2, '0');
+  const hm = t => { const d = new Date(t); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+  function dayOf(t) {
+    const d = new Date(t), n = new Date(), y = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
+    return d.toDateString() === n.toDateString() ? T('today_w') : d.toDateString() === y.toDateString() ? T('yest_w') : p2(d.getDate()) + '.' + p2(d.getMonth() + 1);
+  }
+  function dur(ms) {
+    const m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24;
+    return [d && d + ' ' + T('u_d'), h && h + ' ' + T('u_h'), !d && (m % 60 || !h) && m % 60 + ' ' + T('u_m')].filter(Boolean).join(' ');
+  }
+  function renderLog() {
+    if (!shown('e')) return;
+    const g = cfg.demo ? demoLog() : LG[dev().id], bl = cfg.demo ? null : st(dev().id).gl, ev = bl ? bl.ev : g ? g.ev : [], n = Date.now(), live = !!g && n - g.ts <= 90000;
+    const sig = [live, !!bl, cfg.lang, dev().id, cfg.demo, lgAll, g && g.on, ev.length, ev.length && ev[ev.length - 1].t, Math.floor(n / 60000)].join('|');
+    if (sig === lgSig) return; lgSig = sig;
+    const last = ev[ev.length - 1];
+    // «сейчас» показываем только по свежим данным
+    $('lgnow').className = 'lgnow ' + (!live ? '' : g.on ? 'on' : 'off');
+    $('lgnow').textContent = !live ? T('lg_wait') : T(g.on ? 'lg_non' : 'lg_noff') +
+      (last && !last.f && !last.a && last.on === g.on ? ` ${T('lg_since').replace('{v}', hm(last.t))} · ${dur(n - last.t)}` : '');
+    const rows = ev.map((e, i) => {
+      const prev = ev[i - 1], when = e.f ? (dayOf(e.f) === dayOf(e.t) ? `${dayOf(e.t)}, ≈ ${hm(e.f)}–${hm(e.t)}` : `≈ ${dayOf(e.f)} ${hm(e.f)} – ${dayOf(e.t)} ${hm(e.t)}`) : `${e.a ? '≈ ' : ''}${dayOf(e.t)}, ${hm(e.t)}`;
+      // сколько длилось прежнее состояние — только если обе границы точные
+      const was = prev && !prev.f && !e.f && !prev.a && !e.a ? `${T(prev.on ? 'lg_non' : 'lg_noff')}: ${dur(e.t - prev.t)}` : '';
+      return `<li class="${e.on ? 'on' : 'off'}"><b>${esc(T(e.on ? 'lg_on' : 'lg_off'))}</b><span>${esc(when)}</span>${was ? `<small>${esc(was)}</small>` : ''}</li>`;
+    }).reverse();
+    $('lglist').innerHTML = rows.length ? (lgAll ? rows : rows.slice(0, 6)).join('') : `<li class="none">${esc(T('lg_none'))}</li>`;
+    $('lgnote').textContent = T(bl ? 'lg_note_p' : 'lg_note');
+    $('lgmore').classList.toggle('hide', rows.length <= 6);
+    $('lgmore').textContent = T(lgAll ? 'lg_less' : 'lg_all') + (lgAll ? '' : ` (${rows.length})`);
+  }
+
   // ---------- данные ----------
   function renderData(d, v) {
-    const j = d.j, k = d.s, yn = x => x === undefined ? '—' : (x === true || +x === 1 ? T('yes') : T('no'));
+    const j = d.j, k = daily(d), yn = x => x === undefined ? '—' : (x === true || +x === 1 ? T('yes') : T('no'));
     const G = [
       ['g_grid', [['voltage', f(j.grid_v, 1, 'V')], ['freq', f(j.grid_hz, 1, 'Hz')], ['power', fw(v.gridW)], ['light', v.gridOk === null ? '—' : (v.gridOk ? T('light_on') : T('light_off'))], ['grid_chg', yn(j.grid_charging)]]],
       ['g_out', [['voltage', f(j.out_v, 1, 'V')], ['freq', f(j.out_hz, 1, 'Hz')], ['power', fw(v.load)], ['apparent', f(j.out_va, 0, 'VA')], ['load', f(j.load_pct, 0, '%')]]],
@@ -467,19 +538,20 @@
     else if (mq === 'on' && (age === null || age > 60)) b = ['info', T('nodata')];
     else if (v.gridOk === false) b = ['bad', T('light_off_b')];
     bn.className = 'banner' + (b ? ' ' + b[0] : ' hide'); bn.textContent = b ? b[1] : '';
-    if (view === 'flow') renderFlow(d, v);
+    if (view === 'flow') { renderFlow(d, v); renderLog(); }
     if (view === 'data') renderData(d, v);
     if (view === 'ctl') renderCtl(d);
   }
 
   // ---------- MQTT ----------
-  function onMsg(key, topic, buf) {
+  function onMsg(key, topic, buf, pkt) {
     const msg = buf.toString();
     for (const dv of cfg.devs) {
       const p = dv.p; if (!p || credKey(dv) !== key || !topic.startsWith(p + '/')) continue;
       const d = st(dv.id), r = topic.slice(p.length + 1), parts = r.split('/');
-      if (r === 'state') { try { d.j = JSON.parse(msg); d.ts = Date.now(); ampSync(dv); } catch (e) { } }
+      if (r === 'state') { try { d.j = JSON.parse(msg); d.ts = Date.now(); ampSync(dv); if (!(pkt && pkt.retain)) gridLog(dv, vals(d).gridOk, d.ts); } catch (e) { } }
       else if (r === 'status') d.on = msg;
+      else if (r === 'grid_log') d.gl = boardLog(msg);
       else if (parts[0] === 'sensor' && parts[2] === 'state') d.s[parts[1]] = num(msg);
       else if (parts[0] === 'select' && parts[2] === 'state') { d.sel[parts[1]] = msg; if (/charging_current$/.test(parts[1])) ampSync(dv); }
       else if (r === 'text_sensor/command_answer/state') { d.ans = msg; if (wait && wait.p === dv.id && msg) wait.f(msg); }
@@ -505,11 +577,11 @@
     } catch (e) { o.mq = 'err'; return; }
     o.c.on('connect', () => {
       const subs = new Set();
-      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'sensor/+/state', 'select/+/state', 'text_sensor/+/state']) subs.add(`${dv.p}/${s}`);
+      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'grid_log', 'sensor/+/state', 'select/+/state', 'text_sensor/+/state']) subs.add(`${dv.p}/${s}`);
       if (subs.size) o.c.subscribe([...subs], { qos: 0 });
       set('on');
     });
-    o.c.on('message', (t, b) => { if (conns.get(key) === o) onMsg(key, t, b); });
+    o.c.on('message', (t, b, k) => { if (conns.get(key) === o) onMsg(key, t, b, k); });
     // «токен отклонён» держим на экране, пока подключение не удастся
     o.c.on('reconnect', () => { if (o.mq !== 'auth') set('conn'); });
     o.c.on('offline', () => { if (o.mq !== 'auth') set('off'); });
@@ -599,6 +671,7 @@
 
   // ---------- события ----------
   $('upgo').addEventListener('click', upGo);
+  $('lgmore').addEventListener('click', () => { lgAll = !lgAll; renderLog(); });
   $('upchk').addEventListener('click', () => upCheck(true));
   document.querySelector('nav').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
