@@ -1,17 +1,20 @@
 /* Solar Flow — PWA для прошивок Wi-fi Invertor Monitor, Lutian Wi-fi и PowMr-8266 (ESPHome + MQTT).
    Подключается к брокеру по WebSocket (flespi: wss://mqtt.flespi.io, логин = токен),
    читает <префикс>/state (JSON раз в 10 с), /status, /sensor/+/state, /select/+/state,
-   /binary_sensor/+/state, /text_sensor/+/state; отправляет /select/…/command и /text/command/command. */
+   /binary_sensor/+/state, /text_sensor/+/state, /number/+/state; отправляет /select, /switch, /number …/command и /text/command/command. */
 {
   'use strict';
   // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
-  const APP_VER = 12;
+  const APP_VER = 13;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- тексты ----------
   const L = {
     ru: {
+      gl: 'Лимит счётчика', gl_on: 'Подстраивать заряд под нагрузку', gl_now: 'От сети сейчас', gl_cur: 'Ток заряда от сети сейчас', gl_chg: 'Изменений за сутки', gl_lim: 'Лимит счётчика, Вт', gl_mar: 'Запас, Вт', gl_del: 'Задержка повышения тока, с', gl_cei: 'Обычный ток заряда от сети', gl_save: 'Сохранить', gl_wait: 'Отправлено, ждём плату…', gl_ok: 'Плата сохранила', gl_no: 'Плата не подтвердила. Проверьте связь и повторите.', gl_bad: 'Лимит 500–15000 Вт, запас 100–5000 Вт и не больше 80 % лимита, задержка 30–1800 с.',
+      gl_q1: 'Включить лимит? Плата будет сама менять ток заряда от сети.', gl_q0: 'Выключить лимит? Вернётся обычный ток заряда ({v}), мощность от сети больше не ограничивается.', gl_qs: 'Сохранить: {v}?', gl_qa: 'АКБ должна допускать такой ток.', gl_lock: 'Током от сети управляет лимит счётчика.', gl_note: 'Это не защита: от включения прибора до снижения заряда проходит около 10–20 секунд. Запас должен быть больше самого мощного прибора, который включается внезапно.', gl_over_b: 'Дом берёт больше лимита счётчика. Выключите часть приборов.',
+      gs_off: 'выключен', gs_on: 'включён', gs_unsupported: 'для этого протокола ток изменить нельзя', gs_no_data: 'плата ждёт данные инвертора', gs_outage: 'света нет: ток подготовлен под нагрузку', gs_full: 'заряд обычным током', gs_limited: 'ток снижен, чтобы не превысить лимит', gs_over: 'дом берёт слишком много, ток уже минимальный', gs_refused: 'инвертор не принимает ток заряда',
       bt_full: 'До полного заряда', bt_empty: 'До разряда', bt_done: 'заряжена', g_bms: 'Батарея · {b} BMS', bm_left: 'Остаток', bm_eta: 'Прогноз', bm_cells: 'Ячейки, мин. / макс.', bm_dl: 'Разница ячеек', bm_cyc: 'Циклы', bm_upd: 'Данные BMS', bm_ago: '{v} мин назад', bm_now: 'только что', bm_err: 'Ошибки BMS', bm_int: 'Опрашивать BMS каждые', bm_poll: 'Опрос по Bluetooth', bm_get: 'Прочитать сейчас', bm_note: 'Пока плата читает BMS, приложение BMS к ней не подключится.', bm_type: 'Тип BMS', bm_cl: 'Ячейки, В', bm_mos: 'Ключи', bm_chg: 'заряд', bm_dis: 'разряд', bm_bal: 'балансировка', bm_wait: 'Данных от BMS ещё нет', bm_old: 'данные устарели', bs_scanning: 'Плата ищет BMS рядом…', bs_locked: 'BMS JBD закрыта паролем Bluetooth. Уберите его в приложении JBD.', bs_no_address: 'Адрес этой BMS не задан. Выберите её на странице платы: Настройки → АКБ.', bs_searching: 'Ищу BMS…', bs_connected: 'Подключено, читаю…', bs_not_found: 'BMS не найдена. Закройте приложение BMS на телефоне.', bs_no_data: 'Подключено, но данных нет', bs_ok: 'Данные получены', proto: 'Протокол', nolink: 'Плата на связи, но инвертор ей не отвечает',
       t_flow: 'Схема', t_data: 'Данные', t_ctl: 'Управление', t_set: 'Настройки',
       today: 'Сегодня, кВт·ч', solar: 'Солнце', grid: 'Сеть', home: 'Дом', battery: 'АКБ',
@@ -43,6 +46,9 @@
       ui: 'Что показывать', ui_note: 'Для инвертора «{v}». Применяется сразу.', ui_m: 'Режим и приоритет', ui_d: 'Сегодня, кВт·ч'
     },
     uk: {
+      gl: 'Ліміт лічильника', gl_on: 'Підлаштовувати заряд під навантаження', gl_now: 'Від мережі зараз', gl_cur: 'Струм заряду від мережі зараз', gl_chg: 'Змін за добу', gl_lim: 'Ліміт лічильника, Вт', gl_mar: 'Запас, Вт', gl_del: 'Затримка підвищення струму, с', gl_cei: 'Звичайний струм заряду від мережі', gl_save: 'Зберегти', gl_wait: 'Надіслано, чекаємо плату…', gl_ok: 'Плата зберегла', gl_no: 'Плата не підтвердила. Перевірте зв’язок і повторіть.', gl_bad: 'Ліміт 500–15000 Вт, запас 100–5000 Вт і не більше 80 % ліміту, затримка 30–1800 с.',
+      gl_q1: 'Увімкнути ліміт? Плата сама змінюватиме струм заряду від мережі.', gl_q0: 'Вимкнути ліміт? Повернеться звичайний струм заряду ({v}), потужність від мережі більше не обмежуватиметься.', gl_qs: 'Зберегти: {v}?', gl_qa: 'АКБ має допускати такий струм.', gl_lock: 'Струмом від мережі керує ліміт лічильника.', gl_note: 'Це не захист: від увімкнення приладу до зменшення заряду минає близько 10–20 секунд. Запас має бути більшим за найпотужніший прилад, який вмикається раптово.', gl_over_b: 'Дім бере більше за ліміт лічильника. Вимкніть частину приладів.',
+      gs_off: 'вимкнено', gs_on: 'увімкнено', gs_unsupported: 'для цього протоколу струм змінити не можна', gs_no_data: 'плата чекає даних інвертора', gs_outage: 'світла немає: струм підготовлено під навантаження', gs_full: 'заряд звичайним струмом', gs_limited: 'струм зменшено, щоб не перевищити ліміт', gs_over: 'дім бере забагато, струм уже мінімальний', gs_refused: 'інвертор не приймає струм заряду',
       bt_full: 'До повного заряду', bt_empty: 'До розряду', bt_done: 'заряджена', g_bms: 'Батарея · {b} BMS', bm_left: 'Залишок', bm_eta: 'Прогноз', bm_cells: 'Комірки, мін. / макс.', bm_dl: 'Різниця комірок', bm_cyc: 'Цикли', bm_upd: 'Дані BMS', bm_ago: '{v} хв тому', bm_now: 'щойно', bm_err: 'Помилки BMS', bm_int: 'Опитувати BMS кожні', bm_poll: 'Опитування по Bluetooth', bm_get: 'Прочитати зараз', bm_note: 'Поки плата читає BMS, застосунок BMS до неї не підключиться.', bm_type: 'Тип BMS', bm_cl: 'Комірки, В', bm_mos: 'Ключі', bm_chg: 'заряд', bm_dis: 'розряд', bm_bal: 'балансування', bm_wait: 'Даних від BMS ще немає', bm_old: 'дані застаріли', bs_scanning: 'Плата шукає BMS поруч…', bs_locked: 'BMS JBD закрита паролем Bluetooth. Приберіть його в застосунку JBD.', bs_no_address: 'Адресу цієї BMS не задано. Виберіть її на сторінці плати: Налаштування → АКБ.', bs_searching: 'Шукаю BMS…', bs_connected: 'Підключено, читаю…', bs_not_found: 'BMS не знайдено. Закрийте застосунок BMS на телефоні.', bs_no_data: 'Підключено, але даних немає', bs_ok: 'Дані отримано', proto: 'Протокол', nolink: 'Плата на зв’язку, але інвертор їй не відповідає',
       t_flow: 'Схема', t_data: 'Дані', t_ctl: 'Керування', t_set: 'Налаштування',
       today: 'Сьогодні, кВт·год', solar: 'Сонце', grid: 'Мережа', home: 'Дім', battery: 'АКБ',
@@ -74,6 +80,9 @@
       ui: 'Що показувати', ui_note: 'Для інвертора «{v}». Застосовується одразу.', ui_m: 'Режим і пріоритет', ui_d: 'Сьогодні, кВт·год'
     },
     en: {
+      gl: 'Meter limit', gl_on: 'Adjust charging to the house load', gl_now: 'From the grid now', gl_cur: 'Grid charging current now', gl_chg: 'Changes per day', gl_lim: 'Meter limit, W', gl_mar: 'Reserve, W', gl_del: 'Delay before raising the current, s', gl_cei: 'Normal grid charging current', gl_save: 'Save', gl_wait: 'Sent, waiting for the board…', gl_ok: 'Saved by the board', gl_no: 'The board did not confirm. Check the connection and try again.', gl_bad: 'Limit 500–15000 W, reserve 100–5000 W and at most 80 % of the limit, delay 30–1800 s.',
+      gl_q1: 'Turn the limit on? The board will change the grid charging current by itself.', gl_q0: 'Turn the limit off? The normal charging current ({v}) returns and grid power is no longer limited.', gl_qs: 'Save: {v}?', gl_qa: 'The battery must allow this current.', gl_lock: 'The grid current is controlled by the meter limit.', gl_note: 'This is not a protection device: it takes about 10–20 seconds from switching an appliance on to lower charging. The reserve should be larger than your most powerful appliance that switches on suddenly.', gl_over_b: 'The house uses more than the meter limit. Switch something off.',
+      gs_off: 'off', gs_on: 'on', gs_unsupported: 'this protocol cannot change the current', gs_no_data: 'the board is waiting for inverter data', gs_outage: 'no grid: the current is set for the present load', gs_full: 'charging at the normal current', gs_limited: 'current reduced to stay below the limit', gs_over: 'the house uses too much, the current is already at the minimum', gs_refused: 'the inverter does not accept the current',
       bt_full: 'Full in', bt_empty: 'Empty in', bt_done: 'fully charged', g_bms: 'Battery · {b} BMS', bm_left: 'Remaining', bm_eta: 'Forecast', bm_cells: 'Cells, min / max', bm_dl: 'Cell difference', bm_cyc: 'Cycles', bm_upd: 'BMS data', bm_ago: '{v} min ago', bm_now: 'just now', bm_err: 'BMS errors', bm_int: 'Read the BMS every', bm_poll: 'Bluetooth polling', bm_get: 'Read now', bm_note: 'While the board reads the BMS, the BMS app cannot connect to it.', bm_type: 'BMS type', bm_cl: 'Cells, V', bm_mos: 'Switches', bm_chg: 'charge', bm_dis: 'discharge', bm_bal: 'balancing', bm_wait: 'No BMS data yet', bm_old: 'data is outdated', bs_scanning: 'The board is looking for a BMS nearby…', bs_locked: 'The JBD BMS is locked with a Bluetooth password. Remove it in the JBD app.', bs_no_address: 'The address of this BMS is not set. Choose it on the board page: Settings → Battery.', bs_searching: 'Looking for the BMS…', bs_connected: 'Connected, reading…', bs_not_found: 'BMS not found. Close the BMS app on the phone.', bs_no_data: 'Connected, but no data', bs_ok: 'Data received', proto: 'Protocol', nolink: 'The board is online, but the inverter does not answer it',
       t_flow: 'Flow', t_data: 'Data', t_ctl: 'Control', t_set: 'Settings',
       today: 'Today, kWh', solar: 'Solar', grid: 'Grid', home: 'Home', battery: 'Battery',
@@ -130,7 +139,7 @@
   // ---------- состояние ----------
   const D = {};            // по префиксу: {j, s, sel, ans, on, ts}
   const dev = () => cfg.devs[cfg.cur] || cfg.devs[0];
-  const st = p => D[p] || (D[p] = { j: {}, s: {}, sel: {}, sw: {}, b: {}, t: {}, ans: '', on: '', ts: 0 });
+  const st = p => D[p] || (D[p] = { j: {}, s: {}, sel: {}, sw: {}, b: {}, t: {}, n: {}, ans: '', on: '', ts: 0 });
   // подключения: одно на каждый набор логин/пароль. Свой токен инвертора (dv.k) важнее общего.
   let conns = new Map();
   const cred = dv => dv.k ? { user: dv.k, pass: '' } : { user: cfg.user, pass: cfg.pass || '' };
@@ -412,7 +421,7 @@
   function renderData(d, v) {
     const j = d.j, k = daily(d), yn = x => x === undefined ? '—' : (x === true || +x === 1 ? T('yes') : T('no'));
     const G = [
-      ['g_grid', [['voltage', f(j.grid_v, 1, 'V')], ['freq', f(j.grid_hz, 1, 'Hz')], ['power', fw(v.gridW)], ['light', v.gridOk === null ? '—' : (v.gridOk ? T('light_on') : T('light_off'))], ['grid_chg', yn(j.grid_charging)]]],
+      ['g_grid', [['voltage', f(j.grid_v, 1, 'V')], ['freq', f(j.grid_hz, 1, 'Hz')], ['power', fw(v.gridW)], ['light', v.gridOk === null ? '—' : (v.gridOk ? T('light_on') : T('light_off'))], ['grid_chg', yn(j.grid_charging)], ...(glHas(d) ? [['gl', glOn(d) ? `${f(d.n.grid_power_limit, 0, 'W')}` : T('gs_off')]] : [])]],
       ['g_out', [['voltage', f(j.out_v, 1, 'V')], ['freq', f(j.out_hz, 1, 'Hz')], ['power', fw(v.load)], ['apparent', f(j.out_va, 0, 'VA')], ['load', f(j.load_pct, 0, '%')]]],
       ['g_bat', [['voltage', f(j.bat_v, 2, 'V')], ['level', f(j.bat_pct, 0, '%')], ['current', f(j.bat_a, 1, 'A')], ['power', fw(v.batW)], ['chg_a', f(j.bat_chg_a, 1, 'A')], ['dis_a', f(j.bat_dis_a, 1, 'A')]]],
       ...(num(d.s.bms_soc) !== null ? [['g_bms', bmsRows(d)]] : []),
@@ -441,8 +450,59 @@
       <label class="amp" style="margin:12px 0 8px"><span>${esc(T('bm_int'))}</span><select class="in" id="bmsint">${BMS_INT.map(x => `<option value="${x}"${x === d.sel.bms_interval ? ' selected' : ''}>${parseInt(x, 10)} ${esc(T('u_m'))}</option>`).join('')}</select></label>
       <button type="button" class="btn sec" id="bmsget"${busy ? ' disabled' : ''}>${esc(T('bm_get'))}</button><p class="note" role="status" style="color:var(--ink)">${bs && L.en['bs_' + bs] ? esc(T('bs_' + bs)) : ''}</p>`;
   }
+  // ---------- лимит счётчика ----------
+  // Расчёт делает плата; приложение показывает состояние и меняет настройки. «Сохранено» пишем, только когда плата вернула новое значение.
+  const GL = [['lim', 'grid_power_limit', 'W'], ['mar', 'grid_limit_margin', 'W'], ['del', 'grid_limit_delay', 's'], ['cei', 'grid_charge_ceiling', 'A']];
+  const glHas = d => d.sw.grid_limit !== undefined, glOn = d => d.sw.grid_limit === 'ON';
+  const glState = d => { const s = glOn(d) ? d.t.grid_limit_state || 'on' : 'off'; return s === 'off' && glOn(d) ? 'on' : s; };
+  const glText = d => L.en['gs_' + glState(d)] ? T('gs_' + glState(d)) : glState(d);
+  const glOver = d => glOn(d) && glState(d) === 'over' && d.on !== 'offline';
+  let glSig = '', glDirty = false, glBusy = false;
+  function renderGl(d) {
+    const has = glHas(d), on = glOn(d); $('glcard').classList.toggle('hide', !has); if (!has) return;
+    const off = d.on === 'offline' || glBusy, sig = [cfg.lang, dev().id, GL.map(([, t]) => d.n[t] !== undefined)].join('|');
+    if (sig !== glSig) {
+      glSig = sig; glDirty = false; d.glMsg = '';
+      const inp = (k, a, b, s) => `<label for="gl-${k}">${esc(T('gl_' + k))}</label><input class="in" type="number" inputmode="numeric" id="gl-${k}" min="${a}" max="${b}" step="${s}">`;
+      $('glc').innerHTML = `<label class="sw"><span>${esc(T('gl_on'))}</span><input type="checkbox" role="switch" id="gl-on"></label><p id="gl-st" role="status" style="margin:10px 0;font-weight:600"></p>
+        <div class="rows"><span>${esc(T('gl_now'))}</span><b id="gl-now"></b><span>${esc(T('gl_cur'))}</span><b id="gl-cur"></b><span>${esc(T('gl_chg'))}</span><b id="gl-chg"></b></div>
+        ${inp('lim', 500, 15000, 100)}${inp('mar', 100, 5000, 100)}${d.n.grid_limit_delay === undefined ? '' : inp('del', 30, 1800, 10)}
+        <label for="gl-cei">${esc(T('gl_cei'))}</label><select class="in" id="gl-cei">${AMP_OPT.pi.u.map(n => `<option value="${n}">${n} A</option>`).join('')}</select>
+        <button type="button" class="btn" id="gl-save" style="margin-top:12px;width:100%">${esc(T('gl_save'))}</button><p class="note" id="gl-msg" role="status" style="color:var(--ink)"></p>`;
+    }
+    const v = vals(d), st0 = glState(d), lim = num(d.n.grid_power_limit), gw = v.gridOk === false ? 0 : v.gridW, u = num(d.j.chg_ac_max_a), bad = on && (st0 === 'over' || st0 === 'refused');
+    $('gl-on').checked = on; $('gl-on').disabled = off; $('gl-save').disabled = off;
+    txt('gl-st', glText(d)); $('gl-st').style.color = bad ? 'var(--bad)' : on ? 'var(--ok)' : 'var(--mute)';
+    txt('gl-now', `${gw === null ? '—' : Math.round(gw)} / ${lim === null ? '—' : lim} W`); $('gl-now').style.color = gw !== null && lim !== null && gw > lim ? 'var(--bad)' : '';
+    txt('gl-cur', u === null ? d.sel.max_utility_charging_current || '—' : u + ' A'); txt('gl-chg', f(d.s.grid_limit_changes, 0)); txt('gl-msg', d.glMsg || '');
+    if (!glDirty && !glBusy) for (const [k, t] of GL) { const e = $('gl-' + k), x = num(d.n[t]); if (e && document.activeElement !== e) e.value = k === 'cei' ? (x || u || '') : x === null ? '' : x; }
+  }
+  // отправить и дождаться, пока плата вернёт то же значение (до 10 с)
+  async function glSend(list, ok) {
+    const p = dev().id, d = st(p); glBusy = true; d.glMsg = T('gl_wait'); renderGl(d);
+    let res = !list.some(([s, x]) => pub(s, x) === false);
+    if (res) { res = false; for (let i = 0; i < 40 && !res; i++) { await new Promise(r => setTimeout(r, 250)); res = ok(d); } }
+    glBusy = false; d.glMsg = T(res ? 'gl_ok' : 'gl_no'); if (res) glDirty = false;
+    if (dev().id === p) { render(); renderAmps(); }
+  }
+  async function glToggle(on) {
+    const d = st(dev().id), id = dev().id, c = num(d.n.grid_charge_ceiling);
+    const yes = await ask(on ? T('gl_q1') : T('gl_q0').replace('{v}', c ? c + ' A' : '—'));
+    if (yes && dev().id === id) await glSend([['switch/grid_limit/command', on ? 'ON' : 'OFF']], x => glOn(x) === on); else render();
+  }
+  async function glSave() {
+    const id = dev().id, d = st(id), n = {};
+    for (const [k] of GL) if ($('gl-' + k)) n[k] = k === 'cei' ? +$('gl-cei').value : Math.round(+$('gl-' + k).value / (k === 'del' ? 10 : 100)) * (k === 'del' ? 10 : 100);
+    if (!(n.lim >= 500 && n.lim <= 15000 && n.mar >= 100 && n.mar <= 5000 && n.mar <= n.lim * .8) || (n.del !== undefined && !(n.del >= 30 && n.del <= 1800))) { d.glMsg = T('gl_bad'); renderGl(d); return; }
+    const ch = GL.filter(([k, t]) => n[k] && n[k] !== num(d.n[t]));
+    if (!ch.length) { glDirty = false; d.glMsg = T('gl_ok'); renderGl(d); return; }
+    const q = T('gl_qs').replace('{v}', ch.map(([k, , u]) => `${T('gl_' + k).replace(/, [^,]+$/, '')} ${n[k]} ${u}`).join('; ')) + (ch.some(([k]) => k === 'cei') ? ' ' + T('gl_qa') : '');
+    if (!await ask(q) || dev().id !== id) return;
+    await glSend(ch.map(([k, t]) => [`number/${t}/command`, String(n[k])]), x => ch.every(([k, t]) => num(x.n[t]) === n[k]));
+  }
+
   function renderCtl(d) {
-    renderBms(d);
+    renderBms(d); renderGl(d);
     const sig = [isPm(dev()), cfg.lang, dev().id, d.sel.output_priority, d.j.out_prio, d.sel.charger_priority, d.j.chg_prio, d.ans].join('|');
     if (sig === ctlSig) return; ctlSig = sig; renderQuick();
     const curO = d.sel.output_priority || d.j.out_prio, curC = d.sel.charger_priority || d.j.chg_prio;
@@ -465,7 +525,7 @@
   }
   function pub(sub, payload) {
     const dv = dev();
-    if (cfg.demo) { const d = st(dv.id); if (sub.startsWith('text/')) d.ans = '(demo) ' + payload; else { const [c, k] = sub.split('/'); if (c === 'switch') d.sw[k] = payload; else if (c === 'select') d.sel[k] = payload; } render(); return; }
+    if (cfg.demo) { const d = st(dv.id); if (sub.startsWith('text/')) d.ans = '(demo) ' + payload; else { const [c, k] = sub.split('/'); if (c === 'switch') d.sw[k] = payload; else if (c === 'select') d.sel[k] = payload; else if (c === 'number') d.n[k] = num(payload); } render(); return; }
     if (!isUp(dv)) return false;
     conn(dv).c.publish(`${dv.p}/${sub}`, payload, { qos: 0 });
     return true;
@@ -598,10 +658,10 @@
     const d = st(dev().id), a = d.amp;
     $('amps').innerHTML = [['u', 'lu'], ['t', 'lt']].map(([k, l]) => {
       const has = a && a[k] !== null, o = a ? [...new Set([...a[l], ...(has ? [a[k]] : [])])].sort((x, y) => x - y) : [];
-      return `<label class="amp"><span>${esc(T('amp_' + k))}</span><select class="in" data-amp="${k}"${!a || ampBusy ? ' disabled' : ''}>${a ? (has ? '' : '<option value="" selected disabled>—</option>') + o.map(n => `<option value="${n}"${n === a[k] ? ' selected' : ''}>${n} A</option>`).join('') : '<option>—</option>'}</select></label>`;
+      return `<label class="amp"><span>${esc(T('amp_' + k))}</span><select class="in" data-amp="${k}"${!a || ampBusy || (k === 'u' && glOn(d)) ? ' disabled' : ''}>${a ? (has ? '' : '<option value="" selected disabled>—</option>') + o.map(n => `<option value="${n}"${n === a[k] ? ' selected' : ''}>${n} A</option>`).join('') : '<option>—</option>'}</select></label>`;
     }).join('');
     $('ampread').disabled = ampBusy;
-    $('ampmsg').textContent = d.ampMsg || '';
+    $('ampmsg').textContent = d.ampMsg || (glOn(d) ? T('gl_lock') : '');
   }
   // при первом открытии вкладки читаем значения сами
   function ampAuto() {
@@ -635,6 +695,7 @@
     else if (mq === 'on' && (age === null || age > 60)) b = ['info', T('nodata')];
     else if (d.j.inv_ok === 0) b = ['bad', T('nolink')];
     else if (v.gridOk === false) b = ['bad', T('light_off_b')];
+    else if (glOver(d)) b = ['bad', T('gl_over_b')];
     bn.className = 'banner' + (b ? ' ' + b[0] : ' hide'); bn.textContent = b ? b[1] : '';
     if (view === 'flow') { renderFlow(d, v); renderBmsFlow(d); renderLog(); }
     if (view === 'data') renderData(d, v);
@@ -651,7 +712,8 @@
       else if (r === 'status') d.on = msg;
       else if (r === 'grid_log') d.gl = boardLog(msg);
       else if (parts[0] === 'sensor' && parts[2] === 'state') { d.s[parts[1]] = num(msg); if (parts[1] === 'bms_data_age') d.bmsT = Date.now(); }
-      else if (parts[0] === 'switch' && parts[2] === 'state') d.sw[parts[1]] = msg;
+      else if (parts[0] === 'switch' && parts[2] === 'state') { const was = glOn(d); d.sw[parts[1]] = msg; if (was !== glOn(d) && dv === dev() && view === 'ctl') renderAmps(); }
+      else if (parts[0] === 'number' && parts[2] === 'state') d.n[parts[1]] = num(msg);
       else if (parts[0] === 'binary_sensor' && parts[2] === 'state') d.b[parts[1]] = msg;
       else if (parts[0] === 'select' && parts[2] === 'state') { d.sel[parts[1]] = msg; if (/charging_current$/.test(parts[1])) ampSync(dv); }
       else if (parts[0] === 'text_sensor' && parts[1] !== 'command_answer' && parts[2] === 'state') d.t[parts[1]] = msg;
@@ -678,7 +740,7 @@
     } catch (e) { o.mq = 'err'; return; }
     o.c.on('connect', () => {
       const subs = new Set();
-      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'grid_log', 'sensor/+/state', 'select/+/state', 'switch/+/state', 'binary_sensor/+/state', 'text_sensor/+/state']) subs.add(`${dv.p}/${s}`);
+      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'grid_log', 'sensor/+/state', 'select/+/state', 'switch/+/state', 'binary_sensor/+/state', 'text_sensor/+/state', 'number/+/state']) subs.add(`${dv.p}/${s}`);
       if (subs.size) o.c.subscribe([...subs], { qos: 0 });
       set('on');
     });
@@ -704,6 +766,8 @@
       for (let i = 1; i < 9; i++) d.s['bms_cell_' + i] = 3.297 + i * .0008;
       d.bmsT = Date.now(); d.sel.bms_interval = d.sel.bms_interval || '5min'; d.sel.bms_type = d.sel.bms_type || 'JK'; d.t.bms_state = 'ok';
       d.b = { bms_charge_mos: 'ON', bms_discharge_mos: 'ON', bms_balancing: 'OFF' };
+      d.sw.grid_limit = d.sw.grid_limit || 'ON'; d.n = { grid_power_limit: 5000, grid_limit_margin: 500, grid_limit_delay: 180, grid_charge_ceiling: 60, ...d.n };
+      d.t.grid_limit_state = d.sw.grid_limit === 'ON' ? gridOk ? 'full' : 'outage' : 'off'; d.s.grid_limit_changes = 7;
       d.on = 'online'; d.ts = Date.now();
     }
     render();
@@ -808,6 +872,9 @@
     if (r === false) { bmsSig = ''; renderBms(st(dev().id)); $('bmsc').querySelector('.note').textContent = T('mq_off'); }
   });
   $('bmsc').addEventListener('click', e => { if (e.target.id === 'bmsget' && pub('button/bms_refresh/command', 'PRESS') === false) $('bmsc').querySelector('.note').textContent = T('mq_off'); });
+  $('glc').addEventListener('input', e => { if (e.target.id !== 'gl-on') { glDirty = true; st(dev().id).glMsg = ''; } });
+  $('glc').addEventListener('change', e => { if (e.target.id === 'gl-on') glToggle(e.target.checked); });
+  $('glc').addEventListener('click', e => { if (e.target.id === 'gl-save') glSave(); });
   $('ampread').addEventListener('click', ampLoad);
   $('amps').addEventListener('change', e => { const k = e.target.dataset.amp; if (k) ampSet(k, +e.target.value); });
   $('cmdf').addEventListener('submit', async e => {
