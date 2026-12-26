@@ -5,7 +5,7 @@
 {
   'use strict';
   // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
-  const APP_VER = 19;
+  const APP_VER = 20;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -946,11 +946,15 @@
   }
 
   // ---------- MQTT ----------
+  const TXT = new Set(['command_answer', 'firmware_version', 'firmware_board', 'grid_limit_state', 'bms_state', 'bms_errors']);
   function onMsg(key, topic, buf, pkt) {
     const msg = buf.toString();
     for (const dv of cfg.devs) {
       const p = dv.p; if (!p || credKey(dv) !== key || !topic.startsWith(p + '/')) continue;
-      const d = st(dv.id), r = topic.slice(p.length + 1), parts = r.split('/');
+      const d = st(dv.id), parts = topic.slice(p.length + 1).split('/');
+      // ESPHome публикует текстовые датчики в <p>/sensor/…, а не в <p>/text_sensor/…
+      if (parts[0] === 'sensor' && parts[2] === 'state' && (TXT.has(parts[1]) || (msg && num(msg) === null))) parts[0] = 'text_sensor';
+      const r = parts.join('/');
       if (r === 'state') { try { d.j = JSON.parse(msg); d.ts = Date.now(); ampSync(dv); if (!(pkt && pkt.retain)) gridLog(dv, vals(d).gridOk, d.ts); } catch (e) { } }
       else if (r === 'status') d.on = msg;
       else if (r === 'history/data') { onHist(dv, msg); continue; }
