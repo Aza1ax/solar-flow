@@ -5,7 +5,7 @@
 {
   'use strict';
   // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
-  const APP_VER = 13;
+  const APP_VER = 14;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -27,7 +27,7 @@
       cmd_note_pm: 'Консоль Modbus: R <регистр> [кол-во] — чтение, W <регистр> <значение> — запись.',
       sent: 'Отправлено, ждём ответ…', confirm_set: 'Установить «{v}»?', confirm_cmd: 'Отправить команду «{v}»?', cancel: 'Отмена',
       broker: 'Брокер (WebSocket)', user: 'Общий логин / токен flespi', tok: 'Токен, если отдельный', mq_auth: 'токен отклонён', pass: 'Пароль (для flespi пусто)',
-      devices: 'Инверторы: название, префикс, тип, токен', add: '+ Добавить', save: 'Сохранить и подключиться', demo: 'Демо',
+      devices: 'Инверторы: название, префикс, токен', add: '+ Добавить', save: 'Сохранить и подключиться', demo: 'Демо',
       demo_on: 'Демо-режим: показаны примерные данные', name: 'Название', prefix: 'Префикс', saved: 'Сохранено',
       sec_note: 'Токен хранится только на этом телефоне. Лучше создать во flespi отдельный токен с доступом только к топикам инверторов.',
       lang: 'Язык', about: 'О приложении',
@@ -37,7 +37,6 @@
       current: 'Ток', chg_a: 'Ток заряда', dis_a: 'Ток разряда', level: 'Заряд', light: 'Свет', grid_chg: 'Заряд от сети',
       sol_chg: 'Заряд от солнца', mode: 'Режим', temp: 'Температура', bus: 'Шина DC', warn: 'Предупреждения', fault: 'Авария',
       yes: 'да', no: 'нет', updated: 'Обновлено', charging: 'заряд', discharging: 'разряд', idle: 'покой',
-      type_pi: 'Lutian / Invertor Monitor', type_pm: 'PowMr (Modbus)',
       amp: 'Ток заряда АКБ', amp_u: 'От сети, макс.', amp_t: 'Общий, макс.', amp_read: 'Прочитать из инвертора', amp_busy: 'Обмен с инвертором…',
       amp_ok: 'Инвертор подтвердил: {v} A', amp_nak: 'Инвертор отклонил значение', amp_diff: 'Команда отправлена, но в инверторе сейчас {v} A', amp_to: 'Инвертор не ответил. Проверьте связь и нажмите «Прочитать».', amp_bad: 'Ответ инвертора не распознан, изменение тока недоступно',
       amp_q: '{n} {v} A? Убедитесь, что АКБ и BMS рассчитаны на такой ток.', amp_note: '«Общий» ограничивает сумму от сети и солнца.',
@@ -61,7 +60,7 @@
       cmd_note_pm: 'Консоль Modbus: R <регістр> [кількість] — читання, W <регістр> <значення> — запис.',
       sent: 'Надіслано, чекаємо відповідь…', confirm_set: 'Встановити «{v}»?', confirm_cmd: 'Надіслати команду «{v}»?', cancel: 'Скасувати',
       broker: 'Брокер (WebSocket)', user: 'Спільний логін / токен flespi', tok: 'Токен, якщо окремий', mq_auth: 'токен відхилено', pass: 'Пароль (для flespi порожньо)',
-      devices: 'Інвертори: назва, префікс, тип, токен', add: '+ Додати', save: 'Зберегти і підключитися', demo: 'Демо',
+      devices: 'Інвертори: назва, префікс, токен', add: '+ Додати', save: 'Зберегти і підключитися', demo: 'Демо',
       demo_on: 'Демо-режим: показано приблизні дані', name: 'Назва', prefix: 'Префікс', saved: 'Збережено',
       sec_note: 'Токен зберігається лише на цьому телефоні. Краще створити у flespi окремий токен з доступом лише до топіків інверторів.',
       lang: 'Мова', about: 'Про застосунок',
@@ -71,7 +70,6 @@
       current: 'Струм', chg_a: 'Струм заряду', dis_a: 'Струм розряду', level: 'Заряд', light: 'Світло', grid_chg: 'Заряд від мережі',
       sol_chg: 'Заряд від сонця', mode: 'Режим', temp: 'Температура', bus: 'Шина DC', warn: 'Попередження', fault: 'Аварія',
       yes: 'так', no: 'ні', updated: 'Оновлено', charging: 'заряд', discharging: 'розряд', idle: 'спокій',
-      type_pi: 'Lutian / Invertor Monitor', type_pm: 'PowMr (Modbus)',
       amp: 'Струм заряду АКБ', amp_u: 'Від мережі, макс.', amp_t: 'Загальний, макс.', amp_read: 'Прочитати з інвертора', amp_busy: 'Обмін з інвертором…',
       amp_ok: 'Інвертор підтвердив: {v} A', amp_nak: 'Інвертор відхилив значення', amp_diff: 'Команду надіслано, але в інверторі зараз {v} A', amp_to: 'Інвертор не відповів. Перевірте зв’язок і натисніть «Прочитати».', amp_bad: 'Відповідь інвертора не розпізнано, зміна струму недоступна',
       amp_q: '{n} {v} A? Переконайтеся, що АКБ і BMS розраховані на такий струм.', amp_note: '«Загальний» обмежує суму від мережі та сонця.',
@@ -95,7 +93,7 @@
       cmd_note_pm: 'Modbus console: R <register> [count] reads, W <register> <value> writes.',
       sent: 'Sent, waiting for the reply…', confirm_set: 'Set “{v}”?', confirm_cmd: 'Send command “{v}”?', cancel: 'Cancel',
       broker: 'Broker (WebSocket)', user: 'Shared username / flespi token', tok: 'Token, if separate', mq_auth: 'token rejected', pass: 'Password (empty for flespi)',
-      devices: 'Inverters: name, prefix, type, token', add: '+ Add', save: 'Save and connect', demo: 'Demo',
+      devices: 'Inverters: name, prefix, token', add: '+ Add', save: 'Save and connect', demo: 'Demo',
       demo_on: 'Demo mode: sample data shown', name: 'Name', prefix: 'Prefix', saved: 'Saved',
       sec_note: 'The token is stored on this phone only. Better create a separate flespi token limited to the inverter topics.',
       lang: 'Language', about: 'About',
@@ -105,7 +103,6 @@
       current: 'Current', chg_a: 'Charge current', dis_a: 'Discharge current', level: 'Charge', light: 'Grid', grid_chg: 'Grid charging',
       sol_chg: 'Solar charging', mode: 'Mode', temp: 'Temperature', bus: 'DC bus', warn: 'Warnings', fault: 'Fault',
       yes: 'yes', no: 'no', updated: 'Updated', charging: 'charging', discharging: 'discharging', idle: 'idle',
-      type_pi: 'Lutian / Invertor Monitor', type_pm: 'PowMr (Modbus)',
       amp: 'Battery charge current', amp_u: 'From grid, max', amp_t: 'Total, max', amp_read: 'Read from inverter', amp_busy: 'Talking to the inverter…',
       amp_ok: 'Inverter confirmed: {v} A', amp_nak: 'The inverter rejected the value', amp_diff: 'Command sent, but the inverter now reports {v} A', amp_to: 'No reply from the inverter. Check the connection and tap Read.', amp_bad: 'Inverter reply not recognised, changing the current is unavailable',
       amp_q: '{n} {v} A? Make sure the battery and BMS are rated for this current.', amp_note: '“Total” limits grid and solar charging combined.',
@@ -160,8 +157,14 @@
     return { pv, load, batW, chg, dis, gridW, gridOk };
   }
 
-  // Прошивка с автоопределением сама сообщает протокол; иначе — тип из настроек
-  const isPm = dv => { const p = st(dv.id).j.proto || ''; return /^PowMr/.test(p) || (!/^PI/.test(p) && dv.t === 'pm'); };
+  // Тип инвертора приложение узнаёт само. C3, C5 и S3 сообщают протокол. PowMr-8266 и Lutian отличаются топиком
+  // напряжения заряда: у PowMr это sensor, у Lutian — number. dv.t — тип из старых настроек, пока данных ещё нет.
+  const isPm = dv => {
+    const d = st(dv.id), p = d.j.proto || '', k = 'battery_bulk_voltage';
+    if (/^PowMr/.test(p)) return true;
+    if (/^PI/.test(p)) return false;
+    return d.s[k] !== undefined || (d.n[k] === undefined && dv.t === 'pm');
+  };
 
   // ---------- BMS: Daly, JK или JBD (прошивки Wi-fi Invertor Monitor): данные приходят раз в несколько минут ----------
   const bmsAge = d => num(d.s.bms_data_age) === null ? null : d.s.bms_data_age + (Date.now() - d.bmsT) / 1000;
@@ -606,7 +609,7 @@
   function ampSync(dv) {
     const d = st(dv.id), v = ampFromSel(d, isPm(dv));
     if (!v || ampBusy || cfg.demo) return;
-    if (d.amp && d.amp.sel && d.amp.t === v.t && d.amp.u === v.u) return;
+    if (d.amp && d.amp.sel && d.amp.t === v.t && d.amp.u === v.u && d.amp.lt === v.lt) return;
     d.amp = v; d.ampMsg = '';
     if (dv === dev() && view === 'ctl') renderAmps();
   }
@@ -780,10 +783,9 @@
 
   // ---------- настройки: форма ----------
   function devRow(dv, i) {
-    return `<div class="devrow" data-i="${i}" style="grid-template-areas:'n p x' 't t x' 'k k x'">
+    return `<div class="devrow" data-i="${i}" style="grid-template-areas:'n p x' 'k k x'">
       <input class="in" style="grid-area:n" data-f="n" aria-label="${esc(T('name'))}" placeholder="${esc(T('name'))}" value="${esc(dv.n)}">
       <input class="in" style="grid-area:p" data-f="p" aria-label="${esc(T('prefix'))}" placeholder="${esc(T('prefix'))}" value="${esc(dv.p)}" autocapitalize="off" spellcheck="false">
-      <select class="in" style="grid-area:t" data-f="t"><option value="pi"${dv.t !== 'pm' ? ' selected' : ''}>${esc(T('type_pi'))}</option><option value="pm"${dv.t === 'pm' ? ' selected' : ''}>${esc(T('type_pm'))}</option></select>
       <input class="in" style="grid-area:k" data-f="k" type="password" aria-label="${esc(T('tok'))}" placeholder="${esc(T('tok'))}" value="${esc(dv.k || '')}" autocomplete="new-password" spellcheck="false">
       <button type="button" style="grid-area:x" data-del="${i}" aria-label="delete">×</button></div>`;
   }
