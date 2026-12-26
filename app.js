@@ -5,7 +5,7 @@
 {
   'use strict';
   // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
-  const APP_VER = 14;
+  const APP_VER = 15;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -120,9 +120,11 @@
 
   // ---------- настройки ----------
   const KEY = 'sf_cfg';
-  let cfg = { url: 'wss://mqtt.flespi.io', user: '', pass: '', devs: [{ n: 'Lutian', p: 'Lutian1', t: 'pi' }], lang: 'ru', cur: 0, demo: false };
+  let cfg = { url: 'wss://mqtt.flespi.io', user: '', pass: '', devs: [{ n: '', p: '', t: 'pi' }], lang: 'ru', cur: 0, demo: false };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
   if (!['ru', 'uk', 'en'].includes(cfg.lang)) cfg.lang = 'ru';
+  // до версии 15 в новом приложении был готовый пример Lutian / Lutian1. Если токена нет, его не настраивали — убираем
+  if (!cfg.user && cfg.devs.length === 1 && cfg.devs[0].n === 'Lutian' && cfg.devs[0].p === 'Lutian1' && !cfg.devs[0].k) cfg.devs = [{ n: '', p: '', t: 'pi' }];
   // id инвертора — ключ его данных и настроек вида; у разных токенов префиксы могут совпадать.
   // Для старых настроек id = префикс, поэтому cfg.hide продолжает работать.
   function ensureIds() {
@@ -205,7 +207,7 @@
   const shown = k => !((cfg.hide || {})[dev().id] || {})[k];
   function renderUi() {
     $('ui').innerHTML = UI.map(([k, t]) => `<label class="sw"><span>${esc(T(t))}</span><input type="checkbox" role="switch" data-ui="${k}"${shown(k) ? ' checked' : ''}></label>`).join('');
-    $('ui-note').textContent = T('ui_note').replace('{v}', dev().n || dev().p);
+    $('ui-note').textContent = T('ui_note').replace('{v}', dev().n || dev().p || '—');
   }
 
   // кВт·ч за сегодня: из отдельных топиков, а если их нет — из общего JSON
@@ -800,7 +802,7 @@
   }
   function drawDevs() { $('devs').innerHTML = draft.map(devRow).join(''); }
   function fillDevSelect() {
-    $('dev').innerHTML = cfg.devs.map((d, i) => `<option value="${i}"${i === cfg.cur ? ' selected' : ''}>${esc(d.n || d.p)}</option>`).join('');
+    $('dev').innerHTML = cfg.devs.map((d, i) => `<option value="${i}"${i === cfg.cur ? ' selected' : ''}>${esc(d.n || d.p || '—')}</option>`).join('');
   }
   function applyLang() {
     document.documentElement.lang = cfg.lang === 'uk' ? 'uk' : cfg.lang;
@@ -893,7 +895,7 @@
     cfg.url = $('s-url').value.trim() || 'wss://mqtt.flespi.io';
     cfg.user = $('s-user').value.trim(); cfg.pass = $('s-pass').value;
     cfg.devs = draft.filter(d => d.p).map(d => ({ n: d.n || d.p, p: d.p.replace(/\/+$/, ''), t: d.t === 'pm' ? 'pm' : 'pi', k: d.k || '', id: d.id }));
-    if (!cfg.devs.length) cfg.devs = [{ n: 'Lutian', p: 'Lutian1', t: 'pi' }];
+    if (!cfg.devs.length) cfg.devs = [{ n: '', p: '', t: 'pi' }];
     ensureIds();
     if (cfg.cur >= cfg.devs.length) cfg.cur = 0;
     for (const k in D) delete D[k];
