@@ -5,13 +5,15 @@
 {
   'use strict';
   // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
-  const APP_VER = 15;
+  const APP_VER = 17;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- тексты ----------
   const L = {
     ru: {
+      us_day: 'День', us_month: 'Месяц', us_year: 'Год', us_load: 'Потребление', us_grid: 'Из сети', us_pv: 'Солнце', us_chg: 'Заряд АКБ', us_dis: 'Разряд АКБ', us_kwh: 'кВт·ч', us_kw: 'кВт', us_today: 'Сегодня', us_yest: 'Вчера', us_pow: 'Мощность, кВт', us_bd: 'кВт·ч по дням', us_bm: 'кВт·ч по месяцам', us_tap: 'Нажмите плитку, чтобы показать или скрыть её на графике.', us_table: 'Таблица', us_csv: 'Скачать CSV', us_prev: 'Назад', us_next: 'Вперёд', us_time: 'Время', us_date: 'Дата', us_none: 'Нет данных за этот период', us_new: 'Плата только начала запись. Графики заполнятся со временем.', us_load_: 'Загрузка…',
+      t_use: 'Графики', us_sw: 'Показывать графики в меню', us_swn: 'Внизу появится вкладка «Графики»: потребление за день, месяц и год. Общая для всех инверторов.', us_wait: 'Плата ещё не получила время из интернета', us_noans: 'плата не ответила', us_err: 'Плата не прислала графики. Проверьте связь. Нужны прошивки: C3 1.19.0, C5 1.10.0, S3 1.9.0, Lutian 1.10.0, PowMr-8266 1.9.0 или новее.', us_get: 'Обновить', us_h: 'Мощность из сети расчётная, цифры могут отличаться от счётчика.',
       gl: 'Лимит счётчика', gl_on: 'Подстраивать заряд под нагрузку', gl_now: 'От сети сейчас', gl_cur: 'Ток заряда от сети сейчас', gl_chg: 'Изменений за сутки', gl_lim: 'Лимит счётчика, Вт', gl_mar: 'Запас, Вт', gl_del: 'Задержка повышения тока, с', gl_cei: 'Обычный ток заряда от сети', gl_save: 'Сохранить', gl_wait: 'Отправлено, ждём плату…', gl_ok: 'Плата сохранила', gl_no: 'Плата не подтвердила. Проверьте связь и повторите.', gl_bad: 'Лимит 500–15000 Вт, запас 100–5000 Вт и не больше 80 % лимита, задержка 30–1800 с.',
       gl_q1: 'Включить лимит? Плата будет сама менять ток заряда от сети.', gl_q0: 'Выключить лимит? Вернётся обычный ток заряда ({v}), мощность от сети больше не ограничивается.', gl_qs: 'Сохранить: {v}?', gl_qa: 'АКБ должна допускать такой ток.', gl_lock: 'Током от сети управляет лимит счётчика.', gl_note: 'Это не защита: от включения прибора до снижения заряда проходит около 10–20 секунд. Запас должен быть больше самого мощного прибора, который включается внезапно.', gl_over_b: 'Дом берёт больше лимита счётчика. Выключите часть приборов.',
       gs_off: 'выключен', gs_on: 'включён', gs_unsupported: 'для этого протокола ток изменить нельзя', gs_no_data: 'плата ждёт данные инвертора', gs_outage: 'света нет: ток подготовлен под нагрузку', gs_full: 'заряд обычным током', gs_limited: 'ток снижен, чтобы не превысить лимит', gs_over: 'дом берёт слишком много, ток уже минимальный', gs_refused: 'инвертор не принимает ток заряда',
@@ -45,6 +47,8 @@
       ui: 'Что показывать', ui_note: 'Для инвертора «{v}». Применяется сразу.', ui_m: 'Режим и приоритет', ui_d: 'Сегодня, кВт·ч'
     },
     uk: {
+      us_day: 'День', us_month: 'Місяць', us_year: 'Рік', us_load: 'Споживання', us_grid: 'З мережі', us_pv: 'Сонце', us_chg: 'Заряд АКБ', us_dis: 'Розряд АКБ', us_kwh: 'кВт·год', us_kw: 'кВт', us_today: 'Сьогодні', us_yest: 'Вчора', us_pow: 'Потужність, кВт', us_bd: 'кВт·год по днях', us_bm: 'кВт·год по місяцях', us_tap: 'Натисніть плитку, щоб показати або сховати її на графіку.', us_table: 'Таблиця', us_csv: 'Завантажити CSV', us_prev: 'Назад', us_next: 'Вперед', us_time: 'Час', us_date: 'Дата', us_none: 'Немає даних за цей період', us_new: 'Плата щойно почала запис. Графіки заповняться з часом.', us_load_: 'Завантаження…',
+      t_use: 'Графіки', us_sw: 'Показувати графіки в меню', us_swn: 'Унизу з’явиться вкладка «Графіки»: споживання за день, місяць і рік. Спільна для всіх інверторів.', us_wait: 'Плата ще не отримала час з інтернету', us_noans: 'плата не відповіла', us_err: 'Плата не надіслала графіки. Перевірте зв’язок. Потрібні прошивки: C3 1.19.0, C5 1.10.0, S3 1.9.0, Lutian 1.10.0, PowMr-8266 1.9.0 або новіші.', us_get: 'Оновити', us_h: 'Потужність з мережі розрахункова, цифри можуть відрізнятися від лічильника.',
       gl: 'Ліміт лічильника', gl_on: 'Підлаштовувати заряд під навантаження', gl_now: 'Від мережі зараз', gl_cur: 'Струм заряду від мережі зараз', gl_chg: 'Змін за добу', gl_lim: 'Ліміт лічильника, Вт', gl_mar: 'Запас, Вт', gl_del: 'Затримка підвищення струму, с', gl_cei: 'Звичайний струм заряду від мережі', gl_save: 'Зберегти', gl_wait: 'Надіслано, чекаємо плату…', gl_ok: 'Плата зберегла', gl_no: 'Плата не підтвердила. Перевірте зв’язок і повторіть.', gl_bad: 'Ліміт 500–15000 Вт, запас 100–5000 Вт і не більше 80 % ліміту, затримка 30–1800 с.',
       gl_q1: 'Увімкнути ліміт? Плата сама змінюватиме струм заряду від мережі.', gl_q0: 'Вимкнути ліміт? Повернеться звичайний струм заряду ({v}), потужність від мережі більше не обмежуватиметься.', gl_qs: 'Зберегти: {v}?', gl_qa: 'АКБ має допускати такий струм.', gl_lock: 'Струмом від мережі керує ліміт лічильника.', gl_note: 'Це не захист: від увімкнення приладу до зменшення заряду минає близько 10–20 секунд. Запас має бути більшим за найпотужніший прилад, який вмикається раптово.', gl_over_b: 'Дім бере більше за ліміт лічильника. Вимкніть частину приладів.',
       gs_off: 'вимкнено', gs_on: 'увімкнено', gs_unsupported: 'для цього протоколу струм змінити не можна', gs_no_data: 'плата чекає даних інвертора', gs_outage: 'світла немає: струм підготовлено під навантаження', gs_full: 'заряд звичайним струмом', gs_limited: 'струм зменшено, щоб не перевищити ліміт', gs_over: 'дім бере забагато, струм уже мінімальний', gs_refused: 'інвертор не приймає струм заряду',
@@ -78,6 +82,8 @@
       ui: 'Що показувати', ui_note: 'Для інвертора «{v}». Застосовується одразу.', ui_m: 'Режим і пріоритет', ui_d: 'Сьогодні, кВт·год'
     },
     en: {
+      us_day: 'Day', us_month: 'Month', us_year: 'Year', us_load: 'Consumption', us_grid: 'From grid', us_pv: 'Solar', us_chg: 'Battery charge', us_dis: 'Battery discharge', us_kwh: 'kWh', us_kw: 'kW', us_today: 'Today', us_yest: 'Yesterday', us_pow: 'Power, kW', us_bd: 'kWh by day', us_bm: 'kWh by month', us_tap: 'Tap a tile to show or hide it on the chart.', us_table: 'Table', us_csv: 'Download CSV', us_prev: 'Previous', us_next: 'Next', us_time: 'Time', us_date: 'Date', us_none: 'No data for this period', us_new: 'The board has just started recording. The charts will fill up over time.', us_load_: 'Loading…',
+      t_use: 'Charts', us_sw: 'Show charts in the menu', us_swn: 'A “Charts” tab appears at the bottom: consumption by day, month and year. Shared by all inverters.', us_wait: 'The board has not received the time from the internet yet', us_noans: 'the board did not answer', us_err: 'The board did not send the charts. Check the connection. Firmware needed: C3 1.19.0, C5 1.10.0, S3 1.9.0, Lutian 1.10.0, PowMr-8266 1.9.0 or newer.', us_get: 'Refresh', us_h: 'Grid power is calculated, so the figures may differ from the meter.',
       gl: 'Meter limit', gl_on: 'Adjust charging to the house load', gl_now: 'From the grid now', gl_cur: 'Grid charging current now', gl_chg: 'Changes per day', gl_lim: 'Meter limit, W', gl_mar: 'Reserve, W', gl_del: 'Delay before raising the current, s', gl_cei: 'Normal grid charging current', gl_save: 'Save', gl_wait: 'Sent, waiting for the board…', gl_ok: 'Saved by the board', gl_no: 'The board did not confirm. Check the connection and try again.', gl_bad: 'Limit 500–15000 W, reserve 100–5000 W and at most 80 % of the limit, delay 30–1800 s.',
       gl_q1: 'Turn the limit on? The board will change the grid charging current by itself.', gl_q0: 'Turn the limit off? The normal charging current ({v}) returns and grid power is no longer limited.', gl_qs: 'Save: {v}?', gl_qa: 'The battery must allow this current.', gl_lock: 'The grid current is controlled by the meter limit.', gl_note: 'This is not a protection device: it takes about 10–20 seconds from switching an appliance on to lower charging. The reserve should be larger than your most powerful appliance that switches on suddenly.', gl_over_b: 'The house uses more than the meter limit. Switch something off.',
       gs_off: 'off', gs_on: 'on', gs_unsupported: 'this protocol cannot change the current', gs_no_data: 'the board is waiting for inverter data', gs_outage: 'no grid: the current is set for the present load', gs_full: 'charging at the normal current', gs_limited: 'current reduced to stay below the limit', gs_over: 'the house uses too much, the current is already at the minimum', gs_refused: 'the inverter does not accept the current',
@@ -205,6 +211,8 @@
   // cfg.hide = { префикс: { s, g, b, m, d } } — скрытые блоки отдельно для каждого инвертора
   const UI = [['s', 'solar'], ['g', 'grid'], ['b', 'battery'], ['m', 'ui_m'], ['d', 'ui_d'], ['e', 'lg'], ['c', 'BMS']];
   const shown = k => !((cfg.hide || {})[dev().id] || {})[k];
+  // вкладка «Графики» есть в меню, только если её включили в настройках
+  const navUse = () => { $('nav-use').classList.toggle('hide', !cfg.charts); $('us-on').checked = !!cfg.charts; };
   function renderUi() {
     $('ui').innerHTML = UI.map(([k, t]) => `<label class="sw"><span>${esc(T(t))}</span><input type="checkbox" role="switch" data-ui="${k}"${shown(k) ? ' checked' : ''}></label>`).join('');
     $('ui-note').textContent = T('ui_note').replace('{v}', dev().n || dev().p || '—');
@@ -676,6 +684,180 @@
   }
 
   let view = 'flow';
+  // ---------- графики потребления ----------
+  // История лежит на плате. Приложение просит её сообщением <p>/history/get, плата отвечает частями в <p>/history/data:
+  // «номер ответа:номер части:1 — последняя:текст». Последний ответ хранится на телефоне, чтобы графики открывались без связи.
+  const HKEY = 'sf_hist', UT = new Proxy({}, { get: (_, k) => T(k) });
+  const HR = { id: '', t: 0, tries: 0, err: '' };     // текущий запрос: инвертор, когда отправлен, сколько попыток, ошибка
+  let HC = {}; try { HC = JSON.parse(localStorage.getItem(HKEY) || '{}') || {}; } catch (e) { }
+  const histOf = id => cfg.demo ? { at: Date.now(), h: demoHist() } : HC[id];
+  function histAsk() {
+    const dv = dev(); if (cfg.demo || !isUp(dv) || st(dv.id).on === 'offline') return;
+    HR.t = Date.now(); HR.tries++; pub('history/get', '1');
+  }
+  // раз в секунду, пока открыта вкладка: первый запрос, повтор без ответа, обновление раз в 5 минут
+  function histTick() {
+    if (view !== 'use' || document.hidden || cfg.demo) return;
+    const id = dev().id, now = Date.now(), c = HC[id];
+    if (HR.id !== id) Object.assign(HR, { id, t: 0, tries: 0, err: '' });
+    if (HR.tries) {
+      if (now - HR.t < (HR.err ? 60000 : 12000)) return;
+      if (HR.tries >= 2 && !HR.err) { HR.err = 'us_err'; usRender(); return; }
+      histAsk();
+    } else if (!c || now - Math.max(c.at, HR.t) > 300000) histAsk();
+  }
+  function onHist(dv, msg) {
+    const m = /^(\d+):(\d+):([01]):/.exec(msg); if (!m) return;
+    const d = st(dv.id), seq = +m[2];
+    if (seq === 0) d.hb = { n: m[1], k: 0, s: '' };
+    const b = d.hb; if (!b || b.n !== m[1] || b.k !== seq) { d.hb = null; return; }
+    b.k++; b.s += msg.slice(m[0].length);
+    if (m[3] !== '1') { if (HR.id === dv.id) HR.t = Date.now(); return; }
+    d.hb = null; let h; try { h = JSON.parse(b.s); } catch (e) { return; }
+    const mine = HR.id === dv.id;
+    if (h.wait || !h.today) { if (mine) { HR.tries = 2; HR.err = 'us_wait'; HR.t = Date.now(); } }
+    else {
+      HC[dv.id] = { at: Date.now(), h }; for (const k in HC) if (!cfg.devs.some(x => x.id === k)) delete HC[k];
+      try { localStorage.setItem(HKEY, JSON.stringify(HC)); } catch (e) { }
+      if (mine) { HR.tries = 0; HR.err = ''; HR.t = Date.now(); }
+    }
+    if (dv === dev() && view === 'use') usRender();
+  }
+  let dhist = null;
+  function demoHist() {
+    if (dhist) return dhist;
+    const now = new Date(), tz = -now.getTimezoneOffset() * 60, step = 600, last = Math.floor(now / 1000 / step), p = [], pk = t => (t.getUTCFullYear() - 2000) << 9 | (t.getUTCMonth() + 1) << 5 | t.getUTCDate();
+    for (let i = last - 287; i <= last; i++) { const h = ((i * step + tz) / 3600) % 24, pv = Math.max(0, Math.round(2400 * Math.sin((h - 7) / 11 * Math.PI))) * (h > 7 && h < 18), ld = Math.round(500 + 250 * Math.sin(i / 5) + (h > 18 && h < 22 ? 1300 : 0) + (h > 7 && h < 9 ? 900 : 0)), b = Math.round(pv > ld ? Math.min(pv - ld, 1500) : h > 18 ? -ld * .6 : 0); p.push([ld, Math.max(0, ld + b - pv), pv, b]); }
+    const day = k => { const w = 1 + .25 * Math.sin(k * 1.7); return [1180 * w, 520 * w, 840 * (1 + .4 * Math.sin(k)), 410, 330].map(Math.round); }, T0 = +now + tz * 1000, days = [], mo = {};
+    for (let k = 60; k > 0; k--) { const e = day(k), q = pk(new Date(T0 - k * 864e5)); days.push([q, ...e]); const m = mo[q >> 5] || (mo[q >> 5] = [0, 0, 0, 0, 0]); e.forEach((v, i) => { m[i] += v; }); }
+    return dhist = { v: 1, tz, step, t0: (last - 287) * step, p, today: [pk(new Date(T0)), 642, 281, 505, 240, 160], days, months: Object.keys(mo).map(k => [+k, ...mo[k]]) };
+  }
+
+  // порядок рядов — как в данных платы; цвета (в index.html) проверены на различимость, в том числе при дальтонизме
+  const US = [['load', 'var(--u1)'], ['grid', 'var(--u2)'], ['pv', 'var(--u3)'], ['chg', 'var(--u4)'], ['dis', 'var(--u5)']];
+  let usMode = 'd', usOff = 0, usData = null, usErr = '', usView = null;
+  let usOn = { d: ['load', 'grid', 'pv'], m: ['load', 'grid'], y: ['load', 'grid'] };
+  try { const v = JSON.parse(localStorage.getItem('sf_use_on')) || {}; for (const k in usOn) if (Array.isArray(v[k])) usOn[k] = v[k].filter(x => US.some(s => s[0] === x)); } catch (e) { }
+  const usLoc = () => cfg.lang === 'uk' ? 'uk-UA' : cfg.lang === 'ru' ? 'ru-RU' : 'en-GB';
+  const usFmt = (y, m, d, o) => { const s = new Intl.DateTimeFormat(usLoc(), {...o, timeZone: 'UTC'}).format(Date.UTC(y, m - 1, d)).replace(/\s+[гр]\.$/, ''); return s[0].toUpperCase() + s.slice(1); };
+  const usUnp = v => [2000 + (v >> 9), v >> 5 & 15, v & 31];
+  const usNum = (v, d) => v == null ? '—' : v.toLocaleString(usLoc(), {minimumFractionDigits: d, maximumFractionDigits: d});
+  const usKwh = v => usNum(v, v != null && v >= 100 ? 0 : v != null && v >= 10 ? 1 : 2);
+
+  // данные выбранного периода: подписи по X, значения рядов, итог
+  function usPeriod() {
+    const t = UT, D = usData, td = usUnp(D.today[0]), c = a => a.slice(1).map(v => v / 100);
+    const add = (a, b) => a.map((v, i) => v + b[i]);
+    if (usMode === 'd') {
+      const day0 = Date.UTC(td[0], td[1] - 1, td[2]) / 1000, start = day0 - usOff * 86400, dt = new Date(start * 1000);
+      const n = Math.round(86400 / D.step), rows = Array.from({length: n}, () => null);
+      D.p.forEach((r, i) => {
+        const k = Math.floor((D.t0 + i * D.step + D.tz - start) / D.step);
+        if (r && k >= 0 && k < n) rows[k] = [r[0], r[1], r[2], r[3] == null ? null : Math.max(0, r[3]), r[3] == null ? null : Math.max(0, -r[3])].map(v => v == null ? null : v / 1000);
+      });
+      const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate(), key = (y - 2000) << 9 | m << 5 | d;
+      const rec = usOff ? D.days.find(x => x[0] === key) : D.today;
+      const hm = k => { const s = k * D.step; return String(Math.floor(s / 3600)).padStart(2, '0') + ':' + String(s % 3600 / 60).padStart(2, '0'); };
+      return {rows, total: rec ? c(rec) : null, max: 1, title: ({ 0: t.us_today + ', ', 1: t.us_yest + ', ' }[Math.floor((Date.now() / 1000 + D.tz) / 86400) - start / 86400] || '') + usFmt(y, m, d, {day: 'numeric', month: 'long'}),
+        sub: t.us_pow, line: true, lbl: k => `${hm(k)}–${hm(k + 1)}`, csv: hm, unit: t.us_kw, dec: 2, head: t.us_time, ticks: [0, 6, 12, 18, 24].map(h => [h * 3600 / D.step, h + ':00']), file: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`};
+    }
+    if (usMode === 'm') {
+      const all = [...D.days, D.today], ms = [...new Set(all.map(x => x[0] >> 5))].sort((a, b) => b - a), ym = ms[usOff], y = 2000 + (ym >> 4), m = ym & 15;
+      const n = new Date(Date.UTC(y, m, 0)).getUTCDate(), rows = Array.from({length: n}, () => null);
+      all.forEach(x => { if (x[0] >> 5 === ym) { const i = (x[0] & 31) - 1; rows[i] = rows[i] ? add(rows[i], c(x)) : c(x); } });
+      const rec = D.months.find(x => x[0] === ym), cur = D.today[0] >> 5 === ym;
+      let total = rec ? c(rec) : null; if (cur) total = total ? add(total, c(D.today)) : c(D.today);
+      return {rows, total, max: ms.length - 1, title: usFmt(y, m, 1, {month: 'long', year: 'numeric'}), sub: t.us_bd, lbl: k => usFmt(y, m, k + 1, {day: 'numeric', month: 'long'}), csv: k => `${y}-${String(m).padStart(2, '0')}-${String(k + 1).padStart(2, '0')}`,
+        unit: t.us_kwh, dec: 2, head: t.us_date, ticks: [1, 5, 10, 15, 20, 25, 30].filter(d => d <= n).map(d => [d - .5, String(d)]), file: `${y}-${String(m).padStart(2, '0')}`};
+    }
+    const mm = {}; D.months.forEach(x => { mm[x[0]] = c(x); });
+    const cy = D.today[0] >> 5; mm[cy] = mm[cy] ? add(mm[cy], c(D.today)) : c(D.today);
+    const ys = [...new Set(Object.keys(mm).map(k => k >> 4))].sort((a, b) => b - a), y = ys[usOff], rows = Array.from({length: 12}, (_, i) => mm[y << 4 | i + 1] || null);
+    return {rows, total: rows.filter(Boolean).reduce((a, b) => a ? add(a, b) : b, null), max: ys.length - 1, title: String(2000 + y), sub: t.us_bm, lbl: k => usFmt(2000 + y, k + 1, 1, {month: 'long', year: 'numeric'}), csv: k => `${2000 + y}-${String(k + 1).padStart(2, '0')}`,
+      unit: t.us_kwh, dec: 1, head: t.us_date, ticks: Array.from({length: 12}, (_, i) => [i + .5, usFmt(2000 + y, i + 1, 1, {month: 'short'}).replace('.', '').slice(0, 3)]), file: String(2000 + y)};
+  }
+
+  function usRender() {
+    const t = UT, d0 = dev(), hh = histOf(d0.id); usData = hh && hh.h; usErr = usData ? '' : HR.err;
+    txt('us-upd', usData ? `${T('updated')}: ${new Date(hh.at).toLocaleString(usLoc(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${HR.err && HR.id === d0.id ? ' · ' + T('us_noans') : ''}` : '');
+    document.querySelectorAll('[data-usm]').forEach(b => { const on = b.dataset.usm === usMode; b.classList.toggle('cur', on); b.setAttribute('aria-pressed', on); });
+    const box = $('us-chart');
+    if (!usData) { box.innerHTML = `<div class=usmsg>${usErr ? t[usErr] : !isUp(d0) ? t.mq_off : t.us_load_}</div>`; ['us-prev', 'us-next', 'us-csv'].forEach(i => { $(i).disabled = true; }); $('us-tiles').innerHTML = $('us-table').innerHTML = $('us-note').textContent = $('us-sub').textContent = ''; $('us-title').textContent = '—'; return; }
+    const P = usView = usPeriod(), on = usOn[usMode];
+    $('us-csv').disabled = false; $('us-prev').disabled = usOff >= P.max; $('us-next').disabled = usOff <= 0;
+    $('us-title').textContent = P.title; $('us-sub').textContent = P.sub;
+    $('us-tiles').innerHTML = US.map(([k, col], i) => `<button type=button data-uss=${k} class="${on.includes(k) ? '' : 'off'}" aria-pressed=${on.includes(k)}><span><i style="background:${col}"></i>${t['us_' + k]}</span><b>${usKwh(P.total && P.total[i])}<small> ${t.us_kwh}</small></b></button>`).join('');
+    document.querySelectorAll('[data-uss]').forEach(b => b.onclick = () => {
+      const k = b.dataset.uss, a = usOn[usMode]; usOn[usMode] = a.includes(k) ? a.filter(x => x !== k) : [...a, k];
+      try { localStorage.setItem('sf_use_on', JSON.stringify(usOn)); } catch (e) {}
+      usRender(); document.querySelector(`[data-uss=${k}]`).focus({preventScroll: true});
+    });
+    // график
+    const ser = US.map(([k, col], i) => ({k, col, i})).filter(s => on.includes(s.k)), n = P.rows.length;
+    const has = P.rows.some(r => r), vals = P.rows.flatMap(r => r ? ser.map(s => r[s.i] || 0) : []);
+    $('us-note').textContent = has && !usData.days.length ? t.us_new : '';
+    const W = Math.max(240, box.clientWidth), H = 230, L = 34, R = 8, TP = 10, B = 24, pw = W - L - R, ph = H - TP - B;
+    const mx = Math.max(...vals, P.line ? .5 : 1), raw = mx / 4, e10 = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 2.5, 5, 10].map(x => x * e10).find(x => x >= raw - 1e-9), top = st * Math.ceil(mx / st - 1e-9);
+    const X = v => L + v / n * pw, Y = v => TP + ph - v / top * ph, dg = st < .1 ? 2 : st % 1 ? 1 + (st * 10 % 1 > 1e-6) : 0;
+    let g = '';
+    for (let v = 0; v <= top + 1e-9; v += st) g += `<line x1=${L} x2=${W - R} y1=${Y(v)} y2=${Y(v)} class=${v ? 'usgl' : 'usax'} /><text x=${L - 5} y=${Y(v) + 4} text-anchor=end>${usNum(v, dg)}</text>`;
+    P.ticks.forEach(([x, s], i) => { if (usMode === 'y' && W < 420 && i % 2) return; g += `<text x=${X(x)} y=${H - 6} text-anchor=${P.line ? (i ? i === P.ticks.length - 1 ? 'end' : 'middle' : 'start') : 'middle'}>${s}</text>`; });
+    if (P.line) {
+      ser.slice().reverse().forEach(s => {
+        const segs = []; let c = null;
+        P.rows.forEach((r, i) => { const v = r && r[s.i]; if (v == null) { c = null; return; } if (!c) segs.push(c = []); c.push([X(i + .5), Y(v)]); });
+        segs.forEach(q => {
+          if (q.length < 2) { g += `<circle cx=${q[0][0]} cy=${q[0][1]} r=2.5 fill="${s.col}" />`; return; }
+          const p = q.map(a => a[0].toFixed(1) + ' ' + a[1].toFixed(1)).join('L');
+          if (s.k === 'load') g += `<path d="M${p}L${q[q.length - 1][0].toFixed(1)} ${Y(0)}L${q[0][0].toFixed(1)} ${Y(0)}Z" fill="${s.col}" opacity=.12 />`;
+          g += `<path d="M${p}" fill=none stroke="${s.col}" stroke-width=2 stroke-linejoin=round stroke-linecap=round />`;
+        });
+      });
+    } else if (ser.length) {
+      const slot = pw / n, gw = Math.min(slot * .8, ser.length * 24), gap = gw / ser.length > 6 ? 2 : gw / ser.length > 3 ? 1 : 0, bw = gw / ser.length - gap;
+      P.rows.forEach((r, i) => r && ser.forEach((s, j) => {
+        const v = r[s.i]; if (!(v > 0)) return;
+        const x = X(i + .5) - gw / 2 + j * (bw + gap) + gap / 2, y = Math.min(Y(v), Y(0) - 1), h = Y(0) - y, q = Math.min(4, bw / 2, h);
+        g += `<path d="M${x.toFixed(1)} ${Y(0)}v${(q - h).toFixed(1)}q0 ${-q} ${q} ${-q}h${(bw - 2 * q).toFixed(1)}q${q} 0 ${q} ${q}V${Y(0)}Z" fill="${s.col}" />`;
+      }));
+    }
+    box.setAttribute('role', 'img'); box.setAttribute('aria-label', `${P.sub}, ${P.title}`);
+    box.innerHTML = `<svg width=${W} height=${H} viewBox="0 0 ${W} ${H}">${g}<g id=us-cur></g></svg>${has ? '' : `<div class="usmsg over">${t.us_none}</div>`}<div class="ustip hide" id=us-tip></div>`;
+    // подсказка под пальцем или мышью
+    let idx = -1;
+    const pick = i => {
+      const tip = $('us-tip'), cur = $('us-cur'); if (!tip) return;
+      idx = i; const r = P.rows[i];
+      if (i < 0 || !r) { tip.classList.add('hide'); cur.innerHTML = ''; return; }
+      const x = X(i + .5);
+      cur.innerHTML = P.line ? `<line x1=${x} x2=${x} y1=${TP} y2=${Y(0)} class=uscr />` + ser.filter(s => r[s.i] != null).map(s => `<circle cx=${x} cy=${Y(r[s.i])} r=4 fill="${s.col}" class=usdot />`).join('')
+        : `<rect x=${X(i)} y=${TP} width=${pw / n} height=${ph} class=usband />`;
+      tip.innerHTML = `<b>${P.lbl(i)}</b>` + ser.map(s => `<div><span><i style="background:${s.col}"></i>${t['us_' + s.k]}</span><em>${usNum(r[s.i], P.dec)} ${P.unit}</em></div>`).join('');
+      tip.classList.remove('hide');
+      const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(W - tw, x < W / 2 ? x + 12 : x - tw - 12)) + 'px';
+    };
+    const at = ev => { const q = box.getBoundingClientRect(); const i = Math.floor((ev.clientX - q.left - L) / pw * n); pick(i >= 0 && i < n ? i : -1); };
+    box.onpointermove = box.onpointerdown = at; box.onpointerleave = () => pick(-1); box.onblur = () => pick(-1);
+    box.onkeydown = ev => {
+      const d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0; if (!d) return; ev.preventDefault();
+      let i = idx < 0 ? (d > 0 ? -1 : n) : idx; do i += d; while (i >= 0 && i < n && !P.rows[i]); if (i >= 0 && i < n) pick(i);
+    };
+    $('us-table').innerHTML = `<table><tr><th>${P.head}</th>${US.map(([k]) => `<th>${t['us_' + k]}</th>`).join('')}</tr>${P.rows.map((r, i) => r ? `<tr><td>${P.csv(i)}</td>${r.map(v => `<td>${usNum(v, 2)}</td>`).join('')}</tr>` : '').join('')}</table><p class=note>${P.unit}</p>`;
+  }
+  function usInit() {
+    $('us-seg').innerHTML = [['d', 'us_day'], ['m', 'us_month'], ['y', 'us_year']].map(([k, n]) => `<button type="button" data-usm="${k}">${esc(T(n))}</button>`).join('');
+    document.querySelectorAll('[data-usm]').forEach(b => b.onclick = () => { usMode = b.dataset.usm; usOff = 0; usRender(); });
+    $('us-prev').setAttribute('aria-label', T('us_prev')); $('us-next').setAttribute('aria-label', T('us_next'));
+    $('us-prev').onclick = () => { usOff++; usRender(); }; $('us-next').onclick = () => { usOff--; usRender(); };
+    $('us-get').onclick = () => { HR.err = ''; HR.tries = 0; if (HR.id !== dev().id) HR.id = dev().id; histAsk(); if (cfg.demo) return; usRender(); };
+    $('us-csv').onclick = () => {
+      const P = usView, t = UT; if (!P) return;
+      const txt = [[P.head, ...US.map(([k]) => `${t['us_' + k]}, ${P.unit}`)], ...P.rows.map((r, i) => r && [P.csv(i), ...r.map(v => v == null ? '' : v.toFixed(3).replace('.', ','))]).filter(Boolean)].map(r => r.map(c => `"${c}"`).join(';')).join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], {type: 'text/csv'})); a.download = `energy-${P.file}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+  }
+  let usRs = 0; addEventListener('resize', () => { clearTimeout(usRs); usRs = setTimeout(() => { if (view === 'use') usRender(); }, 150); });
+
   function render() {
     const dv = dev(); if (!dv) return;
     const d = st(dv.id), v = vals(d), age = d.ts ? Math.round((Date.now() - d.ts) / 1000) : null;
@@ -705,6 +887,7 @@
     if (view === 'flow') { renderFlow(d, v); renderBmsFlow(d); renderLog(); }
     if (view === 'data') renderData(d, v);
     if (view === 'ctl') renderCtl(d);
+    histTick();
   }
 
   // ---------- MQTT ----------
@@ -715,6 +898,7 @@
       const d = st(dv.id), r = topic.slice(p.length + 1), parts = r.split('/');
       if (r === 'state') { try { d.j = JSON.parse(msg); d.ts = Date.now(); ampSync(dv); if (!(pkt && pkt.retain)) gridLog(dv, vals(d).gridOk, d.ts); } catch (e) { } }
       else if (r === 'status') d.on = msg;
+      else if (r === 'history/data') { onHist(dv, msg); continue; }
       else if (r === 'grid_log') d.gl = boardLog(msg);
       else if (parts[0] === 'sensor' && parts[2] === 'state') { d.s[parts[1]] = num(msg); if (parts[1] === 'bms_data_age') d.bmsT = Date.now(); }
       else if (parts[0] === 'switch' && parts[2] === 'state') { const was = glOn(d); d.sw[parts[1]] = msg; if (was !== glOn(d) && dv === dev() && view === 'ctl') renderAmps(); }
@@ -745,7 +929,7 @@
     } catch (e) { o.mq = 'err'; return; }
     o.c.on('connect', () => {
       const subs = new Set();
-      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'grid_log', 'sensor/+/state', 'select/+/state', 'switch/+/state', 'binary_sensor/+/state', 'text_sensor/+/state', 'number/+/state']) subs.add(`${dv.p}/${s}`);
+      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'grid_log', 'history/data', 'sensor/+/state', 'select/+/state', 'switch/+/state', 'binary_sensor/+/state', 'text_sensor/+/state', 'number/+/state']) subs.add(`${dv.p}/${s}`);
       if (subs.size) o.c.subscribe([...subs], { qos: 0 });
       set('on');
     });
@@ -808,7 +992,7 @@
     document.documentElement.lang = cfg.lang === 'uk' ? 'uk' : cfg.lang;
     document.querySelectorAll('[data-t]').forEach(e => e.textContent = T(e.dataset.t));
     $('langs').innerHTML = [['ru', 'Русский'], ['uk', 'Українська'], ['en', 'English']].map(([k, n]) => `<button type="button" data-l="${k}" class="${k === cfg.lang ? 'cur' : ''}">${n}</button>`).join('');
-    buildFlow(); renderQuick(); renderUi(); renderAmps(); renderUp(); render();
+    buildFlow(); renderQuick(); renderUi(); renderAmps(); renderUp(); usInit(); render();
   }
 
   // ---------- обновление приложения ----------
@@ -853,15 +1037,17 @@
     document.querySelectorAll('.view').forEach(x => x.classList.toggle('act', x.id === 'v-' + view));
     if (view === 'set') fillSettings();
     if (view === 'ctl') ampAuto();
+    if (view === 'use') usRender();
     render(); scrollTo(0, 0);
   });
-  $('dev').addEventListener('change', e => { cfg.cur = +e.target.value; saveCfg(); renderQuick(); renderUi(); render(); if (view === 'ctl') ampAuto(); });
+  $('dev').addEventListener('change', e => { cfg.cur = +e.target.value; saveCfg(); renderQuick(); renderUi(); usOff = 0; render(); if (view === 'ctl') ampAuto(); if (view === 'use') usRender(); });
   $('ui').addEventListener('change', e => {
     const k = e.target.dataset.ui; if (!k) return;
     const p = dev().id, h = { ...((cfg.hide || {})[p] || {}) };
     if (e.target.checked) delete h[k]; else h[k] = 1;
     cfg.hide = { ...(cfg.hide || {}), [p]: h }; saveCfg(); render();
   });
+  $('us-on').addEventListener('change', e => { cfg.charts = e.target.checked; saveCfg(); navUse(); });
   $('v-ctl').addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.o || b.dataset.c) {
@@ -911,7 +1097,7 @@
   setInterval(render, 1000);
 
   // ---------- старт ----------
-  fillDevSelect(); applyLang();
+  fillDevSelect(); applyLang(); navUse();
   if (cfg.demo) setDemo(true); else connect();
   upCheck();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))

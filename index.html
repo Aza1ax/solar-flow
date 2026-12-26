@@ -40,7 +40,7 @@ main{max-width:720px;margin:0 auto;padding:12px 12px calc(84px + env(safe-area-i
 .hide{display:none!important}
 
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border:0;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);min-height:56px;cursor:pointer}
+nav button{flex:1;background:none;border:0;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(9.5px,2.9vw,12px);letter-spacing:-.01em;color:var(--mute);min-height:56px;cursor:pointer}
 nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button.act{color:var(--acc)}
 </style>
@@ -103,6 +103,37 @@ nav button.act{color:var(--acc)}
 </style>
 <section class="view" id="v-data"><div class="grid2" id="data"></div><p class="sm" id="upd" style="color:var(--mute);font-size:13px;margin-top:12px"></p></section>
 
+<!-- ====== Графики ====== -->
+<style>
+:root{--u1:#0fa58f;--u2:#4a80e8;--u3:#d98200;--u4:#e0558c;--u5:#8f63e8}
+@media (prefers-color-scheme:light){:root{--u1:#00a08a;--u2:#2f6fd0;--u3:#d97c00;--u4:#d6457f;--u5:#6a48c8}}
+.usseg{display:flex;gap:8px;margin-bottom:10px}.usseg button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;cursor:pointer}
+.usseg button.cur{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);font-weight:650}
+.usnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.usnav b{text-align:center}
+.usnav button{width:46px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:22px;line-height:1;cursor:pointer}.usnav button:disabled{opacity:.3;cursor:default}
+.ustiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ustiles button{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer}
+.ustiles button:first-child{grid-column:1/-1}.ustiles button:first-child b{font-size:28px}
+.ustiles span,.ustip span{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute)}.ustiles b{display:block;font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums}.ustiles small{font-size:13px;font-weight:400;color:var(--mute)}
+.ustiles i,.ustip i{width:10px;height:10px;border-radius:3px;flex:none}.ustiles .off{border-style:dashed;background:none}.ustiles .off i{opacity:.3}
+.uschart{position:relative;min-height:230px;touch-action:pan-y;outline-offset:3px}.uschart svg{display:block;max-width:100%}
+.uschart text{font-size:11px;fill:var(--mute)}.usgl{stroke:var(--line)}.usax{stroke:var(--mute)}.uscr{stroke:var(--mute)}.usdot{stroke:var(--card);stroke-width:2}.usband{fill:var(--ink);opacity:.07}
+.usmsg{display:flex;align-items:center;justify-content:center;text-align:center;min-height:200px;color:var(--mute);padding:0 12px}.usmsg.over{position:absolute;inset:0;pointer-events:none}
+.ustip{position:absolute;top:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px #0004}
+.ustip div{display:flex;justify-content:space-between;gap:14px;margin-top:4px}.ustip em{font-style:normal;font-weight:600}
+.usdet summary{cursor:pointer;padding:12px 0;color:var(--grid)}.ustab{overflow:auto;max-height:320px}
+.ustab table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}.ustab th,.ustab td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.ustab th:first-child,.ustab td:first-child{text-align:left}.ustab th{color:var(--mute);font-weight:600}
+</style>
+<section class="view" id="v-use"><div class="card"><h2 data-t="us_load">Потребление</h2>
+  <div class="usseg" id="us-seg"></div>
+  <div class="usnav"><button type="button" id="us-prev">‹</button><b id="us-title">—</b><button type="button" id="us-next">›</button></div>
+  <div class="ustiles" id="us-tiles"></div><p class="note" data-t="us_tap"></p>
+  <p class="note" id="us-sub"></p><div class="uschart" id="us-chart" tabindex="0"></div><p class="note" id="us-note"></p>
+  <details class="usdet"><summary data-t="us_table">Таблица</summary><div class="ustab" id="us-table"></div></details>
+  <div class="row" style="margin-top:6px"><button type="button" class="btn sec" id="us-get" data-t="us_get">Обновить</button><button type="button" class="btn sec" id="us-csv" data-t="us_csv">Скачать CSV</button></div>
+  <p class="note" id="us-upd" role="status"></p><p class="note" data-t="us_h"></p></div></section>
+
 <!-- ====== Управление ====== -->
 <style>
 .seg{display:grid;gap:8px}
@@ -159,6 +190,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 </style>
 <section class="view" id="v-set">
   <div class="card"><h2 data-t="ui">Что показывать</h2><div id="ui"></div><p class="note" id="ui-note"></p></div>
+  <div class="card"><h2 data-t="t_use">Графики</h2><label class="sw"><span data-t="us_sw">Показывать графики в меню</span><input type="checkbox" role="switch" id="us-on"></label><p class="note" data-t="us_swn"></p></div>
   <form class="card" id="setf">
     <h2>MQTT</h2>
     <label for="s-url" data-t="broker">Брокер (WebSocket)</label>
@@ -190,6 +222,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 <nav>
   <button class="act" data-v="flow"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M10.5 7.5 6.5 16.5M13.5 7.5l4 9M8 19h8"/></svg><span data-t="t_flow">Схема</span></button>
   <button data-v="data"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="t_data">Данные</span></button>
+  <button data-v="use" id="nav-use" class="hide"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4M12.5 16V8M17 16v-6"/></svg><span data-t="t_use">Графики</span></button>
   <button data-v="ctl"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-t="t_ctl">Управление</span></button>
   <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-t="t_set">Настройки</span></button>
 </nav>
