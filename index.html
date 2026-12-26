@@ -158,6 +158,10 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
     <p class="note" id="ampmsg" role="status" style="color:var(--ink)"></p><p class="note" data-t="amp_note"></p></div>
   <div class="card hide" id="glcard"><h2 data-t="gl">Лимит счётчика</h2><div id="glc"></div><p class="note" data-t="gl_note"></p></div>
   <div class="card hide" id="bmscard"><h2 id="bmsh">BMS</h2><div id="bmsc"></div><p class="note" data-t="bm_note"></p></div>
+  <div class="card hide" id="fwcard"><h2 data-t="fw">Прошивка платы</h2>
+    <div class="rows"><span data-t="fw_cur">Установлена</span><b id="fw-cur"></b><span data-t="fw_new">Последняя версия</span><b id="fw-new"></b></div>
+    <p id="fw-st" role="status" style="margin:10px 0 0;font-weight:600"></p>
+    <div class="row"><button type="button" class="btn hide" id="fw-go"></button><button type="button" class="btn sec" id="fw-chk" data-t="fw_chk">Проверить</button></div><p class="note" data-t="fw_note"></p></div>
   <div class="card"><h2 data-t="console">Команда инвертору</h2>
     <form class="cmd" id="cmdf"><input id="cmdi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="QPIGS"><button class="btn" data-t="send">Отправить</button></form>
     <div class="quick" id="quick"></div>

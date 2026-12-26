@@ -5,7 +5,7 @@
 {
   'use strict';
   // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
-  const APP_VER = 18;
+  const APP_VER = 19;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -117,6 +117,16 @@
       ui: 'What to show', ui_note: 'For inverter “{v}”. Applied immediately.', ui_m: 'Mode and priority', ui_d: 'Today, kWh'
     }
   };
+  // прошивка платы
+  Object.assign(L.ru, { fw: 'Прошивка платы', fw_cur: 'Установлена', fw_new: 'Последняя версия', fw_chk: 'Проверить', fw_go: 'Обновить до {v}', fw_wait: 'Проверяю…', fw_av: 'Доступна версия {v}', fw_ok: 'Установлена последняя версия', fw_old: 'На плате версия новее опубликованной',
+    fw_fail: 'Не удалось проверить. Нужен интернет.', fw_none: 'Для этой платы прошивка ещё не опубликована', fw_q: 'Обновить прошивку «{n}» до версии {v}? Это займёт несколько минут, всё это время не выключайте питание платы. Настройки сохранятся.', fw_s1: 'Плата проверяет новую версию…', fw_s2: 'Плата скачивает и устанавливает прошивку, подождите несколько минут. Не выключайте питание.', fw_done: 'Готово, установлена версия {v}',
+    fw_e1: 'Плата не нашла новую версию. Если её опубликовали только что, повторите через 10 минут.', fw_e2: 'Плата не установила прошивку и работает на прежней версии. Попробуйте ещё раз.', fw_e3: 'Плата не сообщила о новой версии. Подождите ещё пару минут и проверьте, на связи ли она.', fw_e0: 'Нет связи с платой', fw_8266: 'Эту плату можно обновить только из домашней сети: откройте её страницу, «Настройки» → «Плата» → «Прошивка».', fw_note: 'Сама плата ничего не устанавливает, только по этой кнопке.' });
+  Object.assign(L.uk, { fw: 'Прошивка плати', fw_cur: 'Встановлено', fw_new: 'Остання версія', fw_chk: 'Перевірити', fw_go: 'Оновити до {v}', fw_wait: 'Перевіряю…', fw_av: 'Доступна версія {v}', fw_ok: 'Встановлено останню версію', fw_old: 'На платі версія новіша за опубліковану',
+    fw_fail: 'Не вдалося перевірити. Потрібен інтернет.', fw_none: 'Для цієї плати прошивку ще не опубліковано', fw_q: 'Оновити прошивку «{n}» до версії {v}? Це триватиме кілька хвилин, увесь цей час не вимикайте живлення плати. Налаштування збережуться.', fw_s1: 'Плата перевіряє нову версію…', fw_s2: 'Плата завантажує і встановлює прошивку, зачекайте кілька хвилин. Не вимикайте живлення.', fw_done: 'Готово, встановлено версію {v}',
+    fw_e1: 'Плата не знайшла нову версію. Якщо її щойно опублікували, повторіть за 10 хвилин.', fw_e2: 'Плата не встановила прошивку і працює на попередній версії. Спробуйте ще раз.', fw_e3: 'Плата не повідомила про нову версію. Зачекайте ще кілька хвилин і перевірте, чи вона на зв’язку.', fw_e0: 'Немає зв’язку з платою', fw_8266: 'Цю плату можна оновити лише з домашньої мережі: відкрийте її сторінку, «Налаштування» → «Плата» → «Прошивка».', fw_note: 'Сама плата нічого не встановлює, лише за цією кнопкою.' });
+  Object.assign(L.en, { fw: 'Board firmware', fw_cur: 'Installed', fw_new: 'Latest version', fw_chk: 'Check', fw_go: 'Update to {v}', fw_wait: 'Checking…', fw_av: 'Version {v} is available', fw_ok: 'You have the latest version', fw_old: 'The board runs a newer version than the published one',
+    fw_fail: 'Could not check. Internet is required.', fw_none: 'No firmware has been published for this board yet', fw_q: 'Update the “{n}” firmware to version {v}? It takes a few minutes, keep the board powered all that time. Your settings are kept.', fw_s1: 'The board is checking for the new version…', fw_s2: 'The board is downloading and installing the firmware, wait a few minutes. Keep it powered.', fw_done: 'Done, version {v} is installed',
+    fw_e1: 'The board did not find the new version. If it was published just now, try again in 10 minutes.', fw_e2: 'The board did not install the firmware and still runs the previous version. Try again.', fw_e3: 'The board has not reported the new version. Wait a few more minutes and check that it is online.', fw_e0: 'The board is not connected', fw_8266: 'This board can only be updated from the home network: open its page, Settings → Board → Firmware.', fw_note: 'The board never installs anything by itself, only with this button.' });
   const OUT = ['Utility (USB)', 'Solar (SUB)', 'Battery (SBU)'];
   const CHG = ['Utility first', 'Solar first', 'Solar + Utility', 'Solar only'];
   const QUICK = {
@@ -514,8 +524,53 @@
     await glSend(ch.map(([k, t]) => [`number/${t}/command`, String(n[k])]), x => ch.every(([k, t]) => num(x.n[t]) === n[k]));
   }
 
+  // ---------- прошивка платы ----------
+  // Плата сообщает свою версию и тип (firmware_version, firmware_board). Последнюю версию берём из firmware/<плата>/manifest.json
+  // рядом с приложением. Установка: check_update → плата сама видит новую версию → INSTALL → ждём, пока она сообщит новую версию.
+  const FWM = {};      // по типу платы: {v, err, at, busy}
+  const verCmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
+  const fwBoard = d => /^[a-z0-9]{1,8}$/.test(d.t.firmware_board || '') ? d.t.firmware_board : '';
+  async function fwLoad(b) {
+    const m = FWM[b] || (FWM[b] = {}); if (m.busy) return;
+    m.busy = true; m.err = ''; m.at = Date.now(); render();
+    try {
+      if (cfg.demo) m.v = '1.13.0';
+      else {
+        const r = await fetch(`firmware/${b}/manifest.json`, { cache: 'no-store' });
+        if (!r.ok) throw r.status === 404 ? 'fw_none' : 'fw_fail';
+        const j = await r.json(); if (!/^\d+\.\d+\.\d+$/.test(j.version)) throw 'fw_fail'; m.v = j.version;
+      }
+    } catch (e) { m.v = ''; m.err = typeof e === 'string' ? e : 'fw_fail'; }
+    m.busy = false; render();
+  }
+  function renderFw(d) {
+    const b = fwBoard(d), cur = d.t.firmware_version, m = FWM[b] || {}; $('fwcard').classList.toggle('hide', !b || !cur);
+    if (!b || !cur) return;
+    if (!m.busy && (!m.at || Date.now() - m.at > 600000)) setTimeout(() => fwLoad(b), 0);
+    const w = d.fw || {}, c = m.v ? verCmp(m.v, cur) : null, up = c > 0 && b !== '8266', link = cfg.demo || (isUp(dev()) && d.on !== 'offline');
+    txt('fw-cur', cur); txt('fw-new', m.v || '—');
+    txt('fw-st', w.busy ? T(w.busy) : w.msg ? T(w.msg).replace('{v}', cur) : m.busy ? T('fw_wait') : m.err ? T(m.err) : c === null ? '' : c > 0 ? T('fw_av').replace('{v}', m.v) + (b === '8266' ? '. ' + T('fw_8266') : link ? '' : '. ' + T('fw_e0')) : T(c < 0 ? 'fw_old' : 'fw_ok'));
+    $('fw-st').style.color = w.busy ? '' : /^fw_e/.test(w.msg || '') || (!w.msg && m.err) ? 'var(--bad)' : w.msg || c === 0 ? 'var(--ok)' : '';
+    $('fw-go').classList.toggle('hide', !up || !!w.busy); txt('fw-go', T('fw_go').replace('{v}', m.v)); $('fw-go').disabled = !link; $('fw-chk').disabled = !!w.busy || !!m.busy;
+  }
+  async function fwGo() {
+    const dv = dev(), id = dv.id, d = st(id), b = fwBoard(d), v = (FWM[b] || {}).v; if (!v || (d.fw && d.fw.busy)) return;
+    if (!await ask(T('fw_q').replace('{n}', dv.n || dv.p).replace('{v}', v)) || dev().id !== id) return;
+    // команды шлём именно этому инвертору, даже если на экране уже выбран другой
+    const w = d.fw = { busy: 'fw_s1', msg: '' }, send = (s, x) => { if (cfg.demo) return true; if (!isUp(dv)) return false; conn(dv).c.publish(`${dv.p}/${s}`, x, { qos: 0 }); return true; };
+    const till = async (ms, f) => { for (const t = Date.now(); Date.now() - t < ms;) { if (f()) return true; await new Promise(r => setTimeout(r, 500)); } return false; };
+    const has = () => cfg.demo || (d.fu && d.fu.latest_version === v), end = m => { w.busy = ''; w.msg = m; render(); };
+    render();
+    if (!has()) { if (!send('button/check_update/command', 'PRESS')) return end('fw_e0'); if (!await till(45000, has)) return end('fw_e1'); }
+    w.busy = 'fw_s2'; w.at = Date.now(); w.bad = 0; render();
+    if (!send('update/firmware/command', 'INSTALL')) return end('fw_e0');
+    if (cfg.demo) setTimeout(() => { d.t.firmware_version = v; }, 3000);
+    await till(420000, () => d.t.firmware_version === v || (w.bad && Date.now() - w.bad > 20000));
+    end(d.t.firmware_version === v ? 'fw_done' : w.bad ? 'fw_e2' : 'fw_e3');
+  }
+
   function renderCtl(d) {
-    renderBms(d); renderGl(d);
+    renderBms(d); renderGl(d); renderFw(d);
     const sig = [isPm(dev()), cfg.lang, dev().id, d.sel.output_priority, d.j.out_prio, d.sel.charger_priority, d.j.chg_prio, d.ans].join('|');
     if (sig === ctlSig) return; ctlSig = sig; renderQuick();
     const curO = d.sel.output_priority || d.j.out_prio, curC = d.sel.charger_priority || d.j.chg_prio;
@@ -900,6 +955,8 @@
       else if (r === 'status') d.on = msg;
       else if (r === 'history/data') { onHist(dv, msg); continue; }
       else if (r === 'grid_log') d.gl = boardLog(msg);
+      // во время установки плата молчит; если она снова прислала состояние со старой версией — установить не удалось
+      else if (r === 'update/firmware/state') { try { d.fu = JSON.parse(msg) || {}; } catch (e) { d.fu = {}; } const w = d.fw; if (w && w.busy === 'fw_s2' && !(pkt && pkt.retain) && Date.now() - w.at > 5000 && d.fu.installed_version && d.fu.installed_version === d.t.firmware_version) w.bad = w.bad || Date.now(); }
       else if (parts[0] === 'sensor' && parts[2] === 'state') { d.s[parts[1]] = num(msg); if (parts[1] === 'bms_data_age') d.bmsT = Date.now(); }
       else if (parts[0] === 'switch' && parts[2] === 'state') { const was = glOn(d); d.sw[parts[1]] = msg; if (was !== glOn(d) && dv === dev() && view === 'ctl') renderAmps(); }
       else if (parts[0] === 'number' && parts[2] === 'state') d.n[parts[1]] = num(msg);
@@ -929,7 +986,7 @@
     } catch (e) { o.mq = 'err'; return; }
     o.c.on('connect', () => {
       const subs = new Set();
-      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'grid_log', 'history/data', 'sensor/+/state', 'select/+/state', 'switch/+/state', 'binary_sensor/+/state', 'text_sensor/+/state', 'number/+/state']) subs.add(`${dv.p}/${s}`);
+      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'grid_log', 'history/data', 'sensor/+/state', 'select/+/state', 'switch/+/state', 'binary_sensor/+/state', 'text_sensor/+/state', 'number/+/state', 'update/+/state']) subs.add(`${dv.p}/${s}`);
       if (subs.size) o.c.subscribe([...subs], { qos: 0 });
       set('on');
     });
@@ -956,6 +1013,7 @@
       d.bmsT = Date.now(); d.sel.bms_interval = d.sel.bms_interval || '5min'; d.sel.bms_type = d.sel.bms_type || 'JK'; d.t.bms_state = 'ok';
       d.b = { bms_charge_mos: 'ON', bms_discharge_mos: 'ON', bms_balancing: 'OFF' };
       d.sw.grid_limit = d.sw.grid_limit || 'ON'; d.n = { grid_power_limit: 5000, grid_limit_margin: 500, grid_limit_delay: 180, grid_charge_ceiling: 60, ...d.n };
+      d.t.firmware_board = 's3'; d.t.firmware_version = d.t.firmware_version || '1.12.1';
       d.t.grid_limit_state = d.sw.grid_limit === 'ON' ? gridOk ? 'full' : 'outage' : 'off'; d.s.grid_limit_changes = 7;
       d.on = 'online'; d.ts = Date.now();
     }
@@ -1028,6 +1086,8 @@
 
   // ---------- события ----------
   $('upgo').addEventListener('click', upGo);
+  $('fw-go').addEventListener('click', fwGo);
+  $('fw-chk').addEventListener('click', () => { const d = st(dev().id), b = fwBoard(d); if (d.fw && !d.fw.busy) d.fw.msg = ''; if (b) fwLoad(b); });
   $('lgmore').addEventListener('click', () => { lgAll = !lgAll; renderLog(); });
   $('upchk').addEventListener('click', () => upCheck(true));
   document.querySelector('nav').addEventListener('click', e => {

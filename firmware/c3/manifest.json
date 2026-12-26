@@ -1,0 +1,15 @@
+{
+  "name": "Wi-fi Invertor Monitor C3",
+  "version": "1.22.0",
+  "builds": [
+    {
+      "chipFamily": "ESP32-C3",
+      "ota": {
+        "path": "wifi-invertor-monitor-c3-1.22.0.ota.bin",
+        "md5": "5bbfe5ac8b7c9e3ce17e9fc1064b8809",
+        "size": 1728016,
+        "summary": "Оновлення через Solar Flow"
+      }
+    }
+  ]
+}

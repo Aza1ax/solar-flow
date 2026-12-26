@@ -1,0 +1,15 @@
+{
+  "name": "Wi-fi Invertor Monitor 8266",
+  "version": "1.12.0",
+  "builds": [
+    {
+      "chipFamily": "ESP8266",
+      "ota": {
+        "path": "wifi-invertor-monitor-8266-1.12.0.ota.bin",
+        "md5": "cec9949f84d73ae73d01ccf04beb3ece",
+        "size": 577968,
+        "summary": "Оновлення через інтернет зі сторінки плати"
+      }
+    }
+  ]
+}

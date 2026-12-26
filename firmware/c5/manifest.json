@@ -1,0 +1,15 @@
+{
+  "name": "Wi-fi Invertor Monitor C5",
+  "version": "1.13.0",
+  "builds": [
+    {
+      "chipFamily": "ESP32-C5",
+      "ota": {
+        "path": "wifi-invertor-monitor-c5-1.13.0.ota.bin",
+        "md5": "64da7d6e7cc9d97ae5fcad2bbe9c1f89",
+        "size": 1853328,
+        "summary": "Оновлення через Solar Flow"
+      }
+    }
+  ]
+}
