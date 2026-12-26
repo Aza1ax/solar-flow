@@ -1,18 +1,18 @@
 /* Solar Flow — PWA для прошивок Wi-fi Invertor Monitor, Lutian Wi-fi и PowMr-8266 (ESPHome + MQTT).
    Подключается к брокеру по WebSocket (flespi: wss://mqtt.flespi.io, логин = токен),
    читает <префикс>/state (JSON раз в 10 с), /status, /sensor/+/state, /select/+/state,
-   /text_sensor/command_answer/state; отправляет /select/…/command и /text/command/command. */
+   /binary_sensor/+/state, /text_sensor/+/state; отправляет /select/…/command и /text/command/command. */
 {
   'use strict';
   // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
-  const APP_VER = 11;
+  const APP_VER = 12;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- тексты ----------
   const L = {
     ru: {
-      bt_full: 'До полного заряда', bt_empty: 'До разряда', bt_done: 'заряжена', g_bms: 'Батарея · Daly BMS', bm_left: 'Остаток', bm_eta: 'Прогноз', bm_cells: 'Ячейки, мин. / макс.', bm_dl: 'Разница ячеек', bm_cyc: 'Циклы', bm_upd: 'Данные BMS', bm_ago: '{v} мин назад', bm_now: 'только что', bm_err: 'Ошибки BMS', bm_int: 'Опрашивать BMS каждые', bm_poll: 'Опрос по Bluetooth', bm_get: 'Прочитать сейчас', bm_note: 'Пока плата читает BMS, приложение Daly к ней не подключится.', bs_searching: 'Ищу BMS…', bs_connected: 'Подключено, читаю…', bs_not_found: 'BMS не найдена. Закройте приложение Daly.', bs_no_data: 'Подключено, но данных нет', bs_ok: 'Данные получены', proto: 'Протокол', nolink: 'Плата на связи, но инвертор ей не отвечает',
+      bt_full: 'До полного заряда', bt_empty: 'До разряда', bt_done: 'заряжена', g_bms: 'Батарея · {b} BMS', bm_left: 'Остаток', bm_eta: 'Прогноз', bm_cells: 'Ячейки, мин. / макс.', bm_dl: 'Разница ячеек', bm_cyc: 'Циклы', bm_upd: 'Данные BMS', bm_ago: '{v} мин назад', bm_now: 'только что', bm_err: 'Ошибки BMS', bm_int: 'Опрашивать BMS каждые', bm_poll: 'Опрос по Bluetooth', bm_get: 'Прочитать сейчас', bm_note: 'Пока плата читает BMS, приложение BMS к ней не подключится.', bm_type: 'Тип BMS', bm_cl: 'Ячейки, В', bm_mos: 'Ключи', bm_chg: 'заряд', bm_dis: 'разряд', bm_bal: 'балансировка', bm_wait: 'Данных от BMS ещё нет', bm_old: 'данные устарели', bs_scanning: 'Плата ищет BMS рядом…', bs_locked: 'BMS JBD закрыта паролем Bluetooth. Уберите его в приложении JBD.', bs_no_address: 'Адрес этой BMS не задан. Выберите её на странице платы: Настройки → АКБ.', bs_searching: 'Ищу BMS…', bs_connected: 'Подключено, читаю…', bs_not_found: 'BMS не найдена. Закройте приложение BMS на телефоне.', bs_no_data: 'Подключено, но данных нет', bs_ok: 'Данные получены', proto: 'Протокол', nolink: 'Плата на связи, но инвертор ей не отвечает',
       t_flow: 'Схема', t_data: 'Данные', t_ctl: 'Управление', t_set: 'Настройки',
       today: 'Сегодня, кВт·ч', solar: 'Солнце', grid: 'Сеть', home: 'Дом', battery: 'АКБ',
       k_pv: 'Солнце', k_grid: 'Из сети', k_load: 'Дом', k_chg: 'Заряд', k_dis: 'Разряд', k_cd: 'Заряд / разряд',
@@ -43,7 +43,7 @@
       ui: 'Что показывать', ui_note: 'Для инвертора «{v}». Применяется сразу.', ui_m: 'Режим и приоритет', ui_d: 'Сегодня, кВт·ч'
     },
     uk: {
-      bt_full: 'До повного заряду', bt_empty: 'До розряду', bt_done: 'заряджена', g_bms: 'Батарея · Daly BMS', bm_left: 'Залишок', bm_eta: 'Прогноз', bm_cells: 'Комірки, мін. / макс.', bm_dl: 'Різниця комірок', bm_cyc: 'Цикли', bm_upd: 'Дані BMS', bm_ago: '{v} хв тому', bm_now: 'щойно', bm_err: 'Помилки BMS', bm_int: 'Опитувати BMS кожні', bm_poll: 'Опитування по Bluetooth', bm_get: 'Прочитати зараз', bm_note: 'Поки плата читає BMS, застосунок Daly до неї не підключиться.', bs_searching: 'Шукаю BMS…', bs_connected: 'Підключено, читаю…', bs_not_found: 'BMS не знайдено. Закрийте застосунок Daly.', bs_no_data: 'Підключено, але даних немає', bs_ok: 'Дані отримано', proto: 'Протокол', nolink: 'Плата на зв’язку, але інвертор їй не відповідає',
+      bt_full: 'До повного заряду', bt_empty: 'До розряду', bt_done: 'заряджена', g_bms: 'Батарея · {b} BMS', bm_left: 'Залишок', bm_eta: 'Прогноз', bm_cells: 'Комірки, мін. / макс.', bm_dl: 'Різниця комірок', bm_cyc: 'Цикли', bm_upd: 'Дані BMS', bm_ago: '{v} хв тому', bm_now: 'щойно', bm_err: 'Помилки BMS', bm_int: 'Опитувати BMS кожні', bm_poll: 'Опитування по Bluetooth', bm_get: 'Прочитати зараз', bm_note: 'Поки плата читає BMS, застосунок BMS до неї не підключиться.', bm_type: 'Тип BMS', bm_cl: 'Комірки, В', bm_mos: 'Ключі', bm_chg: 'заряд', bm_dis: 'розряд', bm_bal: 'балансування', bm_wait: 'Даних від BMS ще немає', bm_old: 'дані застаріли', bs_scanning: 'Плата шукає BMS поруч…', bs_locked: 'BMS JBD закрита паролем Bluetooth. Приберіть його в застосунку JBD.', bs_no_address: 'Адресу цієї BMS не задано. Виберіть її на сторінці плати: Налаштування → АКБ.', bs_searching: 'Шукаю BMS…', bs_connected: 'Підключено, читаю…', bs_not_found: 'BMS не знайдено. Закрийте застосунок BMS на телефоні.', bs_no_data: 'Підключено, але даних немає', bs_ok: 'Дані отримано', proto: 'Протокол', nolink: 'Плата на зв’язку, але інвертор їй не відповідає',
       t_flow: 'Схема', t_data: 'Дані', t_ctl: 'Керування', t_set: 'Налаштування',
       today: 'Сьогодні, кВт·год', solar: 'Сонце', grid: 'Мережа', home: 'Дім', battery: 'АКБ',
       k_pv: 'Сонце', k_grid: 'З мережі', k_load: 'Дім', k_chg: 'Заряд', k_dis: 'Розряд', k_cd: 'Заряд / розряд',
@@ -74,7 +74,7 @@
       ui: 'Що показувати', ui_note: 'Для інвертора «{v}». Застосовується одразу.', ui_m: 'Режим і пріоритет', ui_d: 'Сьогодні, кВт·год'
     },
     en: {
-      bt_full: 'Full in', bt_empty: 'Empty in', bt_done: 'fully charged', g_bms: 'Battery · Daly BMS', bm_left: 'Remaining', bm_eta: 'Forecast', bm_cells: 'Cells, min / max', bm_dl: 'Cell difference', bm_cyc: 'Cycles', bm_upd: 'BMS data', bm_ago: '{v} min ago', bm_now: 'just now', bm_err: 'BMS errors', bm_int: 'Read the BMS every', bm_poll: 'Bluetooth polling', bm_get: 'Read now', bm_note: 'While the board reads the BMS, the Daly app cannot connect to it.', bs_searching: 'Looking for the BMS…', bs_connected: 'Connected, reading…', bs_not_found: 'BMS not found. Close the Daly app.', bs_no_data: 'Connected, but no data', bs_ok: 'Data received', proto: 'Protocol', nolink: 'The board is online, but the inverter does not answer it',
+      bt_full: 'Full in', bt_empty: 'Empty in', bt_done: 'fully charged', g_bms: 'Battery · {b} BMS', bm_left: 'Remaining', bm_eta: 'Forecast', bm_cells: 'Cells, min / max', bm_dl: 'Cell difference', bm_cyc: 'Cycles', bm_upd: 'BMS data', bm_ago: '{v} min ago', bm_now: 'just now', bm_err: 'BMS errors', bm_int: 'Read the BMS every', bm_poll: 'Bluetooth polling', bm_get: 'Read now', bm_note: 'While the board reads the BMS, the BMS app cannot connect to it.', bm_type: 'BMS type', bm_cl: 'Cells, V', bm_mos: 'Switches', bm_chg: 'charge', bm_dis: 'discharge', bm_bal: 'balancing', bm_wait: 'No BMS data yet', bm_old: 'data is outdated', bs_scanning: 'The board is looking for a BMS nearby…', bs_locked: 'The JBD BMS is locked with a Bluetooth password. Remove it in the JBD app.', bs_no_address: 'The address of this BMS is not set. Choose it on the board page: Settings → Battery.', bs_searching: 'Looking for the BMS…', bs_connected: 'Connected, reading…', bs_not_found: 'BMS not found. Close the BMS app on the phone.', bs_no_data: 'Connected, but no data', bs_ok: 'Data received', proto: 'Protocol', nolink: 'The board is online, but the inverter does not answer it',
       t_flow: 'Flow', t_data: 'Data', t_ctl: 'Control', t_set: 'Settings',
       today: 'Today, kWh', solar: 'Solar', grid: 'Grid', home: 'Home', battery: 'Battery',
       k_pv: 'Solar', k_grid: 'Grid in', k_load: 'Home', k_chg: 'Charge', k_dis: 'Discharge', k_cd: 'Charge / disch.',
@@ -130,7 +130,7 @@
   // ---------- состояние ----------
   const D = {};            // по префиксу: {j, s, sel, ans, on, ts}
   const dev = () => cfg.devs[cfg.cur] || cfg.devs[0];
-  const st = p => D[p] || (D[p] = { j: {}, s: {}, sel: {}, sw: {}, t: {}, ans: '', on: '', ts: 0 });
+  const st = p => D[p] || (D[p] = { j: {}, s: {}, sel: {}, sw: {}, b: {}, t: {}, ans: '', on: '', ts: 0 });
   // подключения: одно на каждый набор логин/пароль. Свой токен инвертора (dv.k) важнее общего.
   let conns = new Map();
   const cred = dv => dv.k ? { user: dv.k, pass: '' } : { user: cfg.user, pass: cfg.pass || '' };
@@ -154,8 +154,12 @@
   // Прошивка с автоопределением сама сообщает протокол; иначе — тип из настроек
   const isPm = dv => { const p = st(dv.id).j.proto || ''; return /^PowMr/.test(p) || (!/^PI/.test(p) && dv.t === 'pm'); };
 
-  // ---------- Daly BMS (прошивки Wi-fi Invertor Monitor): данные приходят раз в несколько минут ----------
+  // ---------- BMS: Daly, JK или JBD (прошивки Wi-fi Invertor Monitor): данные приходят раз в несколько минут ----------
   const bmsAge = d => num(d.s.bms_data_age) === null ? null : d.s.bms_data_age + (Date.now() - d.bmsT) / 1000;
+  // тип BMS сообщает прошивка; старые версии умели только Daly и тип не присылают
+  const bmsType = d => d.sel.bms_type || 'Daly';
+  const bmsTitle = d => T('g_bms').replace('{b}', bmsType(d));
+  const bmsOn = d => d.sw.bms_polling !== 'OFF';
   const bmsMin = d => parseInt(d.sel.bms_interval, 10) || 0;
   // свежие ли данные: 20 минут, при редком опросе — интервал + 10 минут. Иначе показываем процент с инвертора
   function bmsOk(d) { const a = bmsAge(d); return num(d.s.bms_soc) !== null && a !== null && a <= Math.max(1200, bmsMin(d) * 60 + 600); }
@@ -185,7 +189,7 @@
 
   // ---------- что показывать ----------
   // cfg.hide = { префикс: { s, g, b, m, d } } — скрытые блоки отдельно для каждого инвертора
-  const UI = [['s', 'solar'], ['g', 'grid'], ['b', 'battery'], ['m', 'ui_m'], ['d', 'ui_d'], ['e', 'lg']];
+  const UI = [['s', 'solar'], ['g', 'grid'], ['b', 'battery'], ['m', 'ui_m'], ['d', 'ui_d'], ['e', 'lg'], ['c', 'BMS']];
   const shown = k => !((cfg.hide || {})[dev().id] || {})[k];
   function renderUi() {
     $('ui').innerHTML = UI.map(([k, t]) => `<label class="sw"><span>${esc(T(t))}</span><input type="checkbox" role="switch" data-ui="${k}"${shown(k) ? ' checked' : ''}></label>`).join('');
@@ -378,11 +382,32 @@
   // ---------- данные ----------
   function bmsRows(d) {
     const s = d.s, B = batInfo(d), a = bmsAge(d), m = a === null ? null : Math.floor(a / 60), mv = x => num(x) === null ? '—' : (+x).toFixed(3), er = (d.t.bms_errors || '').trim();
-    const cells = []; for (let i = 1; i <= Math.min(8, num(s.bms_cells) || 0); i++) cells.push([`${i}`, mv(s['bms_cell_' + i]) + ' V']);
+    const mos = [['bms_charge_mos', 'bm_chg'], ['bms_discharge_mos', 'bm_dis']].filter(([k]) => d.b[k]).map(([k, t]) => `${T(t)} ${d.b[k] === 'ON' ? '✓' : '✕'}`);
+    if (d.b.bms_balancing === 'ON') mos.push(T('bm_bal'));
     return [['level', f(s.bms_soc, 0, '%')], ['bm_eta', [B.cap, B.time].filter(Boolean).join(' ') || '—'], ['bm_left', f(s.bms_capacity, 1, 'Ah')], ['temp', B.temp || '—'],
-      ['voltage', f(s.bms_voltage, 1, 'V')], ['current', f(s.bms_current, 1, 'A')], ['bm_cells', `${mv(s.bms_min_cell)} / ${mv(s.bms_max_cell)} V`],
-      ['bm_dl', num(s.bms_cell_delta) === null ? '—' : Math.round(s.bms_cell_delta * 1000) + ' mV'], ...cells, ['bm_cyc', f(s.bms_cycles, 0)], ...(er ? [['bm_err', er]] : []),
+      ['voltage', f(s.bms_voltage, 1, 'V')], ['current', f(s.bms_current, 1, 'A')], ['power', fw(num(s.bms_power))], ['bm_cells', `${mv(s.bms_min_cell)} / ${mv(s.bms_max_cell)} V`],
+      ['bm_dl', num(s.bms_cell_delta) === null ? '—' : Math.round(s.bms_cell_delta * 1000) + ' mV'], ['bm_cyc', f(s.bms_cycles, 0)], ...(mos.length ? [['bm_mos', mos.join(' · ')]] : []), ...(er ? [['bm_err', er]] : []),
       ['bm_upd', m === null ? '—' : m < 1 ? T('bm_now') : T('bm_ago').replace('{v}', m)]];
+  }
+  // напряжения ячеек плитками; самая высокая и самая низкая выделены
+  function bmsCells(d) {
+    const n = Math.min(16, num(d.s.bms_cells) || 0), c = Array.from({ length: n }, (_, i) => num(d.s['bms_cell_' + (i + 1)])), ok = c.filter(x => x > 0), hi = Math.max(...ok), lo = Math.min(...ok);
+    return n ? `<div class="cells" role="list" aria-label="${esc(T('bm_cl'))}">${c.map((x, i) => `<div role="listitem" class="${hi > lo && x === hi ? 'hi' : hi > lo && x === lo ? 'lo' : ''}"><small>${i + 1}</small>${x === null ? '—' : x.toFixed(3)}</div>`).join('')}</div>` : '';
+  }
+  const bmsAgo = d => { const a = bmsAge(d); if (a === null) return ''; const m = Math.floor(a / 60); return m < 1 ? T('bm_now') : m < 120 ? T('bm_ago').replace('{v}', m) : `${T('bm_old')}`; };
+  const bmsMsg = d => { const b = d.t.bms_state || ''; return b && b !== 'ok' && L.en['bs_' + b] ? T('bs_' + b) : ''; };
+  // карточка на «Схеме»: заряд, мощность, остаток, температура, ячейки
+  let bfSig = '';
+  function renderBmsFlow(d) {
+    const s = d.s, soc = num(s.bms_soc), has = shown('c') && (soc !== null || (!!d.sel.bms_interval && bmsOn(d)));
+    $('bmsflow').classList.toggle('hide', !has); if (!has) return;
+    const B = batInfo(d), old = soc !== null && !bmsOk(d), dl = num(s.bms_cell_delta), er = (d.t.bms_errors || '').trim(), c = Math.max(0, Math.min(100, soc || 0));
+    const tl = [['bm_left', f(s.bms_capacity, 1, 'Ah')], ['temp', B.temp || [s.bms_t1, s.bms_t2].filter(x => num(x) !== null).map(x => Math.round(x)).join(' / ') + (num(s.bms_t1) !== null ? ' °C' : '—')], ['bm_dl', dl === null ? '—' : Math.round(dl * 1000) + ' mV']];
+    const html = `<div class="bmh"><h2>${esc(bmsTitle(d))}</h2><span>${esc([soc === null ? '' : bmsAgo(d), bmsOn(d) ? bmsMsg(d) : ''].filter(Boolean).join(' · '))}</span></div>` + (soc === null ? `<p class="note" style="margin:0">${esc(bmsMsg(d) ? '' : T('bm_wait'))}</p>` :
+      `<div class="${old ? 'bmold' : ''}"><div class="bmm"><b>${f(soc, 0, '%')}</b><span>${esc([f(s.bms_voltage, 1, 'V'), f(s.bms_current, 1, 'A'), fw(num(s.bms_power))].map(x => x.replace(' ', ' ')).join(' · '))}</span></div>
+      <div class="bmb"><i style="width:${c}%"></i></div>${B.time ? `<p class="bmt">${esc([B.cap, B.time].filter(Boolean).join(' '))}</p>` : ''}
+      <div class="tiles bm3">${tl.map(([k, v]) => `<div class="tile" style="--c:var(--bat)"><b>${esc(v)}</b><span>${esc(T(k))}</span></div>`).join('')}</div>${bmsCells(d)}</div>${er ? `<p class="bme">⚠️ ${esc(er)}</p>` : ''}`);
+    if (html !== bfSig) { bfSig = html; $('bmsflow').innerHTML = html; }
   }
   function renderData(d, v) {
     const j = d.j, k = daily(d), yn = x => x === undefined ? '—' : (x === true || +x === 1 ? T('yes') : T('no'));
@@ -395,8 +420,8 @@
       ['g_inv', [...(j.proto ? [['proto', j.proto]] : []), ['mode', j.mode || '—'], ['temp', f(j.temp_c, 0, '°C')], ['bus', f(j.bus_v, 0, 'V')], ['out_prio', j.out_prio || '—'], ['chg_prio', j.chg_prio || '—'], ['warn', yn(j.warnings)], ['fault', yn(j.faults)]]],
       ['g_day', [['k_pv', f(k.daily_pv_energy, 2, 'kWh')], ['k_grid', f(k.daily_grid_energy, 2, 'kWh')], ['k_load', f(k.daily_load_energy, 2, 'kWh')], ['k_chg', f(k.daily_charge_energy, 2, 'kWh')], ['k_dis', f(k.daily_discharge_energy, 2, 'kWh')]]]
     ];
-    const hideG = { g_pv: 's', g_grid: 'g', g_bat: 'b', g_bms: 'b', g_day: 'd' }, hideR = { k_pv: 's', k_grid: 'g', k_chg: 'b', k_dis: 'b' };
-    $('data').innerHTML = G.filter(([h]) => !hideG[h] || shown(hideG[h])).map(([h, r]) => [h, r.filter(([a]) => !hideR[a] || shown(hideR[a]))]).map(([h, r]) => `<div class="card"><h2>${esc(T(h))}</h2><div class="rows">${r.map(([a, b]) => `<span>${esc(T(a))}</span><b>${esc(b)}</b>`).join('')}</div></div>`).join('');
+    const hideG = { g_pv: 's', g_grid: 'g', g_bat: 'b', g_bms: 'c', g_day: 'd' }, hideR = { k_pv: 's', k_grid: 'g', k_chg: 'b', k_dis: 'b' };
+    $('data').innerHTML = G.filter(([h]) => !hideG[h] || shown(hideG[h])).map(([h, r]) => [h, r.filter(([a]) => !hideR[a] || shown(hideR[a]))]).map(([h, r]) => `<div class="card"><h2>${esc(h === 'g_bms' ? bmsTitle(d) : T(h))}</h2><div class="rows">${r.map(([a, b]) => `<span>${esc(T(a))}</span><b>${esc(b)}</b>`).join('')}</div>${h === 'g_bms' ? bmsCells(d) : ''}</div>`).join('');
     txt('upd', d.ts ? `${T('updated')}: ${new Date(d.ts).toLocaleTimeString()}` : '');
   }
 
@@ -404,12 +429,15 @@
   let ctlSig = '';
   // карточка BMS: интервал опроса, выключатель, «прочитать сейчас». Допустимые интервалы проверяет и сама плата
   const BMS_INT = ['2min', '3min', '5min', '10min', '15min', '30min'];
+  const BMS_TYPES = ['Daly', 'JK', 'JBD'];
   let bmsSig = '';
   function renderBms(d) {
-    const has = !!d.sel.bms_interval, on = d.sw.bms_polling !== 'OFF', bs = d.t.bms_state || '', busy = bs === 'searching' || bs === 'connected';
+    const has = !!d.sel.bms_interval, on = bmsOn(d), bs = d.t.bms_state || '', busy = bs === 'searching' || bs === 'connected' || bs === 'scanning';
+    txt('bmsh', bmsTitle(d));
     $('bmscard').classList.toggle('hide', !has); if (!has) return;
-    const sig = [cfg.lang, dev().id, d.sel.bms_interval, on, bs].join('|'); if (sig === bmsSig) return; bmsSig = sig;
-    $('bmsc').innerHTML = `<label class="sw"><span>${esc(T('bm_poll'))}</span><input type="checkbox" role="switch" id="bmson"${on ? ' checked' : ''}></label>
+    const sig = [cfg.lang, dev().id, d.sel.bms_interval, d.sel.bms_type, on, bs].join('|'); if (sig === bmsSig) return; bmsSig = sig;
+    $('bmsc').innerHTML = `<label class="sw"><span>${esc(T('bm_poll'))}</span><input type="checkbox" role="switch" id="bmson"${on ? ' checked' : ''}></label>${d.sel.bms_type ? `
+      <label class="amp" style="margin:12px 0 0"><span>${esc(T('bm_type'))}</span><select class="in" id="bmstype">${BMS_TYPES.map(x => `<option${x === d.sel.bms_type ? ' selected' : ''}>${x}</option>`).join('')}</select></label>` : ''}
       <label class="amp" style="margin:12px 0 8px"><span>${esc(T('bm_int'))}</span><select class="in" id="bmsint">${BMS_INT.map(x => `<option value="${x}"${x === d.sel.bms_interval ? ' selected' : ''}>${parseInt(x, 10)} ${esc(T('u_m'))}</option>`).join('')}</select></label>
       <button type="button" class="btn sec" id="bmsget"${busy ? ' disabled' : ''}>${esc(T('bm_get'))}</button><p class="note" role="status" style="color:var(--ink)">${bs && L.en['bs_' + bs] ? esc(T('bs_' + bs)) : ''}</p>`;
   }
@@ -608,7 +636,7 @@
     else if (d.j.inv_ok === 0) b = ['bad', T('nolink')];
     else if (v.gridOk === false) b = ['bad', T('light_off_b')];
     bn.className = 'banner' + (b ? ' ' + b[0] : ' hide'); bn.textContent = b ? b[1] : '';
-    if (view === 'flow') { renderFlow(d, v); renderLog(); }
+    if (view === 'flow') { renderFlow(d, v); renderBmsFlow(d); renderLog(); }
     if (view === 'data') renderData(d, v);
     if (view === 'ctl') renderCtl(d);
   }
@@ -624,6 +652,7 @@
       else if (r === 'grid_log') d.gl = boardLog(msg);
       else if (parts[0] === 'sensor' && parts[2] === 'state') { d.s[parts[1]] = num(msg); if (parts[1] === 'bms_data_age') d.bmsT = Date.now(); }
       else if (parts[0] === 'switch' && parts[2] === 'state') d.sw[parts[1]] = msg;
+      else if (parts[0] === 'binary_sensor' && parts[2] === 'state') d.b[parts[1]] = msg;
       else if (parts[0] === 'select' && parts[2] === 'state') { d.sel[parts[1]] = msg; if (/charging_current$/.test(parts[1])) ampSync(dv); }
       else if (parts[0] === 'text_sensor' && parts[1] !== 'command_answer' && parts[2] === 'state') d.t[parts[1]] = msg;
       else if (r === 'text_sensor/command_answer/state') { d.ans = msg; if (wait && wait.p === dv.id && msg) wait.f(msg); }
@@ -649,7 +678,7 @@
     } catch (e) { o.mq = 'err'; return; }
     o.c.on('connect', () => {
       const subs = new Set();
-      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'grid_log', 'sensor/+/state', 'select/+/state', 'switch/+/state', 'text_sensor/+/state']) subs.add(`${dv.p}/${s}`);
+      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'grid_log', 'sensor/+/state', 'select/+/state', 'switch/+/state', 'binary_sensor/+/state', 'text_sensor/+/state']) subs.add(`${dv.p}/${s}`);
       if (subs.size) o.c.subscribe([...subs], { qos: 0 });
       set('on');
     });
@@ -671,9 +700,10 @@
         pv_v: 96.5, pv_a: +(pv / 96.5).toFixed(1), pv_w: Math.round(pv), mode: gridOk ? 'Line' : 'Battery', out_prio: d.sel.output_priority || 'Solar (SUB)',
         chg_prio: d.sel.charger_priority || 'Solar first', solar_charging: pv > load, grid_charging: false, grid_fail: !gridOk, grid_ok: gridOk ? 1 : 0, warnings: false, faults: false };
       Object.assign(d.s, { daily_pv_energy: 6.42, daily_grid_energy: 1.18, daily_load_energy: 5.37, daily_charge_energy: 2.9, daily_discharge_energy: 1.75,
-        bms_soc: 78, bms_capacity: 81.9, bms_voltage: 26.4, bms_current: +batA.toFixed(1), bms_t1: 24, bms_t2: 26, bms_cells: 8, bms_cycles: 84, bms_min_cell: 3.298, bms_max_cell: 3.304, bms_cell_delta: .006, bms_data_age: 95 });
+        bms_soc: 78, bms_capacity: 81.9, bms_voltage: 26.4, bms_current: +batA.toFixed(1), bms_power: Math.round(batA * 26.4), bms_t1: 24, bms_t2: 26, bms_cells: 8, bms_cycles: 84, bms_min_cell: 3.298, bms_max_cell: 3.304, bms_cell_delta: .006, bms_data_age: 95 });
       for (let i = 1; i < 9; i++) d.s['bms_cell_' + i] = 3.297 + i * .0008;
-      d.bmsT = Date.now(); d.sel.bms_interval = d.sel.bms_interval || '5min'; d.t.bms_state = 'ok';
+      d.bmsT = Date.now(); d.sel.bms_interval = d.sel.bms_interval || '5min'; d.sel.bms_type = d.sel.bms_type || 'JK'; d.t.bms_state = 'ok';
+      d.b = { bms_charge_mos: 'ON', bms_discharge_mos: 'ON', bms_balancing: 'OFF' };
       d.on = 'online'; d.ts = Date.now();
     }
     render();
@@ -774,7 +804,7 @@
     } else if (b.dataset.q) { $('cmdi').value = b.dataset.q; $('cmdi').focus(); }
   });
   $('bmsc').addEventListener('change', e => {
-    const id = e.target.id, r = id === 'bmsint' ? pub('select/bms_interval/command', e.target.value) : id === 'bmson' ? pub('switch/bms_polling/command', e.target.checked ? 'ON' : 'OFF') : 0;
+    const id = e.target.id, r = id === 'bmsint' ? pub('select/bms_interval/command', e.target.value) : id === 'bmstype' ? pub('select/bms_type/command', e.target.value) : id === 'bmson' ? pub('switch/bms_polling/command', e.target.checked ? 'ON' : 'OFF') : 0;
     if (r === false) { bmsSig = ''; renderBms(st(dev().id)); $('bmsc').querySelector('.note').textContent = T('mq_off'); }
   });
   $('bmsc').addEventListener('click', e => { if (e.target.id === 'bmsget' && pub('button/bms_refresh/command', 'PRESS') === false) $('bmsc').querySelector('.note').textContent = T('mq_off'); });

@@ -76,11 +76,20 @@ nav button.act{color:var(--acc)}
 .tile{border-radius:12px;padding:8px;background:color-mix(in srgb,var(--c) 12%,transparent);text-align:center}
 .tile b{display:block;font-size:18px;color:var(--c)}
 .tile span{font-size:11px;color:var(--mute)}
+.bmh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}.bmh h2{margin:0;flex:none}.bmh span{font-size:13px;color:var(--mute);text-align:right}
+.bmm{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums}.bmm b{font-size:30px;line-height:1.2;color:var(--bat);flex:none;white-space:nowrap}.bmm span{font-size:15px;text-align:right;text-wrap:balance}
+.bmb{height:8px;border-radius:4px;background:var(--line);margin:8px 0;overflow:hidden}.bmb i{display:block;height:100%;border-radius:4px;background:var(--bat)}
+.bmt{margin:0 0 10px;font-size:15px}.tiles.bm3{grid-template-columns:repeat(3,minmax(0,1fr))}.bm3 .tile b{font-size:16px;color:var(--ink)}
+.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.cells div{border:1px solid var(--line);border-radius:10px;padding:5px 2px;text-align:center;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.cells small{display:block;font-size:11px;font-weight:400;color:var(--mute)}.cells .hi{border-color:var(--acc)}.cells .lo{border-color:var(--grid)}
+.bmold{opacity:.55}.bme{margin:10px 0 0;font-size:14px;color:var(--bad)}
 </style>
 <section class="view act" id="v-flow">
   <div class="banner hide" id="bn"></div>
   <div class="card" id="flow"></div>
   <div class="card" id="daycard"><h2 data-t="today">Сегодня, кВт·ч</h2><div class="tiles" id="tiles"></div></div>
+  <div class="card hide" id="bmsflow"></div>
   <div class="card" id="logcard"><h2 data-t="lg">Когда был свет</h2><div class="lgnow" id="lgnow"></div><ul class="lg" id="lglist"></ul>
     <button type="button" class="btn sec hide" id="lgmore" style="margin-top:10px"></button><p class="note" id="lgnote"></p></div>
 </section>
@@ -116,7 +125,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
   <div class="card"><h2 data-t="amp">Ток заряда АКБ</h2><div id="amps"></div>
     <button type="button" class="btn sec" id="ampread" data-t="amp_read" style="margin-top:10px">Прочитать из инвертора</button>
     <p class="note" id="ampmsg" role="status" style="color:var(--ink)"></p><p class="note" data-t="amp_note"></p></div>
-  <div class="card hide" id="bmscard"><h2 data-t="g_bms">Батарея · Daly BMS</h2><div id="bmsc"></div><p class="note" data-t="bm_note"></p></div>
+  <div class="card hide" id="bmscard"><h2 id="bmsh">BMS</h2><div id="bmsc"></div><p class="note" data-t="bm_note"></p></div>
   <div class="card"><h2 data-t="console">Команда инвертору</h2>
     <form class="cmd" id="cmdf"><input id="cmdi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="QPIGS"><button class="btn" data-t="send">Отправить</button></form>
     <div class="quick" id="quick"></div>
