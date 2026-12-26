@@ -1,0 +1,14 @@
+{
+  "name": "Wi-fi Invertor Monitor S3",
+  "version": "1.12.1",
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "ota": {
+        "path": "wifi-invertor-monitor-s3-1.12.1.ota.bin",
+        "md5": "f9d120a3686bf66f87a604f7ced7cee7",
+        "summary": "Перша версія, яку можна встановити через інтернет"
+      }
+    }
+  ]
+}

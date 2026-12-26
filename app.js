@@ -1,11 +1,11 @@
-/* Solar Flow — PWA для прошивок Wi-fi Invertor Monitor, Lutian Wi-fi и PowMr-8266 (ESPHome + MQTT).
+/* Solar Flow — PWA для прошивок Wi-fi Invertor Monitor (C3, C5, C6, S3, 8266) (ESPHome + MQTT).
    Подключается к брокеру по WebSocket (flespi: wss://mqtt.flespi.io, логин = токен),
    читает <префикс>/state (JSON раз в 10 с), /status, /sensor/+/state, /select/+/state,
    /binary_sensor/+/state, /text_sensor/+/state, /number/+/state; отправляет /select, /switch, /number …/command и /text/command/command. */
 {
   'use strict';
   // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
-  const APP_VER = 17;
+  const APP_VER = 18;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -13,7 +13,7 @@
   const L = {
     ru: {
       us_day: 'День', us_month: 'Месяц', us_year: 'Год', us_load: 'Потребление', us_grid: 'Из сети', us_pv: 'Солнце', us_chg: 'Заряд АКБ', us_dis: 'Разряд АКБ', us_kwh: 'кВт·ч', us_kw: 'кВт', us_today: 'Сегодня', us_yest: 'Вчера', us_pow: 'Мощность, кВт', us_bd: 'кВт·ч по дням', us_bm: 'кВт·ч по месяцам', us_tap: 'Нажмите плитку, чтобы показать или скрыть её на графике.', us_table: 'Таблица', us_csv: 'Скачать CSV', us_prev: 'Назад', us_next: 'Вперёд', us_time: 'Время', us_date: 'Дата', us_none: 'Нет данных за этот период', us_new: 'Плата только начала запись. Графики заполнятся со временем.', us_load_: 'Загрузка…',
-      t_use: 'Графики', us_sw: 'Показывать графики в меню', us_swn: 'Внизу появится вкладка «Графики»: потребление за день, месяц и год. Общая для всех инверторов.', us_wait: 'Плата ещё не получила время из интернета', us_noans: 'плата не ответила', us_err: 'Плата не прислала графики. Проверьте связь. Нужны прошивки: C3 1.19.0, C5 1.10.0, S3 1.9.0, Lutian 1.10.0, PowMr-8266 1.9.0 или новее.', us_get: 'Обновить', us_h: 'Мощность из сети расчётная, цифры могут отличаться от счётчика.',
+      t_use: 'Графики', us_sw: 'Показывать графики в меню', us_swn: 'Внизу появится вкладка «Графики»: потребление за день, месяц и год. Общая для всех инверторов.', us_wait: 'Плата ещё не получила время из интернета', us_noans: 'плата не ответила', us_err: 'Плата не прислала графики. Проверьте связь. Нужны прошивки: C3 1.19.0, C5 1.10.0, S3 1.9.0, C6 (Lutian Wi-fi) 1.10.0, 8266 (PowMr-8266) 1.9.0 или новее.', us_get: 'Обновить', us_h: 'Мощность из сети расчётная, цифры могут отличаться от счётчика.',
       gl: 'Лимит счётчика', gl_on: 'Подстраивать заряд под нагрузку', gl_now: 'От сети сейчас', gl_cur: 'Ток заряда от сети сейчас', gl_chg: 'Изменений за сутки', gl_lim: 'Лимит счётчика, Вт', gl_mar: 'Запас, Вт', gl_del: 'Задержка повышения тока, с', gl_cei: 'Обычный ток заряда от сети', gl_save: 'Сохранить', gl_wait: 'Отправлено, ждём плату…', gl_ok: 'Плата сохранила', gl_no: 'Плата не подтвердила. Проверьте связь и повторите.', gl_bad: 'Лимит 500–15000 Вт, запас 100–5000 Вт и не больше 80 % лимита, задержка 30–1800 с.',
       gl_q1: 'Включить лимит? Плата будет сама менять ток заряда от сети.', gl_q0: 'Выключить лимит? Вернётся обычный ток заряда ({v}), мощность от сети больше не ограничивается.', gl_qs: 'Сохранить: {v}?', gl_qa: 'АКБ должна допускать такой ток.', gl_lock: 'Током от сети управляет лимит счётчика.', gl_note: 'Это не защита: от включения прибора до снижения заряда проходит около 10–20 секунд. Запас должен быть больше самого мощного прибора, который включается внезапно.', gl_over_b: 'Дом берёт больше лимита счётчика. Выключите часть приборов.',
       gs_off: 'выключен', gs_on: 'включён', gs_unsupported: 'для этого протокола ток изменить нельзя', gs_no_data: 'плата ждёт данные инвертора', gs_outage: 'света нет: ток подготовлен под нагрузку', gs_full: 'заряд обычным током', gs_limited: 'ток снижен, чтобы не превысить лимит', gs_over: 'дом берёт слишком много, ток уже минимальный', gs_refused: 'инвертор не принимает ток заряда',
@@ -33,7 +33,7 @@
       demo_on: 'Демо-режим: показаны примерные данные', name: 'Название', prefix: 'Префикс', saved: 'Сохранено',
       sec_note: 'Токен хранится только на этом телефоне. Лучше создать во flespi отдельный токен с доступом только к топикам инверторов.',
       lang: 'Язык', about: 'О приложении',
-      about_t: 'Работает с прошивками Wi-fi Invertor Monitor, Lutian Wi-fi и PowMr-8266: читает топики <префикс>/state, /status, /sensor/…, отправляет команды в /select/…/command и /text/command/command.',
+      about_t: 'Работает с прошивками Wi-fi Invertor Monitor (C3, C5, C6, S3, 8266): читает топики <префикс>/state, /status, /sensor/…, отправляет команды в /select/…/command и /text/command/command.',
       g_grid: 'Сеть', g_out: 'Выход', g_bat: 'АКБ', g_pv: 'Солнечные панели', g_inv: 'Инвертор', g_day: 'Сегодня',
       voltage: 'Напряжение', freq: 'Частота', power: 'Мощность', apparent: 'Полная мощность', load: 'Нагрузка',
       current: 'Ток', chg_a: 'Ток заряда', dis_a: 'Ток разряда', level: 'Заряд', light: 'Свет', grid_chg: 'Заряд от сети',
@@ -48,7 +48,7 @@
     },
     uk: {
       us_day: 'День', us_month: 'Місяць', us_year: 'Рік', us_load: 'Споживання', us_grid: 'З мережі', us_pv: 'Сонце', us_chg: 'Заряд АКБ', us_dis: 'Розряд АКБ', us_kwh: 'кВт·год', us_kw: 'кВт', us_today: 'Сьогодні', us_yest: 'Вчора', us_pow: 'Потужність, кВт', us_bd: 'кВт·год по днях', us_bm: 'кВт·год по місяцях', us_tap: 'Натисніть плитку, щоб показати або сховати її на графіку.', us_table: 'Таблиця', us_csv: 'Завантажити CSV', us_prev: 'Назад', us_next: 'Вперед', us_time: 'Час', us_date: 'Дата', us_none: 'Немає даних за цей період', us_new: 'Плата щойно почала запис. Графіки заповняться з часом.', us_load_: 'Завантаження…',
-      t_use: 'Графіки', us_sw: 'Показувати графіки в меню', us_swn: 'Унизу з’явиться вкладка «Графіки»: споживання за день, місяць і рік. Спільна для всіх інверторів.', us_wait: 'Плата ще не отримала час з інтернету', us_noans: 'плата не відповіла', us_err: 'Плата не надіслала графіки. Перевірте зв’язок. Потрібні прошивки: C3 1.19.0, C5 1.10.0, S3 1.9.0, Lutian 1.10.0, PowMr-8266 1.9.0 або новіші.', us_get: 'Оновити', us_h: 'Потужність з мережі розрахункова, цифри можуть відрізнятися від лічильника.',
+      t_use: 'Графіки', us_sw: 'Показувати графіки в меню', us_swn: 'Унизу з’явиться вкладка «Графіки»: споживання за день, місяць і рік. Спільна для всіх інверторів.', us_wait: 'Плата ще не отримала час з інтернету', us_noans: 'плата не відповіла', us_err: 'Плата не надіслала графіки. Перевірте зв’язок. Потрібні прошивки: C3 1.19.0, C5 1.10.0, S3 1.9.0, C6 (Lutian Wi-fi) 1.10.0, 8266 (PowMr-8266) 1.9.0 або новіші.', us_get: 'Оновити', us_h: 'Потужність з мережі розрахункова, цифри можуть відрізнятися від лічильника.',
       gl: 'Ліміт лічильника', gl_on: 'Підлаштовувати заряд під навантаження', gl_now: 'Від мережі зараз', gl_cur: 'Струм заряду від мережі зараз', gl_chg: 'Змін за добу', gl_lim: 'Ліміт лічильника, Вт', gl_mar: 'Запас, Вт', gl_del: 'Затримка підвищення струму, с', gl_cei: 'Звичайний струм заряду від мережі', gl_save: 'Зберегти', gl_wait: 'Надіслано, чекаємо плату…', gl_ok: 'Плата зберегла', gl_no: 'Плата не підтвердила. Перевірте зв’язок і повторіть.', gl_bad: 'Ліміт 500–15000 Вт, запас 100–5000 Вт і не більше 80 % ліміту, затримка 30–1800 с.',
       gl_q1: 'Увімкнути ліміт? Плата сама змінюватиме струм заряду від мережі.', gl_q0: 'Вимкнути ліміт? Повернеться звичайний струм заряду ({v}), потужність від мережі більше не обмежуватиметься.', gl_qs: 'Зберегти: {v}?', gl_qa: 'АКБ має допускати такий струм.', gl_lock: 'Струмом від мережі керує ліміт лічильника.', gl_note: 'Це не захист: від увімкнення приладу до зменшення заряду минає близько 10–20 секунд. Запас має бути більшим за найпотужніший прилад, який вмикається раптово.', gl_over_b: 'Дім бере більше за ліміт лічильника. Вимкніть частину приладів.',
       gs_off: 'вимкнено', gs_on: 'увімкнено', gs_unsupported: 'для цього протоколу струм змінити не можна', gs_no_data: 'плата чекає даних інвертора', gs_outage: 'світла немає: струм підготовлено під навантаження', gs_full: 'заряд звичайним струмом', gs_limited: 'струм зменшено, щоб не перевищити ліміт', gs_over: 'дім бере забагато, струм уже мінімальний', gs_refused: 'інвертор не приймає струм заряду',
@@ -68,7 +68,7 @@
       demo_on: 'Демо-режим: показано приблизні дані', name: 'Назва', prefix: 'Префікс', saved: 'Збережено',
       sec_note: 'Токен зберігається лише на цьому телефоні. Краще створити у flespi окремий токен з доступом лише до топіків інверторів.',
       lang: 'Мова', about: 'Про застосунок',
-      about_t: 'Працює з прошивками Wi-fi Invertor Monitor, Lutian Wi-fi і PowMr-8266: читає топіки <префікс>/state, /status, /sensor/…, надсилає команди в /select/…/command і /text/command/command.',
+      about_t: 'Працює з прошивками Wi-fi Invertor Monitor (C3, C5, C6, S3, 8266): читає топіки <префікс>/state, /status, /sensor/…, надсилає команди в /select/…/command і /text/command/command.',
       g_grid: 'Мережа', g_out: 'Вихід', g_bat: 'АКБ', g_pv: 'Сонячні панелі', g_inv: 'Інвертор', g_day: 'Сьогодні',
       voltage: 'Напруга', freq: 'Частота', power: 'Потужність', apparent: 'Повна потужність', load: 'Навантаження',
       current: 'Струм', chg_a: 'Струм заряду', dis_a: 'Струм розряду', level: 'Заряд', light: 'Світло', grid_chg: 'Заряд від мережі',
@@ -83,7 +83,7 @@
     },
     en: {
       us_day: 'Day', us_month: 'Month', us_year: 'Year', us_load: 'Consumption', us_grid: 'From grid', us_pv: 'Solar', us_chg: 'Battery charge', us_dis: 'Battery discharge', us_kwh: 'kWh', us_kw: 'kW', us_today: 'Today', us_yest: 'Yesterday', us_pow: 'Power, kW', us_bd: 'kWh by day', us_bm: 'kWh by month', us_tap: 'Tap a tile to show or hide it on the chart.', us_table: 'Table', us_csv: 'Download CSV', us_prev: 'Previous', us_next: 'Next', us_time: 'Time', us_date: 'Date', us_none: 'No data for this period', us_new: 'The board has just started recording. The charts will fill up over time.', us_load_: 'Loading…',
-      t_use: 'Charts', us_sw: 'Show charts in the menu', us_swn: 'A “Charts” tab appears at the bottom: consumption by day, month and year. Shared by all inverters.', us_wait: 'The board has not received the time from the internet yet', us_noans: 'the board did not answer', us_err: 'The board did not send the charts. Check the connection. Firmware needed: C3 1.19.0, C5 1.10.0, S3 1.9.0, Lutian 1.10.0, PowMr-8266 1.9.0 or newer.', us_get: 'Refresh', us_h: 'Grid power is calculated, so the figures may differ from the meter.',
+      t_use: 'Charts', us_sw: 'Show charts in the menu', us_swn: 'A “Charts” tab appears at the bottom: consumption by day, month and year. Shared by all inverters.', us_wait: 'The board has not received the time from the internet yet', us_noans: 'the board did not answer', us_err: 'The board did not send the charts. Check the connection. Firmware needed: C3 1.19.0, C5 1.10.0, S3 1.9.0, C6 (Lutian Wi-fi) 1.10.0, 8266 (PowMr-8266) 1.9.0 or newer.', us_get: 'Refresh', us_h: 'Grid power is calculated, so the figures may differ from the meter.',
       gl: 'Meter limit', gl_on: 'Adjust charging to the house load', gl_now: 'From the grid now', gl_cur: 'Grid charging current now', gl_chg: 'Changes per day', gl_lim: 'Meter limit, W', gl_mar: 'Reserve, W', gl_del: 'Delay before raising the current, s', gl_cei: 'Normal grid charging current', gl_save: 'Save', gl_wait: 'Sent, waiting for the board…', gl_ok: 'Saved by the board', gl_no: 'The board did not confirm. Check the connection and try again.', gl_bad: 'Limit 500–15000 W, reserve 100–5000 W and at most 80 % of the limit, delay 30–1800 s.',
       gl_q1: 'Turn the limit on? The board will change the grid charging current by itself.', gl_q0: 'Turn the limit off? The normal charging current ({v}) returns and grid power is no longer limited.', gl_qs: 'Save: {v}?', gl_qa: 'The battery must allow this current.', gl_lock: 'The grid current is controlled by the meter limit.', gl_note: 'This is not a protection device: it takes about 10–20 seconds from switching an appliance on to lower charging. The reserve should be larger than your most powerful appliance that switches on suddenly.', gl_over_b: 'The house uses more than the meter limit. Switch something off.',
       gs_off: 'off', gs_on: 'on', gs_unsupported: 'this protocol cannot change the current', gs_no_data: 'the board is waiting for inverter data', gs_outage: 'no grid: the current is set for the present load', gs_full: 'charging at the normal current', gs_limited: 'current reduced to stay below the limit', gs_over: 'the house uses too much, the current is already at the minimum', gs_refused: 'the inverter does not accept the current',
@@ -103,7 +103,7 @@
       demo_on: 'Demo mode: sample data shown', name: 'Name', prefix: 'Prefix', saved: 'Saved',
       sec_note: 'The token is stored on this phone only. Better create a separate flespi token limited to the inverter topics.',
       lang: 'Language', about: 'About',
-      about_t: 'Works with the Wi-fi Invertor Monitor, Lutian Wi-fi and PowMr-8266 firmware: reads <prefix>/state, /status, /sensor/…, sends to /select/…/command and /text/command/command.',
+      about_t: 'Works with the Wi-fi Invertor Monitor (C3, C5, C6, S3, 8266) firmware: reads <prefix>/state, /status, /sensor/…, sends to /select/…/command and /text/command/command.',
       g_grid: 'Grid', g_out: 'Output', g_bat: 'Battery', g_pv: 'Solar panels', g_inv: 'Inverter', g_day: 'Today',
       voltage: 'Voltage', freq: 'Frequency', power: 'Power', apparent: 'Apparent power', load: 'Load',
       current: 'Current', chg_a: 'Charge current', dis_a: 'Discharge current', level: 'Charge', light: 'Grid', grid_chg: 'Grid charging',
@@ -165,7 +165,7 @@
     return { pv, load, batW, chg, dis, gridW, gridOk };
   }
 
-  // Тип инвертора приложение узнаёт само. C3, C5 и S3 сообщают протокол. PowMr-8266 и Lutian отличаются топиком
+  // Тип инвертора приложение узнаёт само. C3, C5 и S3 сообщают протокол. 8266 (PowMr) и C6 (Lutian) отличаются топиком
   // напряжения заряда: у PowMr это sensor, у Lutian — number. dv.t — тип из старых настроек, пока данных ещё нет.
   const isPm = dv => {
     const d = st(dv.id), p = d.j.proto || '', k = 'battery_bulk_voltage';
