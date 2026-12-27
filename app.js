@@ -5,7 +5,7 @@
 {
   'use strict';
   // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
-  const APP_VER = 20;
+  const APP_VER = 21;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -120,13 +120,13 @@
   // прошивка платы
   Object.assign(L.ru, { fw: 'Прошивка платы', fw_cur: 'Установлена', fw_new: 'Последняя версия', fw_chk: 'Проверить', fw_go: 'Обновить до {v}', fw_wait: 'Проверяю…', fw_av: 'Доступна версия {v}', fw_ok: 'Установлена последняя версия', fw_old: 'На плате версия новее опубликованной',
     fw_fail: 'Не удалось проверить. Нужен интернет.', fw_none: 'Для этой платы прошивка ещё не опубликована', fw_q: 'Обновить прошивку «{n}» до версии {v}? Это займёт несколько минут, всё это время не выключайте питание платы. Настройки сохранятся.', fw_s1: 'Плата проверяет новую версию…', fw_s2: 'Плата скачивает и устанавливает прошивку, подождите несколько минут. Не выключайте питание.', fw_done: 'Готово, установлена версия {v}',
-    fw_e1: 'Плата не нашла новую версию. Если её опубликовали только что, повторите через 10 минут.', fw_e2: 'Плата не установила прошивку и работает на прежней версии. Попробуйте ещё раз.', fw_e3: 'Плата не сообщила о новой версии. Подождите ещё пару минут и проверьте, на связи ли она.', fw_e0: 'Нет связи с платой', fw_8266: 'Эту плату можно обновить только из домашней сети: откройте её страницу, «Настройки» → «Плата» → «Прошивка».', fw_note: 'Сама плата ничего не устанавливает, только по этой кнопке.' });
+    fw_e1: 'Плата не нашла новую версию. Если её опубликовали только что, повторите через 10 минут.', fw_e2: 'Плата не установила прошивку и работает на прежней версии. Попробуйте ещё раз.', fw_e3: 'Плата не сообщила о новой версии. Подождите ещё пару минут и проверьте, на связи ли она.', fw_e4: 'Плата не смогла соединиться с GitHub и работает на прежней версии. Попробуйте ещё раз.', fw_e0: 'Нет связи с платой', fw_8266: 'Эту плату можно обновить только из домашней сети: откройте её страницу, «Настройки» → «Плата» → «Прошивка».', fw_note: 'Сама плата ничего не устанавливает, только по этой кнопке.' });
   Object.assign(L.uk, { fw: 'Прошивка плати', fw_cur: 'Встановлено', fw_new: 'Остання версія', fw_chk: 'Перевірити', fw_go: 'Оновити до {v}', fw_wait: 'Перевіряю…', fw_av: 'Доступна версія {v}', fw_ok: 'Встановлено останню версію', fw_old: 'На платі версія новіша за опубліковану',
     fw_fail: 'Не вдалося перевірити. Потрібен інтернет.', fw_none: 'Для цієї плати прошивку ще не опубліковано', fw_q: 'Оновити прошивку «{n}» до версії {v}? Це триватиме кілька хвилин, увесь цей час не вимикайте живлення плати. Налаштування збережуться.', fw_s1: 'Плата перевіряє нову версію…', fw_s2: 'Плата завантажує і встановлює прошивку, зачекайте кілька хвилин. Не вимикайте живлення.', fw_done: 'Готово, встановлено версію {v}',
-    fw_e1: 'Плата не знайшла нову версію. Якщо її щойно опублікували, повторіть за 10 хвилин.', fw_e2: 'Плата не встановила прошивку і працює на попередній версії. Спробуйте ще раз.', fw_e3: 'Плата не повідомила про нову версію. Зачекайте ще кілька хвилин і перевірте, чи вона на зв’язку.', fw_e0: 'Немає зв’язку з платою', fw_8266: 'Цю плату можна оновити лише з домашньої мережі: відкрийте її сторінку, «Налаштування» → «Плата» → «Прошивка».', fw_note: 'Сама плата нічого не встановлює, лише за цією кнопкою.' });
+    fw_e1: 'Плата не знайшла нову версію. Якщо її щойно опублікували, повторіть за 10 хвилин.', fw_e2: 'Плата не встановила прошивку і працює на попередній версії. Спробуйте ще раз.', fw_e3: 'Плата не повідомила про нову версію. Зачекайте ще кілька хвилин і перевірте, чи вона на зв’язку.', fw_e4: 'Плата не змогла з’єднатися з GitHub і працює на попередній версії. Спробуйте ще раз.', fw_e0: 'Немає зв’язку з платою', fw_8266: 'Цю плату можна оновити лише з домашньої мережі: відкрийте її сторінку, «Налаштування» → «Плата» → «Прошивка».', fw_note: 'Сама плата нічого не встановлює, лише за цією кнопкою.' });
   Object.assign(L.en, { fw: 'Board firmware', fw_cur: 'Installed', fw_new: 'Latest version', fw_chk: 'Check', fw_go: 'Update to {v}', fw_wait: 'Checking…', fw_av: 'Version {v} is available', fw_ok: 'You have the latest version', fw_old: 'The board runs a newer version than the published one',
     fw_fail: 'Could not check. Internet is required.', fw_none: 'No firmware has been published for this board yet', fw_q: 'Update the “{n}” firmware to version {v}? It takes a few minutes, keep the board powered all that time. Your settings are kept.', fw_s1: 'The board is checking for the new version…', fw_s2: 'The board is downloading and installing the firmware, wait a few minutes. Keep it powered.', fw_done: 'Done, version {v} is installed',
-    fw_e1: 'The board did not find the new version. If it was published just now, try again in 10 minutes.', fw_e2: 'The board did not install the firmware and still runs the previous version. Try again.', fw_e3: 'The board has not reported the new version. Wait a few more minutes and check that it is online.', fw_e0: 'The board is not connected', fw_8266: 'This board can only be updated from the home network: open its page, Settings → Board → Firmware.', fw_note: 'The board never installs anything by itself, only with this button.' });
+    fw_e1: 'The board did not find the new version. If it was published just now, try again in 10 minutes.', fw_e2: 'The board did not install the firmware and still runs the previous version. Try again.', fw_e3: 'The board has not reported the new version. Wait a few more minutes and check that it is online.', fw_e4: 'The board could not reach GitHub and still runs the previous version. Try again.', fw_e0: 'The board is not connected', fw_8266: 'This board can only be updated from the home network: open its page, Settings → Board → Firmware.', fw_note: 'The board never installs anything by itself, only with this button.' });
   const OUT = ['Utility (USB)', 'Solar (SUB)', 'Battery (SBU)'];
   const CHG = ['Utility first', 'Solar first', 'Solar + Utility', 'Solar only'];
   const QUICK = {
@@ -527,6 +527,7 @@
   // ---------- прошивка платы ----------
   // Плата сообщает свою версию и тип (firmware_version, firmware_board). Последнюю версию берём из firmware/<плата>/manifest.json
   // рядом с приложением. Установка: check_update → плата сама видит новую версию → INSTALL → ждём, пока она сообщит новую версию.
+  // Если плата присылает update_result (C3 с 1.26.0), достаточно одной команды install_update: она перезапустится и всё сделает сама.
   const FWM = {};      // по типу платы: {v, err, at, busy}
   const verCmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
   const fwBoard = d => /^[a-z0-9]{1,8}$/.test(d.t.firmware_board || '') ? d.t.firmware_board : '';
@@ -561,6 +562,12 @@
     const till = async (ms, f) => { for (const t = Date.now(); Date.now() - t < ms;) { if (f()) return true; await new Promise(r => setTimeout(r, 500)); } return false; };
     const has = () => cfg.demo || (d.fu && d.fu.latest_version === v), end = m => { w.busy = ''; w.msg = m; render(); };
     render();
+    if (d.t.update_result && !cfg.demo) {
+      w.busy = 'fw_s2'; w.at = Date.now(); w.res = ''; render();
+      if (!send('button/install_update/command', 'PRESS')) return end('fw_e0');
+      await till(480000, () => d.t.firmware_version === v || w.res);
+      return end(d.t.firmware_version === v ? 'fw_done' : { check: 'fw_e4', none: 'fw_e1' }[w.res] || (w.res ? 'fw_e2' : 'fw_e3'));
+    }
     if (!has()) { if (!send('button/check_update/command', 'PRESS')) return end('fw_e0'); if (!await till(45000, has)) return end('fw_e1'); }
     w.busy = 'fw_s2'; w.at = Date.now(); w.bad = 0; render();
     if (!send('update/firmware/command', 'INSTALL')) return end('fw_e0');
@@ -946,7 +953,7 @@
   }
 
   // ---------- MQTT ----------
-  const TXT = new Set(['command_answer', 'firmware_version', 'firmware_board', 'grid_limit_state', 'bms_state', 'bms_errors']);
+  const TXT = new Set(['command_answer', 'update_result', 'firmware_version', 'firmware_board', 'grid_limit_state', 'bms_state', 'bms_errors']);
   function onMsg(key, topic, buf, pkt) {
     const msg = buf.toString();
     for (const dv of cfg.devs) {
@@ -966,7 +973,11 @@
       else if (parts[0] === 'number' && parts[2] === 'state') d.n[parts[1]] = num(msg);
       else if (parts[0] === 'binary_sensor' && parts[2] === 'state') d.b[parts[1]] = msg;
       else if (parts[0] === 'select' && parts[2] === 'state') { d.sel[parts[1]] = msg; if (/charging_current$/.test(parts[1])) ampSync(dv); }
-      else if (parts[0] === 'text_sensor' && parts[1] !== 'command_answer' && parts[2] === 'state') d.t[parts[1]] = msg;
+      else if (parts[0] === 'text_sensor' && parts[1] !== 'command_answer' && parts[2] === 'state') {
+        d.t[parts[1]] = msg;
+        // итог прошлого обновления плата тоже повторяет, поэтому ждём сначала run, потом причину неудачи
+        const w = d.fw; if (parts[1] === 'update_result' && w && w.busy && !(pkt && pkt.retain)) { if (msg === 'run') w.run = 1; else if (w.run && msg !== 'idle') w.res = msg; }
+      }
       else if (r === 'text_sensor/command_answer/state') { d.ans = msg; if (wait && wait.p === dv.id && msg) wait.f(msg); }
       if (dv === dev()) render();
     }
