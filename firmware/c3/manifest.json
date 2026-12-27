@@ -1,14 +1,14 @@
 {
   "name": "Wi-fi Invertor Monitor C3",
-  "version": "1.28.0",
+  "version": "1.28.1",
   "builds": [
     {
       "chipFamily": "ESP32-C3",
       "ota": {
-        "path": "wifi-invertor-monitor-c3-1.28.0.ota.bin",
-        "md5": "27d0a0609302553f836289bf710fca47",
-        "size": 1620576,
-        "summary": "Автомат: усі налаштування на сторінці"
+        "path": "wifi-invertor-monitor-c3-1.28.1.ota.bin",
+        "md5": "1c69f00cb9c7306b20ea9f1e6c539288",
+        "size": 1621808,
+        "summary": "PowMr: правильний протокол і потужність"
       }
     }
   ]
