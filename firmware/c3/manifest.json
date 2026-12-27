@@ -1,14 +1,14 @@
 {
   "name": "Wi-fi Invertor Monitor C3",
-  "version": "1.24.0",
+  "version": "1.24.1",
   "builds": [
     {
       "chipFamily": "ESP32-C3",
       "ota": {
-        "path": "wifi-invertor-monitor-c3-1.24.0.ota.bin",
-        "md5": "40281b829d572ed5b2566cb9cf725f6e",
-        "size": 1756448,
-        "summary": "Дані Atorch GR2PWS через Bluetooth або Wi-Fi"
+        "path": "wifi-invertor-monitor-c3-1.24.1.ota.bin",
+        "md5": "67e353bab0c487d6adf67ed4315321d7",
+        "size": 1758144,
+        "summary": "Автомат через Bluetooth або Wi-Fi, виправлено перевірку оновлень"
       }
     }
   ]
