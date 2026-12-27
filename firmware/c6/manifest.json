@@ -1,14 +1,14 @@
 {
   "name": "Wi-fi Invertor Monitor C6",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "builds": [
     {
       "chipFamily": "ESP32-C6",
       "ota": {
-        "path": "wifi-invertor-monitor-c6-1.13.0.ota.bin",
-        "md5": "150246dea1a523c2490eabd271ad9ff5",
-        "size": 1292624,
-        "summary": "Оновлення через Solar Flow"
+        "path": "wifi-invertor-monitor-c6-1.14.0.ota.bin",
+        "md5": "3c7f4ee9f3c46b7a7ad281fece65328a",
+        "size": 1293824,
+        "summary": "Максимальна потужність інвертора, точніші підписи"
       }
     }
   ]
