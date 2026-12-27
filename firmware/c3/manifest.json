@@ -1,14 +1,14 @@
 {
   "name": "Wi-fi Invertor Monitor C3",
-  "version": "1.24.1",
+  "version": "1.25.0",
   "builds": [
     {
       "chipFamily": "ESP32-C3",
       "ota": {
-        "path": "wifi-invertor-monitor-c3-1.24.1.ota.bin",
-        "md5": "67e353bab0c487d6adf67ed4315321d7",
-        "size": 1758144,
-        "summary": "Автомат через Bluetooth або Wi-Fi, виправлено перевірку оновлень"
+        "path": "wifi-invertor-monitor-c3-1.25.0.ota.bin",
+        "md5": "7d133f677d21bd0436fdcfde0ca6a65d",
+        "size": 1764912,
+        "summary": "Автомат: картка на «Огляді» та керування"
       }
     }
   ]
