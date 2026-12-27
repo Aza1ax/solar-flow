@@ -1,14 +1,14 @@
 {
   "name": "Wi-fi Invertor Monitor C3",
-  "version": "1.27.1",
+  "version": "1.27.3",
   "builds": [
     {
       "chipFamily": "ESP32-C3",
       "ota": {
-        "path": "wifi-invertor-monitor-c3-1.27.1.ota.bin",
-        "md5": "e68c964dae7320c641cdda3cbdf31a88",
-        "size": 1612640,
-        "summary": "Пробна версія для перевірки оновлення"
+        "path": "wifi-invertor-monitor-c3-1.27.3.ota.bin",
+        "md5": "e10e9ce336d5e00a622c0edb37d46f94",
+        "size": 1613104,
+        "summary": "Виправлено оновлення кнопкою"
       }
     }
   ]
