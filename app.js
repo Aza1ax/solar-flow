@@ -5,7 +5,7 @@
 {
   'use strict';
   // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
-  const APP_VER = 21;
+  const APP_VER = 22;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -179,7 +179,7 @@
   // напряжения заряда: у PowMr это sensor, у Lutian — number. dv.t — тип из старых настроек, пока данных ещё нет.
   const isPm = dv => {
     const d = st(dv.id), p = d.j.proto || '', k = 'battery_bulk_voltage';
-    if (/^PowMr/.test(p)) return true;
+    if (/^(PowMr|Modbus)/.test(p)) return true;
     if (/^PI/.test(p)) return false;
     return d.s[k] !== undefined || (d.n[k] === undefined && dv.t === 'pm');
   };
