@@ -23,35 +23,15 @@
 
 ## Схема
 
-```mermaid
-flowchart LR
-  subgraph INV["Інвертор, порт RJ45"]
-    P12["+12 або +24 В"]
-    TXD["TXD"]
-    RXD["RXD"]
-    G["GND"]
-  end
-  subgraph DC["Mini560 Pro, 5 В"]
-    INP["IN+"]
-    OUTP["OUT+ 5 В"]
-  end
-  subgraph MAX["MAX3232"]
-    R1["R1IN → R1OUT"]
-    T1["T1OUT ← T1IN"]
-    VCC["VCC"]
-  end
-  subgraph ESP["Плата ESP"]
-    V5["5V"]
-    V33["3V3"]
-    RX["RX"]
-    TX["TX"]
-  end
-  P12 --> INP
-  OUTP --> V5
-  V33 --> VCC
-  TXD --> R1 --> RX
-  TX --> T1 --> RXD
-```
+### PowMr POW-HVM, Victor NM (24 В)
+
+![Схема підключення до PowMr і Victor NM: RJ45, Mini560 Pro, MAX3232, ESP32-S3](images/wiring-powmr-victor.png)
+
+### Techfine / Lutian GP, порт WIFI (12 В)
+
+![Схема підключення до Techfine і Lutian: RJ45, Mini560 Pro, MAX3232, ESP32-S3](images/wiring-techfine-lutian.png)
+
+На схемах показано ESP32-S3. Для інших плат з’єднання такі самі, відрізняються лише номери RX і TX, вони в розділі [Плата](#плата).
 
 Живлення йде так: інвертор 12 або 24 В → Mini560 Pro → 5 В на плату → 3,3 В з плати на MAX3232.
 
