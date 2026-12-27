@@ -1,14 +1,14 @@
 {
   "name": "Wi-fi Invertor Monitor S3",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "builds": [
     {
       "chipFamily": "ESP32-S3",
       "ota": {
-        "path": "wifi-invertor-monitor-s3-1.14.0.ota.bin",
-        "md5": "4170dafc7e7280cf4fc77befebb3f7b8",
-        "size": 1489696,
-        "summary": "Автомат, надійне оновлення, правильна потужність"
+        "path": "wifi-invertor-monitor-s3-1.15.0.ota.bin",
+        "md5": "6b0414da8c82b8548ccdcc41e85513bc",
+        "size": 1492576,
+        "summary": "Розумний автомат у Solar Flow: показання, реле та межі захисту"
       }
     }
   ]

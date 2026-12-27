@@ -5,7 +5,7 @@
 {
   'use strict';
   // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
-  const APP_VER = 22;
+  const APP_VER = 23;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -127,6 +127,10 @@
   Object.assign(L.en, { fw: 'Board firmware', fw_cur: 'Installed', fw_new: 'Latest version', fw_chk: 'Check', fw_go: 'Update to {v}', fw_wait: 'Checking…', fw_av: 'Version {v} is available', fw_ok: 'You have the latest version', fw_old: 'The board runs a newer version than the published one',
     fw_fail: 'Could not check. Internet is required.', fw_none: 'No firmware has been published for this board yet', fw_q: 'Update the “{n}” firmware to version {v}? It takes a few minutes, keep the board powered all that time. Your settings are kept.', fw_s1: 'The board is checking for the new version…', fw_s2: 'The board is downloading and installing the firmware, wait a few minutes. Keep it powered.', fw_done: 'Done, version {v} is installed',
     fw_e1: 'The board did not find the new version. If it was published just now, try again in 10 minutes.', fw_e2: 'The board did not install the firmware and still runs the previous version. Try again.', fw_e3: 'The board has not reported the new version. Wait a few more minutes and check that it is online.', fw_e4: 'The board could not reach GitHub and still runs the previous version. Try again.', fw_e0: 'The board is not connected', fw_8266: 'This board can only be updated from the home network: open its page, Settings → Board → Firmware.', fw_note: 'The board never installs anything by itself, only with this button.' });
+  // умный автомат
+  Object.assign(L.ru, {"br": "Умный автомат", "br_r": "Реле", "br_1": "включено", "br_0": "выключено", "br_go1": "Включить", "br_go0": "Выключить", "br_ovp": "Высокое напряжение, В", "br_lvp": "Низкое напряжение, В", "br_ocp": "Превышение тока, А", "br_opp": "Превышение мощности, Вт", "br_lim": "Пределы защиты", "br_limh": "Автомат отключает питание, когда предел превышен.", "br_set": "Задать", "br_kwh": "Энергия", "br_pf": "Коэффициент мощности", "br_en": "Отсюда можно только смотреть. Чтобы управлять, откройте страницу платы, вкладка «Автомат»: включите «Разрешить управление», затем «Разрешить из Solar Flow».", "br_ble": "Управление работает, только когда автомат подключён к плате по Wi-Fi.", "br_wait": "Отправляю…", "br_ok": "Готово", "br_old": "Нет свежих данных от автомата", "br_al": "Сработала защита", "br_q0": "Выключить питание автоматом «{n}»? Всё после него останется без сети. Если от него питается роутер или плата, включить обратно отсюда не получится, только кнопкой на автомате.", "br_q1": "Включить питание автоматом «{n}»? Убедитесь, что на линии никто не работает.", "br_qs": "Установить «{k}»: {v}? Когда показатель выйдет за этот предел, автомат отключит питание.", "br_bad": "Введите число от {a} до {b}.", "br_e_no": "Плата не ответила. Проверьте, на связи ли она.", "br_e_conf": "Команда отправлена, но автомат её не подтвердил. Проверьте на его экране.", "br_e_remote": "На плате управление из Solar Flow не разрешено.", "br_e_off": "На плате управление автоматом не разрешено.", "br_e_wifi": "Управление работает только по Wi-Fi.", "br_e_offline": "Автомат сейчас не подключён к плате.", "br_e_bad": "Плата отклонила это значение.", "br_e_trip": "Не сохранено: с таким пределом автомат отключил бы питание прямо сейчас.", "br_e_time": "Команда отклонена: часы телефона и платы расходятся больше чем на минуту или плата ещё не получила время.", "ba_ovp": "высокое напряжение", "ba_lvp": "низкое напряжение", "ba_ocp": "ток", "ba_opp": "мощность", "ba_le": "энергия", "ba_olcp": "утечка", "bk_off": "Чтение автомата выключено на плате", "bk_ok": "На связи", "bk_lost": "Связь с автоматом потеряна", "bk_x": "Плата подключается к автомату…"});
+  Object.assign(L.uk, {"br": "Розумний автомат", "br_r": "Реле", "br_1": "увімкнено", "br_0": "вимкнено", "br_go1": "Увімкнути", "br_go0": "Вимкнути", "br_ovp": "Висока напруга, В", "br_lvp": "Низька напруга, В", "br_ocp": "Перевищення струму, А", "br_opp": "Перевищення потужності, Вт", "br_lim": "Межі захисту", "br_limh": "Автомат вимикає живлення, коли межу перевищено.", "br_set": "Задати", "br_kwh": "Енергія", "br_pf": "Коефіцієнт потужності", "br_en": "Звідси можна лише дивитися. Щоб керувати, відкрийте сторінку плати, вкладка «Автомат»: увімкніть «Дозволити керування», потім «Дозволити із Solar Flow».", "br_ble": "Керування працює, лише коли автомат підключено до плати через Wi-Fi.", "br_wait": "Надсилаю…", "br_ok": "Готово", "br_old": "Немає свіжих даних від автомата", "br_al": "Спрацював захист", "br_q0": "Вимкнути живлення автоматом «{n}»? Усе після нього залишиться без мережі. Якщо від нього живиться роутер або плата, увімкнути назад звідси не вийде, лише кнопкою на автоматі.", "br_q1": "Увімкнути живлення автоматом «{n}»? Переконайтеся, що на лінії ніхто не працює.", "br_qs": "Встановити «{k}»: {v}? Коли показник вийде за цю межу, автомат вимкне живлення.", "br_bad": "Введіть число від {a} до {b}.", "br_e_no": "Плата не відповіла. Перевірте, чи вона на зв’язку.", "br_e_conf": "Команду надіслано, але автомат її не підтвердив. Перевірте на його екрані.", "br_e_remote": "На платі керування із Solar Flow не дозволено.", "br_e_off": "На платі керування автоматом не дозволено.", "br_e_wifi": "Керування працює лише через Wi-Fi.", "br_e_offline": "Автомат зараз не підключено до плати.", "br_e_bad": "Плата відхилила це значення.", "br_e_trip": "Не збережено: з такою межею автомат вимкнув би живлення просто зараз.", "br_e_time": "Команду відхилено: годинники телефону й плати розходяться більш ніж на хвилину або плата ще не отримала час.", "ba_ovp": "висока напруга", "ba_lvp": "низька напруга", "ba_ocp": "струм", "ba_opp": "потужність", "ba_le": "енергія", "ba_olcp": "витік", "bk_off": "Зчитування автомата вимкнено на платі", "bk_ok": "На зв’язку", "bk_lost": "Зв’язок з автоматом втрачено", "bk_x": "Плата підключається до автомата…"});
+  Object.assign(L.en, {"br": "Smart breaker", "br_r": "Relay", "br_1": "on", "br_0": "off", "br_go1": "Turn on", "br_go0": "Turn off", "br_ovp": "Overvoltage, V", "br_lvp": "Undervoltage, V", "br_ocp": "Overcurrent, A", "br_opp": "Overpower, W", "br_lim": "Protection limits", "br_limh": "The breaker turns the power off when a limit is crossed.", "br_set": "Set", "br_kwh": "Energy", "br_pf": "Power factor", "br_en": "View only. To control it from here, open the board page, the Breaker tab: turn on “Allow control”, then “Allow from Solar Flow”.", "br_ble": "Control works only when the breaker is connected to the board over Wi-Fi.", "br_wait": "Sending…", "br_ok": "Done", "br_old": "No recent data from the breaker", "br_al": "Protection tripped", "br_q0": "Turn the power off with the breaker “{n}”? Everything after it will lose power. If it feeds the router or the board, you cannot turn it back on from here, only with the button on the breaker.", "br_q1": "Turn the power on with the breaker “{n}”? Make sure nobody is working on the line.", "br_qs": "Set “{k}” to {v}? When this limit is crossed, the breaker turns the power off.", "br_bad": "Enter a number from {a} to {b}.", "br_e_no": "The board did not answer. Check that it is online.", "br_e_conf": "The command was sent, but the breaker did not confirm it. Check its screen.", "br_e_remote": "Control from Solar Flow is not allowed on the board.", "br_e_off": "Breaker control is not allowed on the board.", "br_e_wifi": "Control works only over Wi-Fi.", "br_e_offline": "The breaker is not connected to the board right now.", "br_e_bad": "The board rejected this value.", "br_e_trip": "Not saved: with this limit the breaker would turn the power off right now.", "br_e_time": "Rejected: the phone and board clocks differ by more than a minute, or the board has no time yet.", "ba_ovp": "overvoltage", "ba_lvp": "undervoltage", "ba_ocp": "overcurrent", "ba_opp": "overpower", "ba_le": "energy", "ba_olcp": "leakage", "bk_off": "Reading the breaker is turned off on the board", "bk_ok": "Connected", "bk_lost": "Connection to the breaker lost", "bk_x": "The board is connecting to the breaker…"});
   const OUT = ['Utility (USB)', 'Solar (SUB)', 'Battery (SBU)'];
   const CHG = ['Utility first', 'Solar first', 'Solar + Utility', 'Solar only'];
   const QUICK = {
@@ -448,6 +452,7 @@
       ['g_out', [['voltage', f(j.out_v, 1, 'V')], ['freq', f(j.out_hz, 1, 'Hz')], ['power', fw(v.load)], ['apparent', f(j.out_va, 0, 'VA')], ['load', f(j.load_pct, 0, '%')]]],
       ['g_bat', [['voltage', f(j.bat_v, 2, 'V')], ['level', f(j.bat_pct, 0, '%')], ['current', f(j.bat_a, 1, 'A')], ['power', fw(v.batW)], ['chg_a', f(j.bat_chg_a, 1, 'A')], ['dis_a', f(j.bat_dis_a, 1, 'A')]]],
       ...(num(d.s.bms_soc) !== null ? [['g_bms', bmsRows(d)]] : []),
+      ...(brHas(d) ? [['br', brRows(d)]] : []),
       ['g_pv', [['voltage', f(j.pv_v, 1, 'V')], ['current', f(j.pv_a, 1, 'A')], ['power', fw(v.pv)], ['sol_chg', yn(j.solar_charging)]]],
       ['g_inv', [...(j.proto ? [['proto', j.proto]] : []), ['mode', j.mode || '—'], ['temp', f(j.temp_c, 0, '°C')], ['bus', f(j.bus_v, 0, 'V')], ['out_prio', j.out_prio || '—'], ['chg_prio', j.chg_prio || '—'], ['warn', yn(j.warnings)], ['fault', yn(j.faults)]]],
       ['g_day', [['k_pv', f(k.daily_pv_energy, 2, 'kWh')], ['k_grid', f(k.daily_grid_energy, 2, 'kWh')], ['k_load', f(k.daily_load_energy, 2, 'kWh')], ['k_chg', f(k.daily_charge_energy, 2, 'kWh')], ['k_dis', f(k.daily_discharge_energy, 2, 'kWh')]]]
@@ -524,6 +529,60 @@
     await glSend(ch.map(([k, t]) => [`number/${t}/command`, String(n[k])]), x => ch.every(([k, t]) => num(x.n[t]) === n[k]));
   }
 
+  // ---------- умный автомат ----------
+  // Плата присылает <p>/breaker (JSON) и принимает <p>/breaker/set «время;dp=значение», если на её странице это разрешено.
+  // «Готово» пишем, только когда автомат вернул новое значение.
+  const BR = [['ovp', 104, 10, 230, 265], ['lvp', 119, 10, 75, 220], ['ocp', 105, 10, 1, 100], ['opp', 106, 1, 100, 26500]];   // поле, DP, множитель, от, до
+  const brHas = d => !!d.br, brFresh = d => brHas(d) && d.on !== 'offline' && Date.now() - d.br.at < 60000;
+  const brLive = d => brFresh(d) && num(d.br.v) !== null;
+  const brState = d => !brFresh(d) ? T('br_old') : d.br.st === 'ok' ? T('bk_ok') : d.br.st === 'off' ? T('bk_off') : /^(lost|lan_offline|lan_silent|bad_key|not_found|no_data|wrong|low_mem)$/.test(d.br.st) ? T('bk_lost') : T('bk_x');
+  const brRows = d => { const b = brLive(d) ? d.br : {}, n = (k, x, u) => f(num(b[k]), x, u); return [['br_r', b.on >= 0 ? T('br_' + (b.on ? 1 : 0)) : '—'], ['power', n('w', 0, 'W')], ['voltage', n('v', 1, 'V')], ['current', n('a', 2, 'A')], ['freq', n('hz', 1, 'Hz')], ['br_pf', n('pf', 2)], ['temp', n('t', 0, '°C')], ['br_kwh', n('kwh', 1, 'kWh')]]; };
+  let brSig = '', brLast = 0; const brDirty = new Set();
+  function renderBr(d) {
+    $('brcard').classList.toggle('hide', !brHas(d)); if (!brHas(d)) return;
+    const b = d.br, live = brLive(d), can = live && +b.en === 1 && b.src === 'wifi', sig = [cfg.lang, dev().id, can].join('|');
+    if (sig !== brSig) {
+      brSig = sig; brDirty.clear();
+      $('brc').innerHTML = `<p id="br-st" role="status" style="margin:0 0 10px;font-weight:600"></p><div class="rows" id="br-rows"></div>${can ? `
+        <button type="button" class="btn sec" id="br-go" style="margin-top:12px;width:100%"></button>
+        <details class="usdet"><summary>${esc(T('br_lim'))}</summary>${BR.map(([k, , , x, y]) => `<label for="br-${k}">${esc(T('br_' + k))}</label><div class="cmd"><input class="in" type="number" inputmode="decimal" id="br-${k}" min="${x}" max="${y}"><button type="button" class="btn sec" data-br="${k}">${esc(T('br_set'))}</button></div>`).join('')}<p class="note">${esc(T('br_limh'))}</p></details>` : ''}
+        <p class="note" id="br-msg" role="status" style="color:var(--ink)"></p><p class="note" id="br-h"></p>`;
+    }
+    const al = live && b.al && b.al !== 'off' ? `${T('br_al')}: ${L.en['ba_' + b.al] ? T('ba_' + b.al) : b.al}` : '';
+    txt('br-st', al || brState(d)); $('br-st').style.color = al || (!live && b.st !== 'off') ? 'var(--bad)' : live ? 'var(--ok)' : 'var(--mute)';
+    const html = brRows(d).map(([k, v]) => `<span>${esc(T(k))}</span><b>${esc(v)}</b>`).join(''); if ($('br-rows').dataset.h !== html) { $('br-rows').innerHTML = html; $('br-rows').dataset.h = html; }
+    if (can) {
+      txt('br-go', T(b.on ? 'br_go0' : 'br_go1')); $('br-go').disabled = !!d.brBusy || !(b.on >= 0); $('br-go').style.color = b.on ? 'var(--bad)' : '';
+      document.querySelectorAll('[data-br]').forEach(e => { e.disabled = !!d.brBusy; });
+      for (const [k, , m] of BR) { const e = $('br-' + k); if (!brDirty.has(k) && document.activeElement !== e) e.value = b[k] >= 0 ? b[k] / m : ''; }
+    }
+    txt('br-msg', d.brMsg || ''); txt('br-h', !live || can ? '' : b.src !== 'wifi' ? T('br_ble') : T('br_en'));
+  }
+  async function brSend(dv, dp, v, key) {
+    const d = st(dv.id), id = brLast = Math.max(Date.now(), brLast + 1), end = m => { d.brBusy = false; d.brMsg = T(m); if (m === 'br_ok') brDirty.delete(key); if (dev().id === dv.id) render(); };
+    if (d.brBusy) return;
+    d.brBusy = true; d.brMsg = T('br_wait'); render();
+    const till = async (ms, f) => { for (const t = Date.now(); Date.now() - t < ms;) { if (f()) return true; await new Promise(r => setTimeout(r, 200)); } return false; };
+    if (cfg.demo) { setTimeout(() => { d.br[key] = v; }, 700); }
+    else {
+      if (!isUp(dv)) return end('br_e_no');
+      conn(dv).c.publish(`${dv.p}/breaker/set`, `${id};${dp}=${v}`, { qos: 0 });
+      let code = '';
+      await till(10000, () => { const [c, i] = String(d.br.r || '').split(':'); if (i === String(id)) code = c; return !!code; });
+      if (code !== 'sent') return end(!code ? 'br_e_no' : L.en['br_e_' + code] ? 'br_e_' + code : 'br_e_bad');
+    }
+    end(await till(20000, () => +d.br[key] === v) ? 'br_ok' : 'br_e_conf');
+  }
+  async function brRelay() {
+    const dv = dev(), d = st(dv.id), on = d.br.on ? 0 : 1;
+    if (await ask(T('br_q' + on).replace('{n}', dv.n || dv.p)) && dev().id === dv.id) brSend(dv, 1, on, 'on');
+  }
+  async function brLimit(k) {
+    const dv = dev(), d = st(dv.id), [, dp, m, x, y] = BR.find(q => q[0] === k), raw = String($('br-' + k).value).replace(',', '.'), v = Math.round(+raw * m);
+    if (raw === '' || !(v >= x * m && v <= y * m)) { d.brMsg = T('br_bad').replace('{a}', x).replace('{b}', y); render(); return; }
+    if (await ask(T('br_qs').replace('{k}', T('br_' + k)).replace('{v}', v / m)) && dev().id === dv.id) brSend(dv, dp, v, k);
+  }
+
   // ---------- прошивка платы ----------
   // Плата сообщает свою версию и тип (firmware_version, firmware_board). Последнюю версию берём из firmware/<плата>/manifest.json
   // рядом с приложением. Установка: check_update → плата сама видит новую версию → INSTALL → ждём, пока она сообщит новую версию.
@@ -577,7 +636,7 @@
   }
 
   function renderCtl(d) {
-    renderBms(d); renderGl(d); renderFw(d);
+    renderBms(d); renderGl(d); renderBr(d); renderFw(d);
     const sig = [isPm(dev()), cfg.lang, dev().id, d.sel.output_priority, d.j.out_prio, d.sel.charger_priority, d.j.chg_prio, d.ans].join('|');
     if (sig === ctlSig) return; ctlSig = sig; renderQuick();
     const curO = d.sel.output_priority || d.j.out_prio, curC = d.sel.charger_priority || d.j.chg_prio;
@@ -966,6 +1025,7 @@
       else if (r === 'status') d.on = msg;
       else if (r === 'history/data') { onHist(dv, msg); continue; }
       else if (r === 'grid_log') d.gl = boardLog(msg);
+      else if (r === 'breaker') { try { const x = JSON.parse(msg); if (x && typeof x === 'object') d.br = { ...x, at: Date.now() }; } catch (e) { } }
       // во время установки плата молчит; если она снова прислала состояние со старой версией — установить не удалось
       else if (r === 'update/firmware/state') { try { d.fu = JSON.parse(msg) || {}; } catch (e) { d.fu = {}; } const w = d.fw; if (w && w.busy === 'fw_s2' && !(pkt && pkt.retain) && Date.now() - w.at > 5000 && d.fu.installed_version && d.fu.installed_version === d.t.firmware_version) w.bad = w.bad || Date.now(); }
       else if (parts[0] === 'sensor' && parts[2] === 'state') { d.s[parts[1]] = num(msg); if (parts[1] === 'bms_data_age') d.bmsT = Date.now(); }
@@ -1001,7 +1061,7 @@
     } catch (e) { o.mq = 'err'; return; }
     o.c.on('connect', () => {
       const subs = new Set();
-      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'grid_log', 'history/data', 'sensor/+/state', 'select/+/state', 'switch/+/state', 'binary_sensor/+/state', 'text_sensor/+/state', 'number/+/state', 'update/+/state']) subs.add(`${dv.p}/${s}`);
+      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'grid_log', 'breaker', 'history/data', 'sensor/+/state', 'select/+/state', 'switch/+/state', 'binary_sensor/+/state', 'text_sensor/+/state', 'number/+/state', 'update/+/state']) subs.add(`${dv.p}/${s}`);
       if (subs.size) o.c.subscribe([...subs], { qos: 0 });
       set('on');
     });
@@ -1028,6 +1088,8 @@
       d.bmsT = Date.now(); d.sel.bms_interval = d.sel.bms_interval || '5min'; d.sel.bms_type = d.sel.bms_type || 'JK'; d.t.bms_state = 'ok';
       d.b = { bms_charge_mos: 'ON', bms_discharge_mos: 'ON', bms_balancing: 'OFF' };
       d.sw.grid_limit = d.sw.grid_limit || 'ON'; d.n = { grid_power_limit: 5000, grid_limit_margin: 500, grid_limit_delay: 180, grid_charge_ceiling: 60, ...d.n };
+      d.br = { st: 'ok', src: 'wifi', en: 1, on: 1, ovp: 2650, lvp: 1750, ocp: 1000, opp: 26500, al: 'off', kwh: 1568.6, hz: 50, pf: .97, t: 33, ...d.br, v: gridOk ? 229.8 : 0, a: +(load / 230).toFixed(2), w: Math.round(load), at: Date.now() };
+      if (!d.br.on) d.br.a = d.br.w = 0;
       d.t.firmware_board = 's3'; d.t.firmware_version = d.t.firmware_version || '1.12.1';
       d.t.grid_limit_state = d.sw.grid_limit === 'ON' ? gridOk ? 'full' : 'outage' : 'off'; d.s.grid_limit_changes = 7;
       d.on = 'online'; d.ts = Date.now();
@@ -1138,6 +1200,8 @@
   });
   $('bmsc').addEventListener('click', e => { if (e.target.id === 'bmsget' && pub('button/bms_refresh/command', 'PRESS') === false) $('bmsc').querySelector('.note').textContent = T('mq_off'); });
   $('glc').addEventListener('input', e => { if (e.target.id !== 'gl-on') { glDirty = true; st(dev().id).glMsg = ''; } });
+  $('brc').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'br-go') brRelay(); else if (b.dataset.br) brLimit(b.dataset.br); });
+  $('brc').addEventListener('input', e => { const k = e.target.id.slice(3); if (BR.some(q => q[0] === k)) { brDirty.add(k); st(dev().id).brMsg = ''; } });
   $('glc').addEventListener('change', e => { if (e.target.id === 'gl-on') glToggle(e.target.checked); });
   $('glc').addEventListener('click', e => { if (e.target.id === 'gl-save') glSave(); });
   $('ampread').addEventListener('click', ampLoad);

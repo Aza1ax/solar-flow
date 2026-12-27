@@ -1,14 +1,14 @@
 {
   "name": "Wi-fi Invertor Monitor C5",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "builds": [
     {
       "chipFamily": "ESP32-C5",
       "ota": {
-        "path": "wifi-invertor-monitor-c5-1.14.0.ota.bin",
-        "md5": "0d0008fa19811afd15cfcda6488c556e",
-        "size": 1816304,
-        "summary": "Автомат, надійне оновлення, правильна потужність"
+        "path": "wifi-invertor-monitor-c5-1.15.0.ota.bin",
+        "md5": "bcaa88188e165b6a8a6a42512e2443c9",
+        "size": 1819392,
+        "summary": "Розумний автомат у Solar Flow: показання, реле та межі захисту"
       }
     }
   ]
