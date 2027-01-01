@@ -1,14 +1,14 @@
 {
   "name": "Wi-fi Invertor Monitor C5",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "builds": [
     {
       "chipFamily": "ESP32-C5",
       "ota": {
-        "path": "wifi-invertor-monitor-c5-1.17.0.ota.bin",
-        "md5": "818370fbd0cce0b1bbe3d61a48f485c4",
-        "size": 1827632,
-        "summary": "Керування всією платою із Solar Flow"
+        "path": "wifi-invertor-monitor-c5-1.18.0.ota.bin",
+        "md5": "dfb3566a61654cacb268fc2f023828d2",
+        "size": 1844928,
+        "summary": "Заряд АКБ з інвертора: картка і графіки"
       }
     }
   ]

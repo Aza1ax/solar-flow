@@ -1,14 +1,14 @@
 {
   "name": "Wi-fi Invertor Monitor C3",
-  "version": "1.31.0",
+  "version": "1.32.0",
   "builds": [
     {
       "chipFamily": "ESP32-C3",
       "ota": {
-        "path": "wifi-invertor-monitor-c3-1.31.0.ota.bin",
-        "md5": "79d366c7850083a2238022eacb386bde",
-        "size": 1633536,
-        "summary": "Керування всією платою із Solar Flow"
+        "path": "wifi-invertor-monitor-c3-1.32.0.ota.bin",
+        "md5": "aaec00865596a62d51a6b5167d223caa",
+        "size": 1664192,
+        "summary": "Заряд АКБ з інвертора: картка і графіки"
       }
     }
   ]
