@@ -129,7 +129,7 @@ nav button.act{color:var(--acc)}
   <div class="usseg" id="us-seg"></div>
   <div class="usnav"><button type="button" id="us-prev">‹</button><b id="us-title">—</b><button type="button" id="us-next">›</button></div>
   <div class="ustiles" id="us-tiles"></div><p class="note" data-t="us_tap"></p>
-  <p class="note" id="us-sub"></p><div class="uschart" id="us-chart" tabindex="0"></div><p class="note" id="us-note"></p>
+  <p class="note" id="us-sub"></p><div class="uschart" id="us-chart" tabindex="0"></div><p class="note" id="us-note"></p><div id="us-x"></div>
   <details class="usdet"><summary data-t="us_table">Таблица</summary><div class="ustab" id="us-table"></div></details>
   <div class="row" style="margin-top:6px"><button type="button" class="btn sec" id="us-get" data-t="us_get">Обновить</button><button type="button" class="btn sec" id="us-csv" data-t="us_csv">Скачать CSV</button></div>
   <p class="note" id="us-upd" role="status"></p><p class="note" data-t="us_h"></p></div></section>
@@ -157,12 +157,15 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding
     <button type="button" class="btn sec" id="ampread" data-t="amp_read" style="margin-top:10px">Прочитать из инвертора</button>
     <p class="note" id="ampmsg" role="status" style="color:var(--ink)"></p><p class="note" data-t="amp_note"></p></div>
   <div class="card hide" id="glcard"><h2 data-t="gl">Лимит счётчика</h2><div id="glc"></div><p class="note" data-t="gl_note"></p></div>
-  <div class="card hide" id="brcard"><h2 data-t="br">Умный автомат</h2><div id="brc"></div></div>
-  <div class="card hide" id="bmscard"><h2 id="bmsh">BMS</h2><div id="bmsc"></div><p class="note" data-t="bm_note"></p></div>
+  <div class="card hide" id="brcard"><h2 data-t="br">Умный автомат</h2><div id="brc"></div><div id="brx"></div></div>
+  <div class="card hide" id="bmscard"><h2 id="bmsh">BMS</h2><div id="bmsc"></div><p class="note" data-t="bm_note"></p><div id="bmsx"></div></div>
+  <div class="card hide" id="invcard"><h2 data-w="inv">Настройки инвертора</h2><div id="invc"></div></div>
+  <div class="card hide" id="prcard"><h2 data-w="pr">Протокол</h2><div id="prc"></div></div>
   <div class="card hide" id="fwcard"><h2 data-t="fw">Прошивка платы</h2>
     <div class="rows"><span data-t="fw_cur">Установлена</span><b id="fw-cur"></b><span data-t="fw_new">Последняя версия</span><b id="fw-new"></b></div>
     <p id="fw-st" role="status" style="margin:10px 0 0;font-weight:600"></p>
     <div class="row"><button type="button" class="btn hide" id="fw-go"></button><button type="button" class="btn sec" id="fw-chk" data-t="fw_chk">Проверить</button></div><p class="note" data-t="fw_note"></p></div>
+  <div class="card hide" id="brdcard"><h2 data-w="brd">Плата</h2><div id="brdc"></div></div>
   <div class="card"><h2 data-t="console">Команда инвертору</h2>
     <form class="cmd" id="cmdf"><input id="cmdi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="QPIGS"><button class="btn" data-t="send">Отправить</button></form>
     <div class="quick" id="quick"></div>
@@ -177,6 +180,10 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 .in{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;font-size:16px}
 .amp{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:16px;color:var(--ink)}
 .amp select{width:120px;flex:none}
+.xs{flex-wrap:wrap;margin:10px 0 8px}.xs span{flex:1 1 130px}.xs select{width:auto;flex:1 1 150px;min-width:0;max-width:100%}
+.xf{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px;min-height:48px;cursor:pointer;color:var(--ink)}
+.xf b,.xf small{display:block;overflow-wrap:anywhere}.xf small{color:var(--mute);margin-top:2px}.xf.cur{border-color:var(--acc)}
+.xlog{font-family:ui-monospace,monospace;font-size:12px;max-height:340px;overflow:auto}.btn.dng{color:var(--bad)}.usdet .usdet{margin-left:10px}
 .up{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:10px 12px;margin-bottom:12px;font-weight:600}
 .up .btn{flex:none}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;min-height:48px;font-size:16px;color:var(--ink);cursor:pointer;border-bottom:1px solid var(--line)}

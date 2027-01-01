@@ -1,14 +1,14 @@
 {
   "name": "Wi-fi Invertor Monitor C3",
-  "version": "1.29.0",
+  "version": "1.31.0",
   "builds": [
     {
       "chipFamily": "ESP32-C3",
       "ota": {
-        "path": "wifi-invertor-monitor-c3-1.29.0.ota.bin",
-        "md5": "678abf1a649090f2e7d10d2b43649888",
-        "size": 1625120,
-        "summary": "Розумний автомат у Solar Flow: показання, реле та межі захисту"
+        "path": "wifi-invertor-monitor-c3-1.31.0.ota.bin",
+        "md5": "79d366c7850083a2238022eacb386bde",
+        "size": 1633536,
+        "summary": "Керування всією платою із Solar Flow"
       }
     }
   ]

@@ -5,7 +5,7 @@
 {
   'use strict';
   // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
-  const APP_VER = 23;
+  const APP_VER = 25;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -17,7 +17,7 @@
       gl: 'Лимит счётчика', gl_on: 'Подстраивать заряд под нагрузку', gl_now: 'От сети сейчас', gl_cur: 'Ток заряда от сети сейчас', gl_chg: 'Изменений за сутки', gl_lim: 'Лимит счётчика, Вт', gl_mar: 'Запас, Вт', gl_del: 'Задержка повышения тока, с', gl_cei: 'Обычный ток заряда от сети', gl_save: 'Сохранить', gl_wait: 'Отправлено, ждём плату…', gl_ok: 'Плата сохранила', gl_no: 'Плата не подтвердила. Проверьте связь и повторите.', gl_bad: 'Лимит 500–15000 Вт, запас 100–5000 Вт и не больше 80 % лимита, задержка 30–1800 с.',
       gl_q1: 'Включить лимит? Плата будет сама менять ток заряда от сети.', gl_q0: 'Выключить лимит? Вернётся обычный ток заряда ({v}), мощность от сети больше не ограничивается.', gl_qs: 'Сохранить: {v}?', gl_qa: 'АКБ должна допускать такой ток.', gl_lock: 'Током от сети управляет лимит счётчика.', gl_note: 'Это не защита: от включения прибора до снижения заряда проходит около 10–20 секунд. Запас должен быть больше самого мощного прибора, который включается внезапно.', gl_over_b: 'Дом берёт больше лимита счётчика. Выключите часть приборов.',
       gs_off: 'выключен', gs_on: 'включён', gs_unsupported: 'для этого протокола ток изменить нельзя', gs_no_data: 'плата ждёт данные инвертора', gs_outage: 'света нет: ток подготовлен под нагрузку', gs_full: 'заряд обычным током', gs_limited: 'ток снижен, чтобы не превысить лимит', gs_over: 'дом берёт слишком много, ток уже минимальный', gs_refused: 'инвертор не принимает ток заряда',
-      bt_full: 'До полного заряда', bt_empty: 'До разряда', bt_done: 'заряжена', g_bms: 'Батарея · {b} BMS', bm_left: 'Остаток', bm_eta: 'Прогноз', bm_cells: 'Ячейки, мин. / макс.', bm_dl: 'Разница ячеек', bm_cyc: 'Циклы', bm_upd: 'Данные BMS', bm_ago: '{v} мин назад', bm_now: 'только что', bm_err: 'Ошибки BMS', bm_int: 'Опрашивать BMS каждые', bm_poll: 'Опрос по Bluetooth', bm_get: 'Прочитать сейчас', bm_note: 'Пока плата читает BMS, приложение BMS к ней не подключится.', bm_type: 'Тип BMS', bm_cl: 'Ячейки, В', bm_mos: 'Ключи', bm_chg: 'заряд', bm_dis: 'разряд', bm_bal: 'балансировка', bm_wait: 'Данных от BMS ещё нет', bm_old: 'данные устарели', bs_scanning: 'Плата ищет BMS рядом…', bs_locked: 'BMS JBD закрыта паролем Bluetooth. Уберите его в приложении JBD.', bs_no_address: 'Адрес этой BMS не задан. Выберите её на странице платы: Настройки → АКБ.', bs_searching: 'Ищу BMS…', bs_connected: 'Подключено, читаю…', bs_not_found: 'BMS не найдена. Закройте приложение BMS на телефоне.', bs_no_data: 'Подключено, но данных нет', bs_ok: 'Данные получены', proto: 'Протокол', nolink: 'Плата на связи, но инвертор ей не отвечает',
+      bt_full: 'До полного заряда', bt_empty: 'До разряда', bt_done: 'заряжена', g_bms: 'Батарея · {b} BMS', bm_left: 'Остаток', bm_eta: 'Прогноз', bm_cells: 'Ячейки, мин. / макс.', bm_dl: 'Разница ячеек', bm_cyc: 'Циклы', bm_upd: 'Данные BMS', bm_ago: '{v} мин назад', bm_now: 'только что', bm_err: 'Ошибки BMS', bm_int: 'Читать BMS', bm_op: 'только при открытии', bm_ev: 'раз в', bm_agoh: '{v} ч назад', bm_inth: 'При открытии приложения BMS читается всегда. Каждое чтение попадает в графики.', us_xgv: 'Напряжение сети на входе, В', us_xsoc: 'Заряд АКБ по BMS, %', us_xbv: 'Напряжение АКБ по BMS, В', us_out: 'Сети нет', us_outh: 'Красным отмечено время, когда сети не было.', bm_poll: 'Опрос по Bluetooth', bm_get: 'Прочитать сейчас', bm_note: 'Пока плата читает BMS, приложение BMS к ней не подключится.', bm_type: 'Тип BMS', bm_cl: 'Ячейки, В', bm_mos: 'Ключи', bm_chg: 'заряд', bm_dis: 'разряд', bm_bal: 'балансировка', bm_wait: 'Данных от BMS ещё нет', bm_old: 'данные устарели', bs_scanning: 'Плата ищет BMS рядом…', bs_locked: 'BMS JBD закрыта паролем Bluetooth. Уберите его в приложении JBD.', bs_no_address: 'Адрес этой BMS не задан. Выберите её на странице платы: Настройки → АКБ.', bs_searching: 'Ищу BMS…', bs_connected: 'Подключено, читаю…', bs_not_found: 'BMS не найдена. Закройте приложение BMS на телефоне.', bs_no_data: 'Подключено, но данных нет', bs_ok: 'Данные получены', proto: 'Протокол', nolink: 'Плата на связи, но инвертор ей не отвечает',
       t_flow: 'Схема', t_data: 'Данные', t_ctl: 'Управление', t_set: 'Настройки',
       today: 'Сегодня, кВт·ч', solar: 'Солнце', grid: 'Сеть', home: 'Дом', battery: 'АКБ',
       k_pv: 'Солнце', k_grid: 'Из сети', k_load: 'Дом', k_chg: 'Заряд', k_dis: 'Разряд', k_cd: 'Заряд / разряд',
@@ -52,7 +52,7 @@
       gl: 'Ліміт лічильника', gl_on: 'Підлаштовувати заряд під навантаження', gl_now: 'Від мережі зараз', gl_cur: 'Струм заряду від мережі зараз', gl_chg: 'Змін за добу', gl_lim: 'Ліміт лічильника, Вт', gl_mar: 'Запас, Вт', gl_del: 'Затримка підвищення струму, с', gl_cei: 'Звичайний струм заряду від мережі', gl_save: 'Зберегти', gl_wait: 'Надіслано, чекаємо плату…', gl_ok: 'Плата зберегла', gl_no: 'Плата не підтвердила. Перевірте зв’язок і повторіть.', gl_bad: 'Ліміт 500–15000 Вт, запас 100–5000 Вт і не більше 80 % ліміту, затримка 30–1800 с.',
       gl_q1: 'Увімкнути ліміт? Плата сама змінюватиме струм заряду від мережі.', gl_q0: 'Вимкнути ліміт? Повернеться звичайний струм заряду ({v}), потужність від мережі більше не обмежуватиметься.', gl_qs: 'Зберегти: {v}?', gl_qa: 'АКБ має допускати такий струм.', gl_lock: 'Струмом від мережі керує ліміт лічильника.', gl_note: 'Це не захист: від увімкнення приладу до зменшення заряду минає близько 10–20 секунд. Запас має бути більшим за найпотужніший прилад, який вмикається раптово.', gl_over_b: 'Дім бере більше за ліміт лічильника. Вимкніть частину приладів.',
       gs_off: 'вимкнено', gs_on: 'увімкнено', gs_unsupported: 'для цього протоколу струм змінити не можна', gs_no_data: 'плата чекає даних інвертора', gs_outage: 'світла немає: струм підготовлено під навантаження', gs_full: 'заряд звичайним струмом', gs_limited: 'струм зменшено, щоб не перевищити ліміт', gs_over: 'дім бере забагато, струм уже мінімальний', gs_refused: 'інвертор не приймає струм заряду',
-      bt_full: 'До повного заряду', bt_empty: 'До розряду', bt_done: 'заряджена', g_bms: 'Батарея · {b} BMS', bm_left: 'Залишок', bm_eta: 'Прогноз', bm_cells: 'Комірки, мін. / макс.', bm_dl: 'Різниця комірок', bm_cyc: 'Цикли', bm_upd: 'Дані BMS', bm_ago: '{v} хв тому', bm_now: 'щойно', bm_err: 'Помилки BMS', bm_int: 'Опитувати BMS кожні', bm_poll: 'Опитування по Bluetooth', bm_get: 'Прочитати зараз', bm_note: 'Поки плата читає BMS, застосунок BMS до неї не підключиться.', bm_type: 'Тип BMS', bm_cl: 'Комірки, В', bm_mos: 'Ключі', bm_chg: 'заряд', bm_dis: 'розряд', bm_bal: 'балансування', bm_wait: 'Даних від BMS ще немає', bm_old: 'дані застаріли', bs_scanning: 'Плата шукає BMS поруч…', bs_locked: 'BMS JBD закрита паролем Bluetooth. Приберіть його в застосунку JBD.', bs_no_address: 'Адресу цієї BMS не задано. Виберіть її на сторінці плати: Налаштування → АКБ.', bs_searching: 'Шукаю BMS…', bs_connected: 'Підключено, читаю…', bs_not_found: 'BMS не знайдено. Закрийте застосунок BMS на телефоні.', bs_no_data: 'Підключено, але даних немає', bs_ok: 'Дані отримано', proto: 'Протокол', nolink: 'Плата на зв’язку, але інвертор їй не відповідає',
+      bt_full: 'До повного заряду', bt_empty: 'До розряду', bt_done: 'заряджена', g_bms: 'Батарея · {b} BMS', bm_left: 'Залишок', bm_eta: 'Прогноз', bm_cells: 'Комірки, мін. / макс.', bm_dl: 'Різниця комірок', bm_cyc: 'Цикли', bm_upd: 'Дані BMS', bm_ago: '{v} хв тому', bm_now: 'щойно', bm_err: 'Помилки BMS', bm_int: 'Читати BMS', bm_op: 'лише при відкритті', bm_ev: 'раз на', bm_agoh: '{v} год тому', bm_inth: 'Коли ви відкриваєте застосунок, BMS читається завжди. Кожне читання потрапляє у графіки.', us_xgv: 'Напруга мережі на вході, В', us_xsoc: 'Заряд АКБ за BMS, %', us_xbv: 'Напруга АКБ за BMS, В', us_out: 'Мережі немає', us_outh: 'Червоним позначено час, коли мережі не було.', bm_poll: 'Опитування по Bluetooth', bm_get: 'Прочитати зараз', bm_note: 'Поки плата читає BMS, застосунок BMS до неї не підключиться.', bm_type: 'Тип BMS', bm_cl: 'Комірки, В', bm_mos: 'Ключі', bm_chg: 'заряд', bm_dis: 'розряд', bm_bal: 'балансування', bm_wait: 'Даних від BMS ще немає', bm_old: 'дані застаріли', bs_scanning: 'Плата шукає BMS поруч…', bs_locked: 'BMS JBD закрита паролем Bluetooth. Приберіть його в застосунку JBD.', bs_no_address: 'Адресу цієї BMS не задано. Виберіть її на сторінці плати: Налаштування → АКБ.', bs_searching: 'Шукаю BMS…', bs_connected: 'Підключено, читаю…', bs_not_found: 'BMS не знайдено. Закрийте застосунок BMS на телефоні.', bs_no_data: 'Підключено, але даних немає', bs_ok: 'Дані отримано', proto: 'Протокол', nolink: 'Плата на зв’язку, але інвертор їй не відповідає',
       t_flow: 'Схема', t_data: 'Дані', t_ctl: 'Керування', t_set: 'Налаштування',
       today: 'Сьогодні, кВт·год', solar: 'Сонце', grid: 'Мережа', home: 'Дім', battery: 'АКБ',
       k_pv: 'Сонце', k_grid: 'З мережі', k_load: 'Дім', k_chg: 'Заряд', k_dis: 'Розряд', k_cd: 'Заряд / розряд',
@@ -87,7 +87,7 @@
       gl: 'Meter limit', gl_on: 'Adjust charging to the house load', gl_now: 'From the grid now', gl_cur: 'Grid charging current now', gl_chg: 'Changes per day', gl_lim: 'Meter limit, W', gl_mar: 'Reserve, W', gl_del: 'Delay before raising the current, s', gl_cei: 'Normal grid charging current', gl_save: 'Save', gl_wait: 'Sent, waiting for the board…', gl_ok: 'Saved by the board', gl_no: 'The board did not confirm. Check the connection and try again.', gl_bad: 'Limit 500–15000 W, reserve 100–5000 W and at most 80 % of the limit, delay 30–1800 s.',
       gl_q1: 'Turn the limit on? The board will change the grid charging current by itself.', gl_q0: 'Turn the limit off? The normal charging current ({v}) returns and grid power is no longer limited.', gl_qs: 'Save: {v}?', gl_qa: 'The battery must allow this current.', gl_lock: 'The grid current is controlled by the meter limit.', gl_note: 'This is not a protection device: it takes about 10–20 seconds from switching an appliance on to lower charging. The reserve should be larger than your most powerful appliance that switches on suddenly.', gl_over_b: 'The house uses more than the meter limit. Switch something off.',
       gs_off: 'off', gs_on: 'on', gs_unsupported: 'this protocol cannot change the current', gs_no_data: 'the board is waiting for inverter data', gs_outage: 'no grid: the current is set for the present load', gs_full: 'charging at the normal current', gs_limited: 'current reduced to stay below the limit', gs_over: 'the house uses too much, the current is already at the minimum', gs_refused: 'the inverter does not accept the current',
-      bt_full: 'Full in', bt_empty: 'Empty in', bt_done: 'fully charged', g_bms: 'Battery · {b} BMS', bm_left: 'Remaining', bm_eta: 'Forecast', bm_cells: 'Cells, min / max', bm_dl: 'Cell difference', bm_cyc: 'Cycles', bm_upd: 'BMS data', bm_ago: '{v} min ago', bm_now: 'just now', bm_err: 'BMS errors', bm_int: 'Read the BMS every', bm_poll: 'Bluetooth polling', bm_get: 'Read now', bm_note: 'While the board reads the BMS, the BMS app cannot connect to it.', bm_type: 'BMS type', bm_cl: 'Cells, V', bm_mos: 'Switches', bm_chg: 'charge', bm_dis: 'discharge', bm_bal: 'balancing', bm_wait: 'No BMS data yet', bm_old: 'data is outdated', bs_scanning: 'The board is looking for a BMS nearby…', bs_locked: 'The JBD BMS is locked with a Bluetooth password. Remove it in the JBD app.', bs_no_address: 'The address of this BMS is not set. Choose it on the board page: Settings → Battery.', bs_searching: 'Looking for the BMS…', bs_connected: 'Connected, reading…', bs_not_found: 'BMS not found. Close the BMS app on the phone.', bs_no_data: 'Connected, but no data', bs_ok: 'Data received', proto: 'Protocol', nolink: 'The board is online, but the inverter does not answer it',
+      bt_full: 'Full in', bt_empty: 'Empty in', bt_done: 'fully charged', g_bms: 'Battery · {b} BMS', bm_left: 'Remaining', bm_eta: 'Forecast', bm_cells: 'Cells, min / max', bm_dl: 'Cell difference', bm_cyc: 'Cycles', bm_upd: 'BMS data', bm_ago: '{v} min ago', bm_now: 'just now', bm_err: 'BMS errors', bm_int: 'Read the BMS', bm_op: 'only on opening', bm_ev: 'every', bm_agoh: '{v} h ago', bm_inth: 'The BMS is always read when you open the app. Each reading goes to the charts.', us_xgv: 'Grid input voltage, V', us_xsoc: 'Battery charge from the BMS, %', us_xbv: 'Battery voltage from the BMS, V', us_out: 'No grid', us_outh: 'Red marks the time when there was no grid.', bm_poll: 'Bluetooth polling', bm_get: 'Read now', bm_note: 'While the board reads the BMS, the BMS app cannot connect to it.', bm_type: 'BMS type', bm_cl: 'Cells, V', bm_mos: 'Switches', bm_chg: 'charge', bm_dis: 'discharge', bm_bal: 'balancing', bm_wait: 'No BMS data yet', bm_old: 'data is outdated', bs_scanning: 'The board is looking for a BMS nearby…', bs_locked: 'The JBD BMS is locked with a Bluetooth password. Remove it in the JBD app.', bs_no_address: 'The address of this BMS is not set. Choose it on the board page: Settings → Battery.', bs_searching: 'Looking for the BMS…', bs_connected: 'Connected, reading…', bs_not_found: 'BMS not found. Close the BMS app on the phone.', bs_no_data: 'Connected, but no data', bs_ok: 'Data received', proto: 'Protocol', nolink: 'The board is online, but the inverter does not answer it',
       t_flow: 'Flow', t_data: 'Data', t_ctl: 'Control', t_set: 'Settings',
       today: 'Today, kWh', solar: 'Solar', grid: 'Grid', home: 'Home', battery: 'Battery',
       k_pv: 'Solar', k_grid: 'Grid in', k_load: 'Home', k_chg: 'Charge', k_dis: 'Discharge', k_cd: 'Charge / disch.',
@@ -195,8 +195,8 @@
   const bmsTitle = d => T('g_bms').replace('{b}', bmsType(d));
   const bmsOn = d => d.sw.bms_polling !== 'OFF';
   const bmsMin = d => parseInt(d.sel.bms_interval, 10) || 0;
-  // свежие ли данные: 20 минут, при редком опросе — интервал + 10 минут. Иначе показываем процент с инвертора
-  function bmsOk(d) { const a = bmsAge(d); return num(d.s.bms_soc) !== null && a !== null && a <= Math.max(1200, bmsMin(d) * 60 + 600); }
+  // свежие ли данные: 20 минут, при редком опросе — интервал + 10 минут. не больше 70 минут. Иначе показываем процент с инвертора
+  function bmsOk(d) { const a = bmsAge(d); return num(d.s.bms_soc) !== null && a !== null && a <= Math.max(1200, Math.min(4200, bmsMin(d) * 60 + 600)); }
   function hours(h) {
     if (h >= 48) return `${Math.round(h / 24)} ${T('u_d')}`;
     if (h >= 10) return `${Math.round(h)} ${T('u_h')}`;
@@ -206,7 +206,7 @@
   }
   // процент, температура и остаток времени. Время — по остатку ёмкости BMS и току инвертора, сглаженному за ~2 минуты
   function batInfo(d) {
-    const s = d.s, bms = bmsOk(d), o = { bms, soc: bms ? num(s.bms_soc) : num(d.j.bat_pct), cap: '', time: '', temp: '' };
+    const s = d.s, bms = bmsOk(d) && d.sel.battery_source !== 'Inverter', o = { bms, soc: bms ? num(s.bms_soc) : num(d.j.bat_pct), cap: '', time: '', temp: '' };
     if (!bms) return o;
     const now = Date.now(), inv = num(d.j.bat_a) !== null, i = inv ? +d.j.bat_a : num(s.bms_current), left = num(s.bms_capacity);
     if (i !== null) {
@@ -423,14 +423,14 @@
     return [['level', f(s.bms_soc, 0, '%')], ['bm_eta', [B.cap, B.time].filter(Boolean).join(' ') || '—'], ['bm_left', f(s.bms_capacity, 1, 'Ah')], ['temp', B.temp || '—'],
       ['voltage', f(s.bms_voltage, 1, 'V')], ['current', f(s.bms_current, 1, 'A')], ['power', fw(num(s.bms_power))], ['bm_cells', `${mv(s.bms_min_cell)} / ${mv(s.bms_max_cell)} V`],
       ['bm_dl', num(s.bms_cell_delta) === null ? '—' : Math.round(s.bms_cell_delta * 1000) + ' mV'], ['bm_cyc', f(s.bms_cycles, 0)], ...(mos.length ? [['bm_mos', mos.join(' · ')]] : []), ...(er ? [['bm_err', er]] : []),
-      ['bm_upd', m === null ? '—' : m < 1 ? T('bm_now') : T('bm_ago').replace('{v}', m)]];
+      ['bm_upd', bmsAgo(d) || '—']];
   }
   // напряжения ячеек плитками; самая высокая и самая низкая выделены
   function bmsCells(d) {
     const n = Math.min(16, num(d.s.bms_cells) || 0), c = Array.from({ length: n }, (_, i) => num(d.s['bms_cell_' + (i + 1)])), ok = c.filter(x => x > 0), hi = Math.max(...ok), lo = Math.min(...ok);
     return n ? `<div class="cells" role="list" aria-label="${esc(T('bm_cl'))}">${c.map((x, i) => `<div role="listitem" class="${hi > lo && x === hi ? 'hi' : hi > lo && x === lo ? 'lo' : ''}"><small>${i + 1}</small>${x === null ? '—' : x.toFixed(3)}</div>`).join('')}</div>` : '';
   }
-  const bmsAgo = d => { const a = bmsAge(d); if (a === null) return ''; const m = Math.floor(a / 60); return m < 1 ? T('bm_now') : m < 120 ? T('bm_ago').replace('{v}', m) : `${T('bm_old')}`; };
+  const bmsAgo = d => { const a = bmsAge(d); if (a === null) return ''; const m = Math.floor(a / 60); return m < 1 ? T('bm_now') : m < 120 ? T('bm_ago').replace('{v}', m) : m < 1440 ? T('bm_agoh').replace('{v}', Math.floor(m / 60)) : T('bm_old'); };
   const bmsMsg = d => { const b = d.t.bms_state || ''; return b && b !== 'ok' && L.en['bs_' + b] ? T('bs_' + b) : ''; };
   // карточка на «Схеме»: заряд, мощность, остаток, температура, ячейки
   let bfSig = '';
@@ -465,17 +465,30 @@
   // ---------- управление ----------
   let ctlSig = '';
   // карточка BMS: интервал опроса, выключатель, «прочитать сейчас». Допустимые интервалы проверяет и сама плата
-  const BMS_INT = ['2min', '3min', '5min', '10min', '15min', '30min'];
+  const BMS_INT = ['Open', '5min', '10min', '15min', '30min', '60min', '120min', '180min', '360min'], BMS_INT0 = ['2min', '3min', '5min', '10min', '15min', '30min'];
+  // расписание до 6 часов и «только при открытии» знают прошивки с этих версий
+  const bmsNew = d => cfg.demo || verCmp(d.t.firmware_version || '0', { c3: '1.30.0', c5: '1.16.0', s3: '1.16.0', c6: '1.17.0' }[fwBoard(d)] || '999') >= 0;
+  const bmsLbl = x => { const m = parseInt(x, 10) || 0; return m ? `${T('bm_ev')} ${m < 60 ? `${m} ${T('u_m')}` : `${m / 60} ${T('u_h')}`}` : T('bm_op'); };
+  // приложение открыли (или вернулись к нему): попросить плату прочитать BMS, если данным больше минуты
+  let bmsOpenAt = Date.now();
+  function bmsTick() {
+    const dv = dev(), d = st(dv.id), now = Date.now(); if (cfg.demo || document.hidden || !isUp(dv) || d.on !== 'online' || !d.sel.bms_interval || !bmsOn(d)) return;
+    const q = d.bmq && d.bmq.o === bmsOpenAt ? d.bmq : (d.bmq = { o: bmsOpenAt, at: now, n: 0, t: 0, ok: false }), a = bmsAge(d), bs = d.t.bms_state || '';
+    if (q.ok || now - q.at < 2000) return;                         // сохранённые сообщения брокера приходят не сразу
+    if ((a !== null && a <= 60) || bs === 'no_address' || q.n >= 2) { q.ok = true; return; }
+    if (bs === 'searching' || bs === 'connected' || bs === 'scanning' || (q.n && now - q.t < 90000)) return;
+    if (pub('button/bms_refresh/command', 'PRESS') !== false) { q.n++; q.t = now; }
+  }
   const BMS_TYPES = ['Daly', 'JK', 'JBD'];
   let bmsSig = '';
   function renderBms(d) {
     const has = !!d.sel.bms_interval, on = bmsOn(d), bs = d.t.bms_state || '', busy = bs === 'searching' || bs === 'connected' || bs === 'scanning';
     txt('bmsh', bmsTitle(d));
     $('bmscard').classList.toggle('hide', !has); if (!has) return;
-    const sig = [cfg.lang, dev().id, d.sel.bms_interval, d.sel.bms_type, on, bs].join('|'); if (sig === bmsSig) return; bmsSig = sig;
+    const sig = [cfg.lang, dev().id, d.sel.bms_interval, d.sel.bms_type, on, bs, bmsNew(d)].join('|'); if (sig === bmsSig) return; bmsSig = sig;
     $('bmsc').innerHTML = `<label class="sw"><span>${esc(T('bm_poll'))}</span><input type="checkbox" role="switch" id="bmson"${on ? ' checked' : ''}></label>${d.sel.bms_type ? `
       <label class="amp" style="margin:12px 0 0"><span>${esc(T('bm_type'))}</span><select class="in" id="bmstype">${BMS_TYPES.map(x => `<option${x === d.sel.bms_type ? ' selected' : ''}>${x}</option>`).join('')}</select></label>` : ''}
-      <label class="amp" style="margin:12px 0 8px"><span>${esc(T('bm_int'))}</span><select class="in" id="bmsint">${BMS_INT.map(x => `<option value="${x}"${x === d.sel.bms_interval ? ' selected' : ''}>${parseInt(x, 10)} ${esc(T('u_m'))}</option>`).join('')}</select></label>
+      <label class="amp" style="margin:12px 0 8px"><span>${esc(T('bm_int'))}</span><select class="in" id="bmsint" style="flex:0 1 200px;width:200px;min-width:0">${(bmsNew(d) ? BMS_INT : BMS_INT0).map(x => `<option value="${x}"${x === d.sel.bms_interval ? ' selected' : ''}>${esc(bmsLbl(x))}</option>`).join('')}</select></label>${bmsNew(d) ? `<p class="note">${esc(T('bm_inth'))}</p>` : ''}
       <button type="button" class="btn sec" id="bmsget"${busy ? ' disabled' : ''}>${esc(T('bm_get'))}</button><p class="note" role="status" style="color:var(--ink)">${bs && L.en['bs_' + bs] ? esc(T('bs_' + bs)) : ''}</p>`;
   }
   // ---------- лимит счётчика ----------
@@ -539,7 +552,8 @@
   const brRows = d => { const b = brLive(d) ? d.br : {}, n = (k, x, u) => f(num(b[k]), x, u); return [['br_r', b.on >= 0 ? T('br_' + (b.on ? 1 : 0)) : '—'], ['power', n('w', 0, 'W')], ['voltage', n('v', 1, 'V')], ['current', n('a', 2, 'A')], ['freq', n('hz', 1, 'Hz')], ['br_pf', n('pf', 2)], ['temp', n('t', 0, '°C')], ['br_kwh', n('kwh', 1, 'kWh')]]; };
   let brSig = '', brLast = 0; const brDirty = new Set();
   function renderBr(d) {
-    $('brcard').classList.toggle('hide', !brHas(d)); if (!brHas(d)) return;
+    $('brcard').classList.toggle('hide', !brHas(d) && !(d.ap && d.ap.bk)); renderBrx(d);
+    if (!brHas(d)) { if (brSig !== 'none') { brSig = 'none'; $('brc').innerHTML = '<p class="note" id="br-none" style="margin:0 0 8px"></p>'; } txt('br-none', W('none')); return; }
     const b = d.br, live = brLive(d), can = live && +b.en === 1 && b.src === 'wifi', sig = [cfg.lang, dev().id, can].join('|');
     if (sig !== brSig) {
       brSig = sig; brDirty.clear();
@@ -556,22 +570,22 @@
       document.querySelectorAll('[data-br]').forEach(e => { e.disabled = !!d.brBusy; });
       for (const [k, , m] of BR) { const e = $('br-' + k); if (!brDirty.has(k) && document.activeElement !== e) e.value = b[k] >= 0 ? b[k] / m : ''; }
     }
-    txt('br-msg', d.brMsg || ''); txt('br-h', !live || can ? '' : b.src !== 'wifi' ? T('br_ble') : T('br_en'));
+    txt('br-msg', d.brMsg || ''); txt('br-h', !live || can ? '' : b.src !== 'wifi' ? T('br_ble') : d.ap ? W('view') : T('br_en'));
   }
-  async function brSend(dv, dp, v, key) {
+  async function brSend(dv, dp, v, key, ok) {
     const d = st(dv.id), id = brLast = Math.max(Date.now(), brLast + 1), end = m => { d.brBusy = false; d.brMsg = T(m); if (m === 'br_ok') brDirty.delete(key); if (dev().id === dv.id) render(); };
     if (d.brBusy) return;
     d.brBusy = true; d.brMsg = T('br_wait'); render();
     const till = async (ms, f) => { for (const t = Date.now(); Date.now() - t < ms;) { if (f()) return true; await new Promise(r => setTimeout(r, 200)); } return false; };
-    if (cfg.demo) { setTimeout(() => { d.br[key] = v; }, 700); }
+    if (cfg.demo) { setTimeout(() => { if (ok) d.ap.bk.set = d.ap.bk.set.split(';').map(x => x.startsWith(dp + '=') ? `${dp}=${v}` : x).join(';'); else d.br[key] = v; }, 700); }
     else {
       if (!isUp(dv)) return end('br_e_no');
       conn(dv).c.publish(`${dv.p}/breaker/set`, `${id};${dp}=${v}`, { qos: 0 });
       let code = '';
-      await till(10000, () => { const [c, i] = String(d.br.r || '').split(':'); if (i === String(id)) code = c; return !!code; });
+      await till(10000, () => { const [c, i] = String((d.br || {}).r || '').split(':'); if (i === String(id)) code = c; return !!code; });
       if (code !== 'sent') return end(!code ? 'br_e_no' : L.en['br_e_' + code] ? 'br_e_' + code : 'br_e_bad');
     }
-    end(await till(20000, () => +d.br[key] === v) ? 'br_ok' : 'br_e_conf');
+    end(await till(20000, ok || (() => +(d.br || {})[key] === v)) ? 'br_ok' : 'br_e_conf');
   }
   async function brRelay() {
     const dv = dev(), d = st(dv.id), on = d.br.on ? 0 : 1;
@@ -581,6 +595,195 @@
     const dv = dev(), d = st(dv.id), [, dp, m, x, y] = BR.find(q => q[0] === k), raw = String($('br-' + k).value).replace(',', '.'), v = Math.round(+raw * m);
     if (raw === '' || !(v >= x * m && v <= y * m)) { d.brMsg = T('br_bad').replace('{a}', x).replace('{b}', y); render(); return; }
     if (await ask(T('br_qs').replace('{k}', T('br_' + k)).replace('{v}', v / m)) && dev().id === dv.id) brSend(dv, dp, v, k);
+  }
+
+  // ---------- вся плата ----------
+  // То же управление, что на странице платы. Поля инвертора — обычные топики ESPHome; остальное — <p>/app/… (sfctl.yaml):
+  // app/get — «приложение открыто», app/set «время;ключ=значение» — команда, ответ — поле r в app/state.
+  const WL = {"ru":{"ivr":"Диапазон входного напряжения","fn_a":"Звуковой сигнал","fn_b":"Байпас при перегрузке","fn_j":"Энергосбережение","fn_k":"Возврат ЖК на главный экран","fn_u":"Перезапуск после перегрузки","fn_v":"Перезапуск после перегрева","fn_x":"Подсветка ЖК","fn_y":"Сигнал при пропадании сети","fn_z":"Запись кодов ошибок","v_bulk":"Напряжение заряда (CV / bulk)","v_float":"Напряжение поддержки (float)","v_cut":"Напряжение отключения","v_bgrid":"Возврат на сеть (SBU)","v_bdis":"Возврат на АКБ (0 = полный заряд)","v_eq":"Напряжение выравнивания","bat_warn":"⚠️ Неправильные напряжения могут повредить АКБ. Сверьтесь с характеристиками АКБ/BMS. При связи с BMS частью значений управляет BMS.","set":"Задать","refresh":"Прочитать данные с инвертора","ro_note":"Для этого инвертора доступны только показания: управление есть для PI30 и PowMr. Для опытных — поле команды.","pr_sel":"Выбор протокола","pr_det":"Определить заново","pr_hint":"Авто: плата опрашивает инвертор по каждому поддерживаемому протоколу по очереди и запоминает, кто ответил. Используется только чтение. Полный круг поиска — до 20 секунд. Если инвертор молчит минуту, поиск начинается снова. Вручную выбирайте протокол, только если автоопределение не сработало.","pin_tx":"Пин TX (к T1IN MAX3232)","pin_rx":"Пин RX (от R1OUT MAX3232)","pins_save":"Сохранить и перезагрузить","pins_hint":"Новые пины применяются после перезагрузки. Если данных нет — поменяйте TX и RX местами.","mn_r":"Записывать историю","mn_rh":"Пока запись выключена, на графиках будет пропуск, а уже записанное останется. Суточные цифры на «Обзоре» считаются дальше.","mn_c":"Стереть записи","bk_on":"Считывать данные","bk_src":"Подключение через","bk_find":"Найти автомат","bk_finding":"Ищу, около 15 секунд…","bk_none":"Автомат не найден. Поднесите плату ближе и отключите от автомата телефон (nRF Connect или другое приложение).","bk_none2":"Приборы Tuya не найдены. Автомат должен быть добавлен в Smart Life и находиться в одной сети с платой.","bk_nd":"не выбрано","bs_l":"Откуда брать заряд АКБ","bs_b":"BMS по Bluetooth","bs_i":"Инвертор","bs_h":"BMS: заряд, температура и остаток времени — из BMS, ток и мощность — с инвертора, потому что они живые. Если данные BMS устарели, показывается заряд с инвертора.","bt_find":"Найти BMS рядом","bt_finding":"Ищу, около 15 секунд…","bt_none":"BMS не найдена. Поднесите плату ближе, закройте приложение BMS на телефоне и попробуйте ещё раз.","bt_man":"Ввести адрес вручную","bt_addr":"Адрес","bt_noaddr":"не выбран","bx_h1":"Настройки хранятся в самом автомате и действуют и без платы.","bx_na":"Автомат не прислал: ","bx_sent":"Команда отправлена","bx_trip":"Не выполнено: автомат отключил бы питание. Проверьте остаток и предоплату.","bx_hp":"Предоплата: автомат считает кВт·ч вниз и отключает питание, когда остаток кончится. Без остатка плата не даст её включить.","bx_ht":"Ступени и часы тарифа задаются на самом автомате.","bx_hl":"Датчик утечки в этой модели обычно не установлен.","bx_hd":"Чем чаще отправка, тем живее показания на странице.","bx_go":"Выполнить","BG":{"prot":"Реле и защита","scr":"Экран и звук","tar":"Счётчик и тариф","pre":"Предоплата","net":"Отправка данных"},"BN":{"9":"Таймер: переключить реле через, мин","101":"Цена за кВт·ч","102":"Стоимость","107":"Язык экрана","108":"Яркость (1–9)","109":"Яркость в ожидании (0–9)","110":"Переход в ожидание через, с","111":"Звук кнопок","112":"Режим реле","113":"Обнулить счётчик","116":"Повернуть экран","117":"Экран ожидания","118":"Листать экран","120":"Overrun control","121":"Порог утечки, мА","125":"Отправлять данные каждые, с","126":"Данные в реальном времени","136":"Вид тарифа","137":"Включить после защиты через, мин","138":"Реле при подаче питания","139":"Предоплата","140":"Остаток, кВт·ч","141":"Стереть остаток","142":"Пополнить, кВт·ч","143":"Предупредить при остатке, кВт·ч"},"BO":{"107":["китайский","английский"],"112":["управляемый","normally open"],"117":["обычный","показания"],"118":["Вперёд","Назад","Погасить"],"136":["единый","ступенчатый","по времени суток"],"138":["выключено","включено","как было"]},"BW":{"9":"0 — таймер выключен. По истечении времени автомат переключит реле: включённое питание отключится.","112":"Режим «normally open» производитель подробно не описывает: автомат может перестать выполнять команды реле и отключать питание при защите.","113":"Накопленные кВт·ч и стоимость обнулятся, вернуть их нельзя.","120":"Производитель не описывает эту функцию подробно. После изменения проверьте, как автомат ведёт себя.","137":"0 — в описании прибора не пояснено, обычно это «не включать само».","138":"Так автомат поставит реле, когда питание пропадёт и появится снова.","139":"С предоплатой автомат отключит питание, когда остаток кончится.","141":"Остаток предоплаты будет стёрт, вернуть его нельзя.","142":"Остаток увеличится на это количество."},"dbg":"Подробный лог","bc_qr":"Разрешить управление из Solar Flow?\n\nКаждый, у кого есть ваш токен MQTT, сможет выключить питание откуда угодно.\n\nЕсли от автомата питается роутер или эта плата, включить питание обратно удалённо не получится.","BK":{"off":"Считывание выключено","no_address":"Автомат не выбран. Нажмите «Найти автомат».","searching":"Ищу автомат…","connected":"Подключено, жду данных…","ok":"Подключено, данные обновляются каждые 2 секунды","lost":"Связь потеряна, подключаюсь снова…","not_found":"Автомат не найден, плата попробует ещё раз. Отключите от него телефон и поднесите плату ближе.","no_data":"Подключено, но автомат не присылает данные. Плата попробует ещё раз.","wrong":"Это не автомат Atorch. Выберите другое устройство.","scanning":"Ищу рядом…","no_key":"Введите локальный ключ.","lan_connect":"Подключаюсь по Wi-Fi…","lan_offline":"Автомат не отвечает в сети. Плата ищет его новый адрес.","bad_key":"Автомат отклонил подключение. Проверьте локальный ключ.","lan_silent":"Автомат отвечает, но не присылает данные. Проверьте локальный ключ.","ok2":"Подключено по Wi-Fi. Как часто присылать данные, решает автомат, обычно около раза в минуту.","na2":"Автомат не выбран. Нажмите «Найти автомат»."},"OPT":{"Utility (USB)":"Сеть (USB)","Solar (SUB)":"Солнце (SUB)","Battery (SBU)":"АКБ (SBU)","Utility first":"Сначала сеть","Solar first":"Сначала солнце","Solar + Utility":"Солнце + сеть","Solar only":"Только солнце","Appliance (APL)":"Бытовая (APL)","UPS":"ИБП (UPS)"},"clear":"Очистить","brp":"Управление из Solar Flow","brq":"Разрешить управление из Solar Flow?\n\nКаждый, у кого есть ваш токен MQTT, сможет выключить питание откуда угодно.\n\nЕсли от автомата питается роутер или эта плата, включить питание обратно удалённо не получится.","brcon":"Подключение автомата","brset":"Настройки автомата","bt":"Bluetooth","key0":"Локальный ключ не задан. Его вводят только на странице платы (вкладка «Автомат»): через интернет он не передаётся.","key1":"Локальный ключ сохранён на плате.","view":"Отсюда можно только смотреть. Чтобы управлять, включите «Управление из Solar Flow» ниже.","none":"Автомат не выбран. Откройте «Подключение автомата» ниже.","bmsel":"Поиск и выбор BMS","bmbad":"Введите адрес из 12 знаков: 0–9 и A–F.","inv":"Настройки инвертора","fn":"Функции","volt":"Напряжения АКБ","vq":"Установить «{k}»: {v} В?\n\n⚠️ Неправильные напряжения могут повредить АКБ. Сверьтесь с характеристиками АКБ/BMS. При связи с BMS частью значений управляет BMS.","vbad":"Введите число от {a} до {b}.","vbad0":"Введите число.","sent":"Отправлено. Новое значение появится, когда инвертор его подтвердит, обычно в течение минуты.","pr":"Протокол и подключение инвертора","prn":"Сейчас","prw":"Как работает «Auto»","pinq":"Сохранить пины TX {a}, RX {b} и перезагрузить плату? Если пины неверные, плата потеряет связь с инвертором, но останется на связи с приложением.","pinbad":"TX и RX должны быть разными.","brd":"Плата","hq":"Стереть все записи графиков за дни и месяцы? Вернуть их нельзя.","rb":"Перезагрузить плату","rbq":"Перезагрузить плату? Меньше минуты она будет не на связи.","logv":"Показать лог","logw":"Жду строки от платы…","copy":"Скопировать","copied":"Скопировано","wait":"Отправляю…","ok":"Готово","no":"Плата не ответила. Проверьте, на связи ли она.","time":"Команда отклонена: часы телефона и платы расходятся больше чем на минуту или плата ещё не получила время.","bad":"Плата отклонила это значение.","old":"Чтобы управлять отсюда автоматом, поиском BMS, логом и настройками платы, обновите прошивку платы до версии {v}.","only":"Только на странице платы: Wi-Fi, подключение к MQTT, локальный ключ автомата и сброс к заводским настройкам.","dbgh":"Подробный лог показывает обмен с инвертором. Выбор хранится на плате."},"uk":{"ivr":"Діапазон вхідної напруги","fn_a":"Звуковий сигнал","fn_b":"Байпас при перевантаженні","fn_j":"Енергозбереження","fn_k":"Повернення РК на головний екран","fn_u":"Перезапуск після перевантаження","fn_v":"Перезапуск після перегріву","fn_x":"Підсвітка РК","fn_y":"Сигнал при втраті мережі","fn_z":"Запис кодів помилок","v_bulk":"Напруга заряду (CV / bulk)","v_float":"Напруга підтримки (float)","v_cut":"Напруга відключення","v_bgrid":"Повернення на мережу (SBU)","v_bdis":"Повернення на АКБ (0 = повний заряд)","v_eq":"Напруга вирівнювання","bat_warn":"⚠️ Неправильні напруги можуть пошкодити АКБ. Звіртеся з характеристиками АКБ/BMS. При звʼязку з BMS частиною значень керує BMS.","set":"Задати","refresh":"Прочитати дані з інвертора","ro_note":"Для цього інвертора доступні лише показання: керування є для PI30 і PowMr. Для досвідчених — поле команди.","pr_sel":"Вибір протоколу","pr_det":"Визначити знову","pr_hint":"Авто: плата опитує інвертор за кожним підтримуваним протоколом по черзі й запам'ятовує, хто відповів. Використовується лише читання. Повне коло пошуку — до 20 секунд. Якщо інвертор мовчить хвилину, пошук починається знову. Вручну вибирайте протокол, лише якщо автовизначення не спрацювало.","pin_tx":"Пін TX (до T1IN MAX3232)","pin_rx":"Пін RX (від R1OUT MAX3232)","pins_save":"Зберегти й перезавантажити","pins_hint":"Нові піни застосовуються після перезавантаження. Якщо даних немає — поміняйте TX і RX місцями.","mn_r":"Записувати історію","mn_rh":"Поки запис вимкнено, на графіках буде пропуск, а вже записане залишиться. Добові цифри на «Огляді» рахуються далі.","mn_c":"Стерти записи","bk_on":"Зчитувати дані","bk_src":"Підключення через","bk_find":"Знайти автомат","bk_finding":"Шукаю, близько 15 секунд…","bk_none":"Автомат не знайдено. Піднесіть плату ближче й відключіть від автомата телефон (nRF Connect чи інший застосунок).","bk_none2":"Пристроїв Tuya не знайдено. Автомат має бути доданий у Smart Life і бути в одній мережі з платою.","bk_nd":"не вибрано","bs_l":"Звідки брати заряд АКБ","bs_b":"BMS по Bluetooth","bs_i":"Інвертор","bs_h":"BMS: заряд, температура і залишок часу — з BMS, струм і потужність — з інвертора, бо вони живі. Якщо дані BMS застаріли, показується заряд з інвертора.","bt_find":"Знайти BMS поруч","bt_finding":"Шукаю, близько 15 секунд…","bt_none":"BMS не знайдено. Піднесіть плату ближче, закрийте застосунок BMS на телефоні й спробуйте ще раз.","bt_man":"Ввести адресу вручну","bt_addr":"Адреса","bt_noaddr":"не вибрано","bx_h1":"Налаштування зберігаються в самому автоматі й діють і без плати.","bx_na":"Автомат не надіслав: ","bx_sent":"Команду надіслано","bx_trip":"Не виконано: автомат вимкнув би живлення. Перевірте залишок і передоплату.","bx_hp":"Передоплата: автомат рахує кВт·год униз і вимикає живлення, коли залишок закінчиться. Без залишку плата не дасть її увімкнути.","bx_ht":"Ступені та години тарифу задають на самому автоматі.","bx_hl":"Датчика витоку в цій моделі зазвичай немає.","bx_hd":"Що частіше надсилання, то живіші показники на сторінці.","bx_go":"Виконати","BG":{"prot":"Реле та захист","scr":"Екран і звук","tar":"Лічильник і тариф","pre":"Передоплата","net":"Надсилання даних"},"BN":{"9":"Таймер: перемкнути реле через, хв","101":"Ціна за кВт·год","102":"Вартість","107":"Мова екрана","108":"Яскравість (1–9)","109":"Яскравість в очікуванні (0–9)","110":"Перехід в очікування через, с","111":"Звук кнопок","112":"Режим реле","113":"Обнулити лічильник","116":"Повернути екран","117":"Екран очікування","118":"Гортати екран","120":"Overrun control","121":"Поріг витоку, мА","125":"Надсилати дані кожні, с","126":"Дані в реальному часі","136":"Вид тарифу","137":"Увімкнути після захисту через, хв","138":"Реле при подачі живлення","139":"Передоплата","140":"Залишок, кВт·год","141":"Стерти залишок","142":"Поповнити, кВт·год","143":"Попередити при залишку, кВт·год"},"BO":{"107":["китайська","англійська"],"112":["керований","normally open"],"117":["звичайний","показники"],"118":["Уперед","Назад","Погасити"],"136":["єдиний","ступеневий","за часом доби"],"138":["вимкнено","увімкнено","як було"]},"BW":{"9":"0 — таймер вимкнено. Коли час мине, автомат перемкне реле: увімкнене живлення вимкнеться.","112":"Режим «normally open» виробник докладно не описує: автомат може перестати виконувати команди реле й вимикати живлення при захисті.","113":"Накопичені кВт·год і вартість обнуляться, повернути їх не можна.","120":"Виробник не описує цю функцію докладно. Після зміни перевірте, як поводиться автомат.","137":"0 — в описі приладу не пояснено, зазвичай це «не вмикати само».","138":"Так автомат поставить реле, коли живлення зникне і з’явиться знову.","139":"З передоплатою автомат вимкне живлення, коли залишок закінчиться.","141":"Залишок передоплати буде стерто, повернути його не можна.","142":"Залишок збільшиться на цю кількість."},"dbg":"Детальний лог","bc_qr":"Дозволити керування із Solar Flow?\n\nКожен, у кого є ваш токен MQTT, зможе вимкнути живлення звідусіль.\n\nЯкщо від автомата живиться роутер або ця плата, увімкнути живлення назад віддалено не вийде.","BK":{"off":"Зчитування вимкнено","no_address":"Автомат не вибрано. Натисніть «Знайти автомат».","searching":"Шукаю автомат…","connected":"Підключено, чекаю даних…","ok":"Підключено, дані оновлюються кожні 2 секунди","lost":"Зв’язок втрачено, підключаюся знову…","not_found":"Автомат не знайдено, плата спробує ще раз. Відключіть від нього телефон і піднесіть плату ближче.","no_data":"Підключено, але автомат не надсилає даних. Плата спробує ще раз.","wrong":"Це не автомат Atorch. Виберіть інший пристрій.","scanning":"Шукаю поруч…","no_key":"Введіть локальний ключ.","lan_connect":"Підключаюся через Wi-Fi…","lan_offline":"Автомат не відповідає в мережі. Плата шукає його нову адресу.","bad_key":"Автомат відхилив підключення. Перевірте локальний ключ.","lan_silent":"Автомат відповідає, але не надсилає даних. Перевірте локальний ключ.","ok2":"Підключено через Wi-Fi. Як часто надсилати дані, вирішує автомат, зазвичай близько разу на хвилину.","na2":"Автомат не вибрано. Натисніть «Знайти автомат»."},"OPT":{"Utility (USB)":"Мережа (USB)","Solar (SUB)":"Сонце (SUB)","Battery (SBU)":"АКБ (SBU)","Utility first":"Спершу мережа","Solar first":"Спершу сонце","Solar + Utility":"Сонце + мережа","Solar only":"Лише сонце","Appliance (APL)":"Побутова (APL)","UPS":"ДБЖ (UPS)"},"clear":"Очистити","brp":"Керування із Solar Flow","brq":"Дозволити керування із Solar Flow?\n\nКожен, у кого є ваш токен MQTT, зможе вимкнути живлення звідусіль.\n\nЯкщо від автомата живиться роутер або ця плата, увімкнути живлення назад віддалено не вийде.","brcon":"Підключення автомата","brset":"Налаштування автомата","bt":"Bluetooth","key0":"Локальний ключ не задано. Його вводять лише на сторінці плати (вкладка «Автомат»): через інтернет він не передається.","key1":"Локальний ключ збережено на платі.","view":"Звідси можна лише дивитися. Щоб керувати, увімкніть «Керування із Solar Flow» нижче.","none":"Автомат не вибрано. Відкрийте «Підключення автомата» нижче.","bmsel":"Пошук і вибір BMS","bmbad":"Введіть адресу з 12 знаків: 0–9 та A–F.","inv":"Налаштування інвертора","fn":"Функції","volt":"Напруги АКБ","vq":"Встановити «{k}»: {v} В?\n\n⚠️ Неправильні напруги можуть пошкодити АКБ. Звіртеся з характеристиками АКБ/BMS. При звʼязку з BMS частиною значень керує BMS.","vbad":"Введіть число від {a} до {b}.","vbad0":"Введіть число.","sent":"Надіслано. Нове значення з’явиться, коли інвертор його підтвердить, зазвичай протягом хвилини.","pr":"Протокол і підключення інвертора","prn":"Зараз","prw":"Як працює «Auto»","pinq":"Зберегти піни TX {a}, RX {b} і перезавантажити плату? Якщо піни неправильні, плата втратить зв’язок з інвертором, але залишиться на зв’язку із застосунком.","pinbad":"TX і RX мають бути різними.","brd":"Плата","hq":"Стерти всі записи графіків за дні та місяці? Повернути їх не можна.","rb":"Перезавантажити плату","rbq":"Перезавантажити плату? Менше хвилини вона буде не на зв’язку.","logv":"Показати лог","logw":"Чекаю на рядки від плати…","copy":"Скопіювати","copied":"Скопійовано","wait":"Надсилаю…","ok":"Готово","no":"Плата не відповіла. Перевірте, чи вона на зв’язку.","time":"Команду відхилено: годинники телефону й плати розходяться більш ніж на хвилину або плата ще не отримала час.","bad":"Плата відхилила це значення.","old":"Щоб керувати звідси автоматом, пошуком BMS, логом і налаштуваннями плати, оновіть прошивку плати до версії {v}.","only":"Лише на сторінці плати: Wi-Fi, підключення до MQTT, локальний ключ автомата та скидання до заводських налаштувань.","dbgh":"Детальний лог показує обмін з інвертором. Вибір зберігається на платі."},"en":{"ivr":"Input voltage range","fn_a":"Buzzer","fn_b":"Overload bypass","fn_j":"Power saving","fn_k":"LCD returns to main screen","fn_u":"Restart after overload","fn_v":"Restart after over-temperature","fn_x":"LCD backlight","fn_y":"Beep on primary source loss","fn_z":"Fault code record","v_bulk":"Bulk (CV) charging voltage","v_float":"Float charging voltage","v_cut":"Low cut-off voltage","v_bgrid":"Back to grid voltage (SBU)","v_bdis":"Back to battery voltage (0 = full)","v_eq":"Equalization voltage","bat_warn":"⚠️ Wrong battery voltages can damage the battery. Check your battery/BMS specs. With BMS communication some values are controlled by the BMS.","set":"Set","refresh":"Read data from inverter","ro_note":"This inverter is read-only on this page: control is available for PI30 and PowMr. Advanced: the command field.","pr_sel":"Protocol selection","pr_det":"Detect again","pr_hint":"Auto: the board asks the inverter over each supported protocol in turn and remembers which one answered. Only reading is used. A full search takes up to 20 seconds. If the inverter stays silent for a minute, the search starts again. Pick a protocol manually only if detection fails.","pin_tx":"TX pin (to MAX3232 T1IN)","pin_rx":"RX pin (from MAX3232 R1OUT)","pins_save":"Save and restart","pins_hint":"The new pins are applied after a restart. If there is no data, try swapping TX and RX.","mn_r":"Record history","mn_rh":"While recording is off, the charts have a gap; what is already recorded stays. The daily figures on the Overview keep counting.","mn_c":"Erase records","bk_on":"Read the breaker","bk_src":"Connect over","bk_find":"Find the breaker","bk_finding":"Searching, about 15 seconds…","bk_none":"No breaker found. Move the board closer and disconnect the phone from the breaker (nRF Connect or another app).","bk_none2":"No Tuya devices found. The breaker must be added to Smart Life and be on the same network as this board.","bk_nd":"not chosen","bs_l":"Where to take the charge level from","bs_b":"BMS over Bluetooth","bs_i":"Inverter","bs_h":"BMS: charge level, temperature and time left from the BMS; current and power from the inverter, because they are live. If the BMS data is out of date, the inverter level is shown.","bt_find":"Find a BMS nearby","bt_finding":"Searching, about 15 seconds…","bt_none":"No BMS found. Move the board closer, close the BMS app on the phone and try again.","bt_man":"Enter the address by hand","bt_addr":"Address","bt_noaddr":"not chosen","bx_h1":"The settings are stored in the breaker and work without this board too.","bx_na":"Not reported by the breaker: ","bx_sent":"Command sent","bx_trip":"Not done: the breaker would turn the power off. Check the balance and prepaid energy.","bx_hp":"Prepaid energy: the breaker counts kWh down and turns the power off when the balance runs out. The board will not turn it on with an empty balance.","bx_ht":"Price steps and hours are set on the breaker itself.","bx_hl":"This model usually has no leakage sensor.","bx_hd":"The more often data is sent, the more live the readings on this page.","bx_go":"Run","BG":{"prot":"Relay and protection","scr":"Screen and sound","tar":"Meter and price","pre":"Prepaid energy","net":"Data sending"},"BN":{"9":"Timer: switch the relay in, min","101":"Price per kWh","102":"Cost","107":"Screen language","108":"Brightness (1–9)","109":"Standby brightness (0–9)","110":"Standby after, s","111":"Button sound","112":"Relay mode","113":"Reset the meter","116":"Rotate the screen","117":"Standby screen","118":"Turn screen pages","120":"Overrun control","121":"Leakage limit, mA","125":"Send data every, s","126":"Real-time data","136":"Price plan","137":"Turn on after protection in, min","138":"Relay when power returns","139":"Prepaid energy","140":"Balance, kWh","141":"Clear the balance","142":"Top up, kWh","143":"Warn when the balance is, kWh"},"BO":{"107":["Chinese","English"],"112":["controlled","normally open"],"117":["standard","readings"],"118":["Next","Back","Screen off"],"136":["single","stepped","time of day"],"138":["off","on","as before"]},"BW":{"9":"0 means the timer is off. When the time is up, the breaker switches the relay: power that is on goes off.","112":"The manufacturer does not describe “normally open” in detail: the breaker may stop obeying relay commands and cutting the power for protection.","113":"The stored kWh and cost are set to zero and cannot be restored.","120":"The manufacturer does not describe this function in detail. Check how the breaker behaves after the change.","137":"The breaker’s description does not explain 0; usually it means “do not turn on by itself”.","138":"The breaker sets the relay this way when power is lost and comes back.","139":"With prepaid energy the breaker turns the power off when the balance runs out.","141":"The prepaid balance is erased and cannot be restored.","142":"The balance grows by this amount."},"dbg":"Debug log","bc_qr":"Allow control from Solar Flow?\n\nAnyone who has your MQTT token will be able to turn the power off from anywhere.\n\nIf the breaker feeds the router or this board, you will not be able to turn the power back on remotely.","BK":{"off":"Reading is turned off","no_address":"No breaker chosen. Tap “Find the breaker”.","searching":"Looking for the breaker…","connected":"Connected, waiting for data…","ok":"Connected, data updates every 2 seconds","lost":"Connection lost, reconnecting…","not_found":"Breaker not found, the board will try again. Disconnect the phone from the breaker and move the board closer.","no_data":"Connected, but the breaker sends no data. The board will try again.","wrong":"This device is not an Atorch breaker. Choose another one.","scanning":"Searching nearby…","no_key":"Enter the local key.","lan_connect":"Connecting over Wi-Fi…","lan_offline":"The breaker does not answer on the network. The board is looking for its new address.","bad_key":"The breaker rejected the connection. Check the local key.","lan_silent":"The breaker answers, but sends no data. Check the local key.","ok2":"Connected over Wi-Fi. The breaker decides how often to send data, usually about once a minute.","na2":"No breaker chosen. Tap “Find the breaker”."},"OPT":{},"clear":"Clear","brp":"Control from Solar Flow","brq":"Allow control from Solar Flow?\n\nAnyone who has your MQTT token will be able to turn the power off from anywhere.\n\nIf the breaker feeds the router or this board, you will not be able to turn the power back on remotely.","brcon":"Breaker connection","brset":"Breaker settings","bt":"Bluetooth","key0":"The local key is not set. It is entered only on the board page (Breaker tab) and is never sent over the internet.","key1":"The local key is saved on the board.","view":"View only. To control it, turn on “Control from Solar Flow” below.","none":"No breaker chosen. Open “Breaker connection” below.","bmsel":"Find and choose a BMS","bmbad":"Enter an address of 12 characters: 0–9 and A–F.","inv":"Inverter settings","fn":"Functions","volt":"Battery voltages","vq":"Set “{k}” to {v} V?\n\n⚠️ Wrong battery voltages can damage the battery. Check your battery/BMS specs. With BMS communication some values are controlled by the BMS.","vbad":"Enter a number from {a} to {b}.","vbad0":"Enter a number.","sent":"Sent. The new value appears once the inverter confirms it, usually within a minute.","pr":"Inverter protocol and wiring","prn":"Now","prw":"How “Auto” works","pinq":"Save pins TX {a}, RX {b} and restart the board? With wrong pins the board loses the inverter but stays connected to the app.","pinbad":"TX and RX must be different.","brd":"Board","hq":"Erase all daily and monthly chart records? This cannot be undone.","rb":"Restart the board","rbq":"Restart the board? It will be offline for less than a minute.","logv":"Show the log","logw":"Waiting for lines from the board…","copy":"Copy","copied":"Copied","wait":"Sending…","ok":"Done","no":"The board did not answer. Check that it is online.","time":"Rejected: the phone and board clocks differ by more than a minute, or the board has no time yet.","bad":"The board rejected this value.","old":"To control the breaker, BMS search, log and board settings from here, update the board firmware to version {v}.","only":"Only on the board page: Wi-Fi, the MQTT connection, the breaker’s local key and factory reset.","dbgh":"The debug log shows the exchange with the inverter. The setting is kept on the board."}};
+  const W = k => { const v = (WL[cfg.lang] || WL.en)[k]; return v === undefined ? WL.en[k] : v; };
+  const APV = { c3: '1.31.0', c5: '1.17.0', s3: '1.17.0', c6: '1.18.0', 8266: '1.17.0' };
+  const apOn = d => !!d.ap;
+  const slug = n => n.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+  const X = { open: {}, dirty: {}, html: {}, id: 0, log: false };
+  const xo = d => X.dirty[dev().id] || (X.dirty[dev().id] = {});
+  // перерисовать блок, только если он изменился и в нём не печатают
+  function put(id, html) {
+    const el = $(id); if (X.html[id] === html) return;
+    const a = document.activeElement; if (a && el.contains(a) && /^(INPUT|SELECT)$/.test(a.tagName) && a.type !== 'checkbox') return;
+    const k = a && el.contains(a) && a.dataset.x; el.innerHTML = X.html[id] = html;
+    if (k) { const f = el.querySelector(`[data-x="${CSS.escape(k)}"]`); if (f) f.focus({ preventScroll: true }); }
+  }
+  const xDet = (k, title, body) => `<details class="usdet" data-xd="${k}"${X.open[k] ? ' open' : ''}><summary>${esc(title)}</summary>${body}</details>`;
+  const xSw = (k, label, on, dis) => `<label class="sw"><span>${esc(label)}</span><input type="checkbox" role="switch" data-x="${k}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}></label>`;
+  const xSel = (k, label, opts, cur, dis) => `<label class="amp xs"><span>${esc(label)}</span><select class="in" data-x="${k}"${dis ? ' disabled' : ''}>${opts.some(o => o[0] === cur) ? '' : '<option value="" selected disabled>—</option>'}${opts.map(([v, t]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const xBtn = (k, label, dis, cls) => `<button type="button" class="btn sec ${cls || ''}" data-x="${k}"${dis ? ' disabled' : ''}>${esc(label)}</button>`;
+  const xNum = (d, k, label, v, a, b) => { const q = xo(d)[k]; return `<label for="x-${k}">${esc(label)}</label><div class="cmd"><input class="in" type="number" step="any" inputmode="decimal" id="x-${k}" data-xn="${k}"${a === undefined ? '' : ` min="${a}" max="${b}"`} value="${esc(q !== undefined ? q : v === null || v === undefined ? '' : v)}"><button type="button" class="btn sec" data-x="${k}">${esc(W('set'))}</button></div>`; };
+  const xMsg = (d, sec) => `<p class="note" role="status" style="color:var(--ink)">${d.cm && d.cm.s === sec ? esc(d.cm.t) : ''}</p>`;
+  const say = (d, s, t) => { d.cm = { s, t }; render(); };
+  const opt = o => (W('OPT') || {})[o] || o;
+
+  // команда плате с подтверждением
+  async function appSet(sec, key, val) {
+    const dv = dev(), d = st(dv.id); if (cfg.demo) { appDemo(d, key, val); return say(d, sec, W('ok')); }
+    if (!isUp(dv)) return say(d, sec, T('mq_off'));
+    const id = String(brLast = Math.max(Date.now(), brLast + 1)); say(d, sec, W('wait'));
+    conn(dv).c.publish(`${dv.p}/app/set`, `${id};${key}=${val}`, { qos: 0 });
+    let r = ''; for (const t = Date.now(); Date.now() - t < 10000 && !r;) { await new Promise(z => setTimeout(z, 200)); const [c, i] = String((d.ap || {}).r || '').split(':'); if (i === id) r = c; }
+    say(d, sec, W(r === 'ok' || r === 'time' || r === 'bad' ? r : 'no')); setTimeout(xReset, 1500); return r === 'ok';
+  }
+  // обычное поле ESPHome
+  function xPub(sec, topic, val) { const d = st(dev().id); say(d, sec, pub(topic, String(val)) === false ? T('mq_off') : W('sent')); setTimeout(xReset, 12000); }
+  // плата могла отказать: вернуть переключатели к тому, что она сообщает
+  const xReset = () => { X.html = {}; if (view === 'ctl') render(); };
+
+  // пока открыта вкладка «Управление», напоминать плате о себе
+  function appTick() {
+    const dv = dev(), d = st(dv.id), now = Date.now();
+    if (view !== 'ctl' || document.hidden || cfg.demo || !isUp(dv) || d.on === 'offline') return;
+    const pr = d.t.protocol || '', need = !d.metaEnd || d.metaPr !== pr, f = (need && now - (d.metaAt || 0) > 15000 ? 'm' : '') + (X.log ? 'l' : '');
+    if (now - (d.getAt || 0) < 20000 && d.getL === X.log && !f.includes('m')) return;
+    if (f.includes('m')) { d.metaAt = now; d.metaPr = pr; d.metaEnd = false; }
+    d.getAt = now; d.getL = X.log; pub('app/get', '1' + f);
+  }
+  function appMsg(d, k, msg) {
+    if (k === 'state') { try { d.ap = JSON.parse(msg); } catch (e) { } }
+    else if (k === 'found') { try { d.af = JSON.parse(msg); } catch (e) { } }
+    else if (k === 'meta') {
+      const a = msg.split('|'); d.meta = d.meta || {};
+      if (a[0] === 'end') d.metaEnd = true;
+      else if (a[0] === 'select') d.meta['select/' + slug(a[1])] = a.slice(2);
+      else if (a[0] === 'number') d.meta['number/' + slug(a[1])] = a.slice(2).map(Number);
+    } else if (k === 'log') {
+      // eslint-disable-next-line no-control-regex
+      d.log = (d.log || '').concat(msg.replace(/\x1b\[[0-9;]*m/g, '')).slice(-40000);
+      const el = $('x-log'); if (el && d === st(dev().id)) { const end = el.scrollTop + el.clientHeight >= el.scrollHeight - 30; el.textContent = d.log; if (end) el.scrollTop = el.scrollHeight; }
+    }
+  }
+
+  // --- автомат: чтение, разрешение, подключение, настройки прибора ---
+  const BX = [['prot', 137, 'n', 1, 0, 99], ['prot', 9, 'n', 60, 0, 6000], ['prot', 138, 's'], ['prot', 112, 's'], ['prot', 120, 't'], ['prot', 121, 'n', 1, 10, 100], ['scr', 107, 's'], ['scr', 108, 'n', 1, 1, 9], ['scr', 109, 'n', 1, 0, 9], ['scr', 110, 'n', 1, 3, 99], ['scr', 117, 's'], ['scr', 116, 't'], ['scr', 111, 't'], ['scr', 118, 'b'], ['tar', 102, 'r', 1000], ['tar', 101, 'n', 100, 0, 999.99], ['tar', 136, 's'], ['tar', 113, 'p'], ['pre', 140, 'r', 100], ['pre', 139, 't'], ['pre', 142, 'n', 100, 0.01, 5000], ['pre', 143, 'n', 1, 10, 500], ['pre', 141, 'p'], ['net', 126, 't'], ['net', 125, 'n', 1, 1, 90]];
+  const BX_ONCE = [113, 118, 141, 142], BX_HINT = { prot: 'bx_hl', tar: 'bx_ht', pre: 'bx_hp', net: 'bx_hd' };
+  const bxVals = d => { const o = {}; String((d.ap && d.ap.bk && d.ap.bk.set) || '').split(';').forEach(x => { const [k, v] = x.split('='); if (k && v !== undefined) o[k] = +v; }); return o; };
+  const xFound = (list, cur, attr, name, sub, none) => !list ? '' : !list.length ? `<p class="note">${esc(none)}</p>` : list.map(x => `<button type="button" class="xf${x.m === cur ? ' cur' : ''}" data-x="${attr(x)}"><b>${esc(name(x))}</b><small>${esc(sub(x))}</small></button>`).join('');
+  function renderBrx(d) {
+    const b = d.ap && d.ap.bk; $('brx').classList.toggle('hide', !b); if (!b) return;
+    const lan = b.lan || {}, scan = b.st === 'scanning', nm = lan.id && b.wifi ? lan.ip : b.addr || '', K = W('BK');
+    let list = d.af && d.af.bk; if (list && list.length && !list[0].ip === !!b.wifi) list = null;
+    list = list && [...list].sort((x, y) => b.wifi ? (x.n === 'Tuya') - (y.n === 'Tuya') : y.r - x.r);
+    const stx = b.wifi && b.st === 'ok' ? K.ok2 : b.wifi && b.st === 'no_address' ? K.na2 : b.st === 'no_key' ? '' : K[b.st] || '';
+    let h = xSw('bkpoll', W('bk_on'), b.poll) + xSw('bkrem', W('brp'), b.ctl && b.rem);
+    h += xDet('brcon', W('brcon'), (fwBoard(d) === '8266' ? '' : xSel('bksrc', W('bk_src'), [['ble', W('bt')], ['wifi', 'Wi-Fi']], b.wifi ? 'wifi' : 'ble')) +
+      `<p class="note" role="status" style="color:var(--ink)">${esc([nm || W('bk_nd'), stx].filter(Boolean).join(' · '))}</p>` + xBtn('bkfind', scan ? W('bk_finding') : W('bk_find'), scan) +
+      (scan ? '' : xFound(list, b.wifi ? lan.id : b.addr, x => esc('bkdev:' + (b.wifi ? `${x.m}|${x.ip}|${+x.v}` : x.m)), x => x.n || x.m, x => b.wifi ? `${x.ip} · ${x.m}` : `${x.m} · ${+x.r} dBm`, b.wifi ? W('bk_none2') : W('bk_none'))) +
+      (b.wifi ? `<p class="note">${esc(W(lan.k ? 'key1' : 'key0'))}</p>` : ''));
+    const o = bxVals(d), have = b.wifi && Object.keys(o).length > 0, en = b.ctl && b.rem && !d.brBusy, no = [];
+    if (have && b.ctl && b.rem) {
+      const rows = g => BX.filter(x => x[0] === g).map(([, dp, k, m, lo, hi]) => {
+        const v = o[dp], once = BX_ONCE.includes(dp), n = W('BN')[dp]; if (!once && v === undefined) { if (dp !== 121) no.push(n.replace(/,.*| \(.*/, '')); return ''; }
+        return k === 'n' ? xNum(d, 'bx' + dp, n, once || v === undefined ? '' : +(v / m).toFixed(2), lo, hi) : k === 't' ? xSw('bx' + dp, n, v === 1, !en)
+          : k === 's' ? xSel('bx' + dp, n, W('BO')[dp].map((t, i) => [String(i), t]), String(v), !en) : k === 'r' ? `<div class="rows"><span>${esc(n)}</span><b>${(v / m).toFixed(2)}</b></div>`
+            : k === 'p' ? `<div class="amp" style="margin-top:8px"><span>${esc(n)}</span>${xBtn('bx' + dp, W('bx_go'), !en)}</div>` : `<div class="amp" style="margin-top:8px;flex-wrap:wrap"><span>${esc(n)}</span><span class="row" style="margin:0">${W('BO')[dp].map((t, i) => xBtn(`bx${dp}:${i}`, t, !en)).join('')}</span></div>`;
+      }).join('');
+      h += xDet('brset', W('brset'), `<p class="note">${esc(W('bx_h1'))}</p>` + ['prot', 'scr', 'tar', 'pre', 'net'].map(g => xDet('bx-' + g, W('BG')[g], rows(g) + `${BX_HINT[g] && (g !== 'prot' || o[121] !== undefined) ? `<p class="note">${esc(W(BX_HINT[g]))}</p>` : ''}`)).join('') +
+        (no.length ? `<p class="note">${esc(W('bx_na') + no.join('; '))}.</p>` : '') + `<p class="note" role="status" style="color:var(--ink)">${esc(d.brMsg || '')}</p>`);
+    }
+    put('brx', h + xMsg(d, 'br'));
+  }
+
+  // --- BMS: источник заряда на схеме, поиск, адрес ---
+  function renderBmsx(d) {
+    const bs = d.t.bms_state || '', scan = bs === 'scanning', has = d.ap && d.ap.bms !== undefined;
+    let h = d.sel.battery_source ? xSel('sel:bms:battery_source', W('bs_l'), [['BMS', 'BMS'], ['Inverter', W('bs_i')]], d.sel.battery_source) : '';
+    if (has) {
+      const list = d.af && d.af.bms && [...d.af.bms].sort((x, y) => y.r - x.r);
+      h += xDet('bmsel', W('bmsel'), `<div class="rows"><span>${esc(W('bt_addr'))}</span><b>${esc(d.ap.bms || W('bt_noaddr'))}</b></div><div class="row">${xBtn('bmsfind', scan ? W('bt_finding') : W('bt_find'), scan)}</div>` +
+        (scan ? '' : xFound(list, d.ap.bms, x => esc(`bmsaddr:${x.t}|${x.m}`), x => x.n || x.m, x => `${x.t} BMS · ${x.m} · ${+x.r} dBm`, W('bt_none'))) +
+        `<label for="x-mac">${esc(W('bt_man'))} (${esc(bmsType(d))})</label><div class="cmd"><input class="in" id="x-mac" data-xn="mac" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="C8:47:80:12:34:56" value="${esc(xo(d).mac || '')}">${xBtn('bmsmac', W('set'))}</div>`);
+    }
+    put('bmsx', h + xMsg(d, 'bms'));
+  }
+
+  // --- инвертор ---
+  const XSW = [['a', 'buzzer'], ['b', 'overload_bypass'], ['j', 'power_saving'], ['k', 'lcd_return_to_default'], ['u', 'overload_restart'], ['v', 'over_temperature_restart'], ['x', 'backlight'], ['y', 'alarm_on_source_loss'], ['z', 'fault_code_record']];
+  const XNUM = [['v_bulk', 'battery_bulk_voltage'], ['v_float', 'battery_float_voltage'], ['v_cut', 'battery_cut-off_voltage'], ['v_bgrid', 'battery_back_to_grid_voltage'], ['v_bdis', 'battery_back_to_discharge_voltage'], ['v_eq', 'battery_equalization_voltage']];
+  const proto = d => d.t.protocol || d.j.proto || '';
+  const isMbus = d => /^(PowMr|Modbus)/.test(proto(d)), isView = d => /Modbus|PI1[68]/.test(proto(d)) && !isMbus(d);   // управлять можно PI30 и PowMr
+  function renderInv(d) {
+    const ro = isView(d), mb = isMbus(d), M = d.meta || {}; let h = ro ? `<p class="note">${esc(W('ro_note'))}</p>` : '', any = false;
+    if (d.sel.input_voltage_range) { any = true; h += xSel('sel:inv:input_voltage_range', W('ivr'), (M['select/input_voltage_range'] || ['Appliance (APL)', 'UPS']).map(o => [o, opt(o)]), d.sel.input_voltage_range, ro); }
+    const sws = XSW.map(([l, k]) => {
+      const s = d.sw[k], b = d.b[k]; if ((!s && !b) || (mb && l === 'j') || (ro && !/SMG|SRNE|PI18/.test(proto(d)))) return '';
+      return xSw('sw:inv:' + k, W('fn_' + l), (s || b) === 'ON', ro || !s);
+    }).join('');
+    if (sws) { any = true; h += xDet('fn', W('fn'), sws); }
+    const nums = XNUM.map(([l, k]) => {
+      const v = num(d.n[k]), r = num(d.s[k]), q = M['number/' + k], name = mb && l === 'v_bdis' ? W(l).replace(/ *[(].*[)]/, ' (SBU)') : W(l);
+      if (v === null && r === null && !(k in d.n)) return '';
+      const see = ro || (mb && /^v_(bulk|float|cut)$/.test(l)) || !(k in d.n);
+      return see ? `<div class="rows"><span>${esc(name)}</span><b>${esc(f(v === null ? r : v, 1, 'V'))}</b></div>` : xNum(d, 'num:' + k, name, v, ...(q ? [q[0], q[1]] : []));
+    }).join('');
+    if (nums) { any = true; h += xDet('volt', W('volt'), `<p class="note">${esc(W('bat_warn'))}</p>` + nums); }
+    $('invcard').classList.toggle('hide', !any); if (any) put('invc', h + `<div class="row">${xBtn('btn:inv:refresh_inverter', W('refresh'))}</div>` + xMsg(d, 'inv'));
+    // протокол и пины
+    const P = M['select/protocol_mode'], A = M['select/uart_tx_pin'], B = M['select/uart_rx_pin'], q = xo(d); $('prcard').classList.toggle('hide', !P); if (!P) return;
+    put('prc', `<div class="rows"><span>${esc(W('prn'))}</span><b>${esc(proto(d) || '—')}</b></div>` + xSel('sel:pr:protocol_mode', W('pr_sel'), P.map(o => [o, o]), d.sel.protocol_mode) + `<div class="row">${xBtn('btn:pr:detect_protocol', W('pr_det'))}</div>` +
+      xDet('prh', W('prw'), `<p class="note">${esc(W('pr_hint'))}</p>`) + (A && B ? xDet('pins', 'UART', xSel('pin:tx', W('pin_tx'), A.map(o => [o, o]), q.tx || d.sel.uart_tx_pin) + xSel('pin:rx', W('pin_rx'), B.map(o => [o, o]), q.rx || d.sel.uart_rx_pin) +
+        `<div class="row">${xBtn('pins', W('pins_save'))}</div><p class="note">${esc(W('pins_hint'))}</p>`) : '') + xMsg(d, 'pr'));
+  }
+  // --- плата: история, лог, перезагрузка ---
+  function renderBoard(d) {
+    const fb = fwBoard(d), need = APV[fb], old = !!need && !apOn(d) && !cfg.demo && verCmp(d.t.firmware_version || '0', need) < 0; $('brdcard').classList.toggle('hide', !apOn(d) && !old && !d.sw.debug_log);
+    let h = old ? `<p class="note" style="color:var(--ink)">${esc(W('old').replace('{v}', need))}</p>` : '';
+    if (apOn(d)) h += xSw('hist', W('mn_r'), d.ap.hist) + `<p class="note">${esc(W('mn_rh'))}</p>` + `<div class="row">${xBtn('histclr', W('mn_c'), false, 'dng')}</div>`;
+    if (d.sw.debug_log) h += `<div style="height:10px"></div>` + xSw('sw:brd:debug_log', W('dbg'), d.sw.debug_log === 'ON') + `<p class="note">${esc(W('dbgh'))}</p>`;
+    if (apOn(d)) h += `<div style="height:10px"></div>` + xSw('log', W('logv'), X.log) + (X.log ? `<pre id="x-log" class="xlog" tabindex="0"></pre><div class="row">${xBtn('logclr', W('clear'))}${xBtn('logcp', W('copy'))}</div>` : '');
+    h += `<div class="row">${xBtn('btn:brd:restart', W('rb'), false, 'dng')}</div>` + (apOn(d) ? `<p class="note">${esc(W('only'))}</p>` : '') + xMsg(d, 'brd');
+    put('brdc', h); const el = $('x-log'); if (el && !el.textContent) el.textContent = d.log || W('logw');
+  }
+  async function xAct(k, el) {
+    const dv = dev(), d = st(dv.id), same = () => dev().id === dv.id, q = xo(d), on = el.checked ? 1 : 0, back = () => { X.html = {}; render(); };
+    const [a, b, c] = k.split(':');
+    if (k === 'bkrem') { if (on && (!await ask(W('brq')) || !same())) return back(); return appSet('br', k, on); }
+    if (k === 'bkpoll') return appSet('br', k, on);
+    if (k === 'bksrc') { el.blur(); return appSet('br', k, el.value); }
+    if (k === 'bkfind') { d.af = { ...d.af, bk: null }; return appSet('br', k, 1); }
+    if (a === 'bkdev') return appSet('br', a, k.slice(6));
+    if (k === 'bmsfind') { d.af = { ...d.af, bms: null }; return appSet('bms', k, 1); }
+    if (a === 'bmsaddr') return appSet('bms', a, k.slice(8));
+    if (k === 'bmsmac') { const m = (q.mac || '').replace(/[^0-9a-f]/gi, '').toUpperCase(); if (m.length !== 12) return say(d, 'bms', W('bmbad')); if (await appSet('bms', 'bmsaddr', `${bmsType(d)}|${m.match(/../g).join(':')}`)) { delete q.mac; render(); } return; }
+    if (k === 'hist') return appSet('brd', k, on);
+    if (k === 'histclr') { if (await ask(W('hq')) && same()) { await appSet('brd', k, 1); delete HC[dv.id]; } return; }
+    if (k === 'log') { X.log = !!on; if (on) d.log = ''; appTick(); return render(); }
+    if (k === 'logclr') { d.log = ''; $('x-log').textContent = ''; return; }
+    if (k === 'logcp') { try { await navigator.clipboard.writeText(d.log || ''); el.textContent = W('copied'); setTimeout(() => { el.textContent = W('copy'); }, 2000); } catch (e) { } return; }
+    if (a === 'sel') { el.blur(); return xPub(b, `select/${c}/command`, el.value); }
+    if (a === 'sw') return xPub(b, `switch/${c}/command`, on ? 'ON' : 'OFF');
+    if (a === 'btn') { if (c === 'restart' && (!await ask(W('rbq')) || !same())) return; return xPub(b, `button/${c}/command`, 'PRESS'); }
+    if (a === 'pin') { q[b] = el.value; el.blur(); return render(); }
+    if (k === 'pins') {
+      const tx = q.tx || d.sel.uart_tx_pin, rx = q.rx || d.sel.uart_rx_pin; if (!tx || !rx || tx === rx) return say(d, 'pr', W('pinbad'));
+      if (!await ask(W('pinq').replace('{a}', tx).replace('{b}', rx)) || !same()) return;
+      if (pub('select/uart_tx_pin/command', tx) === false) return say(d, 'pr', T('mq_off')); pub('select/uart_rx_pin/command', rx); delete q.tx; delete q.rx; say(d, 'pr', W('wait'));
+      setTimeout(() => { if (same()) { pub('button/restart/command', 'PRESS'); say(d, 'pr', W('ok')); } }, 1500); return;
+    }
+    if (a === 'num') {
+      const r = (d.meta || {})['number/' + b], raw = String($('x-' + k).value).replace(',', '.'), v = +raw, n = XNUM.find(x => x[1] === b)[0];
+      if (raw === '' || isNaN(v) || (r && (v < r[0] || v > r[1]))) return say(d, 'inv', r ? W('vbad').replace('{a}', r[0]).replace('{b}', r[1]) : W('vbad0'));
+      if (await ask(W('vq').replace('{k}', W(n)).replace('{v}', v)) && same()) { delete q[k]; xPub('inv', `number/${b}/command`, v); } return;
+    }
+    if (/^bx\d/.test(k)) {
+      const dp = +a.slice(2), [, , kind, m, lo, hi] = BX.find(x => x[1] === dp), nm = W('BN')[dp].replace(/, [^,]*$/, ''); let v, lab;
+      if (kind === 'n') { const raw = String($('x-' + k).value).replace(',', '.'); if (raw === '' || !(+raw >= lo && +raw <= hi)) { d.brMsg = W('vbad').replace('{a}', lo).replace('{b}', hi); return render(); } v = Math.round(+raw * m); lab = raw; }
+      else if (kind === 't') { v = on; lab = T('br_' + on); } else if (kind === 's') { el.blur(); v = +el.value; lab = W('BO')[dp][v]; } else if (kind === 'b') v = +b; else v = 1;
+      const w = W('BW')[dp]; if (w && (!await ask(nm + (lab === undefined ? '?' : `: ${lab}?`) + '\n\n' + w) || !same())) return back();
+      delete q[k]; await brSend(dv, dp, v, 'bx' + dp, BX_ONCE.includes(dp) ? () => true : () => bxVals(d)[dp] === v); back();
+    }
+  }
+  function appDemo(d, k, v) {
+    const b = d.ap.bk; if (k === 'bkpoll') b.poll = +v; else if (k === 'bkrem') { b.ctl = b.rem = +v; d.br.en = +v; } else if (k === 'bksrc') b.wifi = v === 'wifi' ? 1 : 0; else if (k === 'hist') d.ap.hist = +v;
+    else if (k === 'bmsaddr') { [d.sel.bms_type, d.ap.bms] = v.split('|'); } else if (k === 'bmsfind') d.af = { ...d.af, bms: [{ t: 'JK', m: 'C8:47:80:12:34:56', n: 'JK_B2A8S20P', r: -58 }, { t: 'Daly', m: 'D0:18:05:00:00:01', n: 'DL-D01805000001', r: -81 }] };
+    else if (k === 'bkfind') d.af = { ...d.af, bk: [{ m: 'bf0123456789abcdefgh', n: 'GR2PWS', ip: '192.168.1.50', v: 34 }] };
   }
 
   // ---------- прошивка платы ----------
@@ -636,7 +839,7 @@
   }
 
   function renderCtl(d) {
-    renderBms(d); renderGl(d); renderBr(d); renderFw(d);
+    renderBms(d); renderBmsx(d); renderGl(d); renderBr(d); renderInv(d); renderBoard(d); renderFw(d);
     const sig = [isPm(dev()), cfg.lang, dev().id, d.sel.output_priority, d.j.out_prio, d.sel.charger_priority, d.j.chg_prio, d.ans].join('|');
     if (sig === ctlSig) return; ctlSig = sig; renderQuick();
     const curO = d.sel.output_priority || d.j.out_prio, curC = d.sel.charger_priority || d.j.chg_prio;
@@ -851,7 +1054,8 @@
     for (let i = last - 287; i <= last; i++) { const h = ((i * step + tz) / 3600) % 24, pv = Math.max(0, Math.round(2400 * Math.sin((h - 7) / 11 * Math.PI))) * (h > 7 && h < 18), ld = Math.round(500 + 250 * Math.sin(i / 5) + (h > 18 && h < 22 ? 1300 : 0) + (h > 7 && h < 9 ? 900 : 0)), b = Math.round(pv > ld ? Math.min(pv - ld, 1500) : h > 18 ? -ld * .6 : 0); p.push([ld, Math.max(0, ld + b - pv), pv, b]); }
     const day = k => { const w = 1 + .25 * Math.sin(k * 1.7); return [1180 * w, 520 * w, 840 * (1 + .4 * Math.sin(k)), 410, 330].map(Math.round); }, T0 = +now + tz * 1000, days = [], mo = {};
     for (let k = 60; k > 0; k--) { const e = day(k), q = pk(new Date(T0 - k * 864e5)); days.push([q, ...e]); const m = mo[q >> 5] || (mo[q >> 5] = [0, 0, 0, 0, 0]); e.forEach((v, i) => { m[i] += v; }); }
-    return dhist = { v: 1, tz, step, t0: (last - 287) * step, p, today: [pk(new Date(T0)), 642, 281, 505, 240, 160], days, months: Object.keys(mo).map(k => [+k, ...mo[k]]) };
+    const x = p.map((r, i) => { const g = i > 205 && i < 219 ? 0 : Math.round(229 + 5 * Math.sin(i / 17) + 2 * Math.sin(i / 3)), s = 62 + 26 * Math.sin((i - 150) / 46); return i % 3 ? [g] : [g, Math.round(s), Math.round(2560 + s * 1.3)]; });
+    return dhist = { v: 1, tz, step, t0: (last - 287) * step, p, x, today: [pk(new Date(T0)), 642, 281, 505, 240, 160], days, months: Object.keys(mo).map(k => [+k, ...mo[k]]) };
   }
 
   // порядок рядов — как в данных платы; цвета (в index.html) проверены на различимость, в том числе при дальтонизме
@@ -871,15 +1075,16 @@
     const add = (a, b) => a.map((v, i) => v + b[i]);
     if (usMode === 'd') {
       const day0 = Date.UTC(td[0], td[1] - 1, td[2]) / 1000, start = day0 - usOff * 86400, dt = new Date(start * 1000);
-      const n = Math.round(86400 / D.step), rows = Array.from({length: n}, () => null);
+      const n = Math.round(86400 / D.step), rows = Array.from({length: n}, () => null), x = D.x ? rows.slice() : null;
       D.p.forEach((r, i) => {
         const k = Math.floor((D.t0 + i * D.step + D.tz - start) / D.step);
         if (r && k >= 0 && k < n) rows[k] = [r[0], r[1], r[2], r[3] == null ? null : Math.max(0, r[3]), r[3] == null ? null : Math.max(0, -r[3])].map(v => v == null ? null : v / 1000);
+        if (x && D.x[i] && k >= 0 && k < n) x[k] = D.x[i];
       });
       const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate(), key = (y - 2000) << 9 | m << 5 | d;
       const rec = usOff ? D.days.find(x => x[0] === key) : D.today;
       const hm = k => { const s = k * D.step; return String(Math.floor(s / 3600)).padStart(2, '0') + ':' + String(s % 3600 / 60).padStart(2, '0'); };
-      return {rows, total: rec ? c(rec) : null, max: 1, title: ({ 0: t.us_today + ', ', 1: t.us_yest + ', ' }[Math.floor((Date.now() / 1000 + D.tz) / 86400) - start / 86400] || '') + usFmt(y, m, d, {day: 'numeric', month: 'long'}),
+      return {rows, x, total: rec ? c(rec) : null, max: 1, title: ({ 0: t.us_today + ', ', 1: t.us_yest + ', ' }[Math.floor((Date.now() / 1000 + D.tz) / 86400) - start / 86400] || '') + usFmt(y, m, d, {day: 'numeric', month: 'long'}),
         sub: t.us_pow, line: true, lbl: k => `${hm(k)}–${hm(k + 1)}`, csv: hm, unit: t.us_kw, dec: 2, head: t.us_time, ticks: [0, 6, 12, 18, 24].map(h => [h * 3600 / D.step, h + ':00']), file: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`};
     }
     if (usMode === 'm') {
@@ -898,12 +1103,54 @@
       unit: t.us_kwh, dec: 1, head: t.us_date, ticks: Array.from({length: 12}, (_, i) => [i + .5, usFmt(2000 + y, i + 1, 1, {month: 'short'}).replace('.', '').slice(0, 3)]), file: String(2000 + y)};
   }
 
+  // графики под основным, только для дня: напряжение сети и данные BMS. Ряды — usData.x, точки те же, что в usData.p
+  // имя, цвет, делитель, знаков после запятой, через сколько секунд без данных рвать линию
+  const USX = [['gv', 'var(--u2)', 1, 0, 0], ['soc', 'var(--u1)', 1, 0, 25200], ['bv', 'var(--u4)', 100, 1, 25200]];
+  const usXv = (P, i, j) => { const r = P.x && P.x[i]; return r && r[j] != null ? r[j] / USX[j][2] : null; };
+  function usExtra(P) {
+    const t = UT, el = $('us-x'), list = P.x ? USX.map((s, i) => ({s, v: P.x.map(r => r && r[i] != null ? r[i] / s[2] : null)})).filter(q => q.v.some(v => v != null)) : [];
+    el.innerHTML = list.map(({s, v}) => `<div class=note style="margin:14px 0 4px">${t['us_x' + s[0]]}</div><div class=uschart id=us-x-${s[0]} style="min-height:150px"></div>${s[0] === 'gv' && v.includes(0) ? `<div class=note>${t.us_outh}</div>` : ''}`).join('');
+    list.forEach(({s, v}) => usLine($('us-x-' + s[0]), P, s, v));
+  }
+  function usLine(box, P, [k, col, , dec, gap], v) {
+    const t = UT, n = v.length, W = Math.max(240, box.clientWidth), H = 150, L = 34, R = 8, TP = 8, B = 22, pw = W - L - R, ph = H - TP - B, out = x => k === 'gv' && x === 0;
+    const q = v.filter(x => x != null && !out(x)), pad = k === 'gv' ? 3 : .2, mn = q.length ? Math.min(...q) - pad : 220, mx = q.length ? Math.max(...q) + pad : 240;
+    const raw = (mx - mn) / 3, e10 = 10 ** Math.floor(Math.log10(raw)), st = k === 'soc' ? 25 : Math.max(k === 'gv' ? 5 : .1, [1, 2, 5, 10].map(x => x * e10).find(x => x >= raw - 1e-9));
+    const lo = k === 'soc' ? 0 : Math.floor(mn / st + 1e-9) * st, hi = k === 'soc' ? 100 : Math.ceil(mx / st - 1e-9) * st, X = i => L + i / n * pw, Y = x => TP + ph - (x - lo) / (hi - lo) * ph;
+    let g = '', c = null, last = 0; const segs = [], mg = gap / usData.step;
+    for (let x = lo; x <= hi + 1e-6; x += st) g += `<line x1=${L} x2=${W - R} y1=${Y(x)} y2=${Y(x)} class=${x > lo ? 'usgl' : 'usax'} /><text x=${L - 5} y=${Y(x) + 4} text-anchor=end>${usNum(x, st < 1 ? 1 : 0)}</text>`;
+    P.ticks.forEach(([x, s], i) => { g += `<text x=${X(x)} y=${H - 5} text-anchor=${i ? i === P.ticks.length - 1 ? 'end' : 'middle' : 'start'}>${s}</text>`; });
+    v.forEach((x, i) => {
+      if (out(x)) { g += `<rect x=${X(i).toFixed(2)} y=${TP} width=${(pw / n).toFixed(2)} height=${ph} fill="#e5484d" opacity=.3 shape-rendering=crispEdges />`; c = null; return; }
+      if (x == null) { if (!gap) c = null; return; }
+      if (!c || (gap && i - last > mg)) segs.push(c = []);
+      c.push([X(i + .5), Y(x), i]); last = i;
+    });
+    segs.forEach(s => {
+      if (s.length > 1) g += `<path d="M${s.map(a => a[0].toFixed(1) + ' ' + a[1].toFixed(1)).join('L')}" fill=none stroke="${col}" stroke-width=2 stroke-linejoin=round stroke-linecap=round />`;
+      s.forEach((a, j) => { if (s.length === 1 || (gap && (a[2] - (s[j - 1] || a)[2] > 1 || (s[j + 1] || a)[2] - a[2] > 1))) g += `<circle cx=${a[0].toFixed(1)} cy=${a[1].toFixed(1)} r=2.5 fill="${col}" />`; });
+    });
+    box.setAttribute('role', 'img'); box.setAttribute('aria-label', `${t['us_x' + k]}, ${P.title}`);
+    box.innerHTML = `<svg width=${W} height=${H} viewBox="0 0 ${W} ${H}">${g}<g class=uxc></g></svg><div class="ustip hide"></div>`;
+    const tip = box.querySelector('.ustip'), cur = box.querySelector('.uxc'), off = () => { tip.classList.add('hide'); cur.innerHTML = ''; };
+    box.onpointermove = box.onpointerdown = ev => {
+      const p = Math.floor((ev.clientX - box.getBoundingClientRect().left - L) / pw * n); let i = -1;
+      if (p >= 0 && p < n) for (let d = 0; d <= (gap ? 9 : 0) && i < 0; d++) i = v[p - d] != null ? p - d : v[p + d] != null ? p + d : -1;   // точки BMS редкие — берём ближайшую
+      if (i < 0) { off(); return; }
+      const x = X(i + .5), o = out(v[i]);
+      cur.innerHTML = `<line x1=${x} x2=${x} y1=${TP} y2=${TP + ph} class=uscr />` + (o ? '' : `<circle cx=${x} cy=${Y(v[i])} r=4 fill="${col}" class=usdot />`);
+      tip.innerHTML = `<b>${o ? t.us_out : usNum(v[i], dec) + (k === 'soc' ? ' %' : ' ' + (cfg.lang === 'en' ? 'V' : 'В'))}</b> · ${P.lbl(i)}`;
+      tip.classList.remove('hide'); tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x < W / 2 ? x + 12 : x - tip.offsetWidth - 12)) + 'px';
+    };
+    box.onpointerleave = off;
+  }
+
   function usRender() {
     const t = UT, d0 = dev(), hh = histOf(d0.id); usData = hh && hh.h; usErr = usData ? '' : HR.err;
     txt('us-upd', usData ? `${T('updated')}: ${new Date(hh.at).toLocaleString(usLoc(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${HR.err && HR.id === d0.id ? ' · ' + T('us_noans') : ''}` : '');
     document.querySelectorAll('[data-usm]').forEach(b => { const on = b.dataset.usm === usMode; b.classList.toggle('cur', on); b.setAttribute('aria-pressed', on); });
     const box = $('us-chart');
-    if (!usData) { box.innerHTML = `<div class=usmsg>${usErr ? t[usErr] : !isUp(d0) ? t.mq_off : t.us_load_}</div>`; ['us-prev', 'us-next', 'us-csv'].forEach(i => { $(i).disabled = true; }); $('us-tiles').innerHTML = $('us-table').innerHTML = $('us-note').textContent = $('us-sub').textContent = ''; $('us-title').textContent = '—'; return; }
+    if (!usData) { box.innerHTML = `<div class=usmsg>${usErr ? t[usErr] : !isUp(d0) ? t.mq_off : t.us_load_}</div>`; ['us-prev', 'us-next', 'us-csv'].forEach(i => { $(i).disabled = true; }); $('us-tiles').innerHTML = $('us-x').innerHTML = $('us-table').innerHTML = $('us-note').textContent = $('us-sub').textContent = ''; $('us-title').textContent = '—'; return; }
     const P = usView = usPeriod(), on = usOn[usMode];
     $('us-csv').disabled = false; $('us-prev').disabled = usOff >= P.max; $('us-next').disabled = usOff <= 0;
     $('us-title').textContent = P.title; $('us-sub').textContent = P.sub;
@@ -963,7 +1210,8 @@
       const d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0; if (!d) return; ev.preventDefault();
       let i = idx < 0 ? (d > 0 ? -1 : n) : idx; do i += d; while (i >= 0 && i < n && !P.rows[i]); if (i >= 0 && i < n) pick(i);
     };
-    $('us-table').innerHTML = `<table><tr><th>${P.head}</th>${US.map(([k]) => `<th>${t['us_' + k]}</th>`).join('')}</tr>${P.rows.map((r, i) => r ? `<tr><td>${P.csv(i)}</td>${r.map(v => `<td>${usNum(v, 2)}</td>`).join('')}</tr>` : '').join('')}</table><p class=note>${P.unit}</p>`;
+    usExtra(P); const xs = P.x ? USX : [];
+    $('us-table').innerHTML = `<table><tr><th>${P.head}</th>${US.map(([k]) => `<th>${t['us_' + k]}</th>`).join('')}${xs.map(s => `<th>${t['us_x' + s[0]]}</th>`).join('')}</tr>${P.rows.map((r, i) => r || (P.x && P.x[i]) ? `<tr><td>${P.csv(i)}</td>${(r || US.map(() => null)).map(v => `<td>${usNum(v, 2)}</td>`).join('')}${xs.map((s, j) => `<td>${usNum(usXv(P, i, j), s[3])}</td>`).join('')}</tr>` : '').join('')}</table><p class=note>${P.unit}</p>`;
   }
   function usInit() {
     $('us-seg').innerHTML = [['d', 'us_day'], ['m', 'us_month'], ['y', 'us_year']].map(([k, n]) => `<button type="button" data-usm="${k}">${esc(T(n))}</button>`).join('');
@@ -972,8 +1220,8 @@
     $('us-prev').onclick = () => { usOff++; usRender(); }; $('us-next').onclick = () => { usOff--; usRender(); };
     $('us-get').onclick = () => { HR.err = ''; HR.tries = 0; if (HR.id !== dev().id) HR.id = dev().id; histAsk(); if (cfg.demo) return; usRender(); };
     $('us-csv').onclick = () => {
-      const P = usView, t = UT; if (!P) return;
-      const txt = [[P.head, ...US.map(([k]) => `${t['us_' + k]}, ${P.unit}`)], ...P.rows.map((r, i) => r && [P.csv(i), ...r.map(v => v == null ? '' : v.toFixed(3).replace('.', ','))]).filter(Boolean)].map(r => r.map(c => `"${c}"`).join(';')).join('\r\n');
+      const P = usView, t = UT; if (!P) return; const xs = P.x ? USX : [];
+      const txt = [[P.head, ...US.map(([k]) => `${t['us_' + k]}, ${P.unit}`), ...xs.map(s => t['us_x' + s[0]])], ...P.rows.map((r, i) => (r || (P.x && P.x[i])) && [P.csv(i), ...(r || US.map(() => null)).map(v => v == null ? '' : v.toFixed(3).replace('.', ',')), ...xs.map((s, j) => { const v = usXv(P, i, j); return v == null ? '' : String(v).replace('.', ','); })]).filter(Boolean)].map(r => r.map(c => `"${c}"`).join(';')).join('\r\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], {type: 'text/csv'})); a.download = `energy-${P.file}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
   }
@@ -1008,7 +1256,7 @@
     if (view === 'flow') { renderFlow(d, v); renderBmsFlow(d); renderLog(); }
     if (view === 'data') renderData(d, v);
     if (view === 'ctl') renderCtl(d);
-    histTick();
+    histTick(); bmsTick(); appTick();
   }
 
   // ---------- MQTT ----------
@@ -1024,6 +1272,7 @@
       if (r === 'state') { try { d.j = JSON.parse(msg); d.ts = Date.now(); ampSync(dv); if (!(pkt && pkt.retain)) gridLog(dv, vals(d).gridOk, d.ts); } catch (e) { } }
       else if (r === 'status') d.on = msg;
       else if (r === 'history/data') { onHist(dv, msg); continue; }
+      else if (parts[0] === 'app' && parts.length === 2) { appMsg(d, parts[1], msg); if (parts[1] === 'log') continue; }
       else if (r === 'grid_log') d.gl = boardLog(msg);
       else if (r === 'breaker') { try { const x = JSON.parse(msg); if (x && typeof x === 'object') d.br = { ...x, at: Date.now() }; } catch (e) { } }
       // во время установки плата молчит; если она снова прислала состояние со старой версией — установить не удалось
@@ -1061,7 +1310,7 @@
     } catch (e) { o.mq = 'err'; return; }
     o.c.on('connect', () => {
       const subs = new Set();
-      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'grid_log', 'breaker', 'history/data', 'sensor/+/state', 'select/+/state', 'switch/+/state', 'binary_sensor/+/state', 'text_sensor/+/state', 'number/+/state', 'update/+/state']) subs.add(`${dv.p}/${s}`);
+      for (const dv of cfg.devs) if (dv.p && credKey(dv) === key) for (const s of ['state', 'status', 'grid_log', 'breaker', 'app/state', 'app/found', 'app/meta', 'app/log', 'history/data', 'sensor/+/state', 'select/+/state', 'switch/+/state', 'binary_sensor/+/state', 'text_sensor/+/state', 'number/+/state', 'update/+/state']) subs.add(`${dv.p}/${s}`);
       if (subs.size) o.c.subscribe([...subs], { qos: 0 });
       set('on');
     });
@@ -1085,11 +1334,19 @@
       Object.assign(d.s, { daily_pv_energy: 6.42, daily_grid_energy: 1.18, daily_load_energy: 5.37, daily_charge_energy: 2.9, daily_discharge_energy: 1.75,
         bms_soc: 78, bms_capacity: 81.9, bms_voltage: 26.4, bms_current: +batA.toFixed(1), bms_power: Math.round(batA * 26.4), bms_t1: 24, bms_t2: 26, bms_cells: 8, bms_cycles: 84, bms_min_cell: 3.298, bms_max_cell: 3.304, bms_cell_delta: .006, bms_data_age: 95 });
       for (let i = 1; i < 9; i++) d.s['bms_cell_' + i] = 3.297 + i * .0008;
-      d.bmsT = Date.now(); d.sel.bms_interval = d.sel.bms_interval || '5min'; d.sel.bms_type = d.sel.bms_type || 'JK'; d.t.bms_state = 'ok';
+      d.bmsT = Date.now(); d.sel.bms_interval = d.sel.bms_interval || '30min'; d.sel.bms_type = d.sel.bms_type || 'JK'; d.t.bms_state = 'ok';
       d.b = { bms_charge_mos: 'ON', bms_discharge_mos: 'ON', bms_balancing: 'OFF' };
       d.sw.grid_limit = d.sw.grid_limit || 'ON'; d.n = { grid_power_limit: 5000, grid_limit_margin: 500, grid_limit_delay: 180, grid_charge_ceiling: 60, ...d.n };
       d.br = { st: 'ok', src: 'wifi', en: 1, on: 1, ovp: 2650, lvp: 1750, ocp: 1000, opp: 26500, al: 'off', kwh: 1568.6, hz: 50, pf: .97, t: 33, ...d.br, v: gridOk ? 229.8 : 0, a: +(load / 230).toFixed(2), w: Math.round(load), at: Date.now() };
       if (!d.br.on) d.br.a = d.br.w = 0;
+      if (!d.ap) {
+        d.ap = { v: 1, r: '', hist: 1, bms: 'C8:47:80:12:34:56', bk: { st: 'ok', poll: 1, ctl: 1, rem: 1, wifi: 1, addr: '', lan: { id: 'bf0123456789abcdefgh', ip: '192.168.1.50', v: 34, k: 1 }, set: '9=0;101=432;102=8120;107=1;108=6;109=2;110=30;111=1;112=0;116=0;117=1;125=5;126=1;136=0;137=1;138=2;139=0;140=0;143=10' } };
+        Object.assign(d.sel, { input_voltage_range: 'UPS', battery_source: 'BMS', protocol_mode: 'Auto', uart_tx_pin: 'GPIO18', uart_rx_pin: 'GPIO17' }); d.t.protocol = 'PI30 · 2400';
+        Object.assign(d.sw, { buzzer: 'ON', overload_bypass: 'OFF', power_saving: 'OFF', lcd_return_to_default: 'ON', overload_restart: 'ON', over_temperature_restart: 'ON', backlight: 'ON', alarm_on_source_loss: 'ON', fault_code_record: 'ON', debug_log: 'OFF' });
+        d.n = { ...d.n, battery_bulk_voltage: 28.2, battery_float_voltage: 27, 'battery_cut-off_voltage': 22, battery_back_to_grid_voltage: 23, battery_back_to_discharge_voltage: 27 };
+        d.meta = { 'select/protocol_mode': ['Auto', 'PI30', 'Modbus', 'PI18'], 'select/uart_tx_pin': ['GPIO17', 'GPIO18'], 'select/uart_rx_pin': ['GPIO17', 'GPIO18'], 'number/battery_bulk_voltage': [24, 29.2, .1] };
+        d.log = '[D][uart_debug] <<< "QPIGS"\n[D][uart_debug] >>> "(230.0 50.0 …"\n';
+      }
       d.t.firmware_board = 's3'; d.t.firmware_version = d.t.firmware_version || '1.12.1';
       d.t.grid_limit_state = d.sw.grid_limit === 'ON' ? gridOk ? 'full' : 'outage' : 'off'; d.s.grid_limit_changes = 7;
       d.on = 'online'; d.ts = Date.now();
@@ -1126,6 +1383,7 @@
   function applyLang() {
     document.documentElement.lang = cfg.lang === 'uk' ? 'uk' : cfg.lang;
     document.querySelectorAll('[data-t]').forEach(e => e.textContent = T(e.dataset.t));
+    document.querySelectorAll('[data-w]').forEach(e => e.textContent = W(e.dataset.w));
     $('langs').innerHTML = [['ru', 'Русский'], ['uk', 'Українська'], ['en', 'English']].map(([k, n]) => `<button type="button" data-l="${k}" class="${k === cfg.lang ? 'cur' : ''}">${n}</button>`).join('');
     buildFlow(); renderQuick(); renderUi(); renderAmps(); renderUp(); usInit(); render();
   }
@@ -1200,6 +1458,13 @@
   });
   $('bmsc').addEventListener('click', e => { if (e.target.id === 'bmsget' && pub('button/bms_refresh/command', 'PRESS') === false) $('bmsc').querySelector('.note').textContent = T('mq_off'); });
   $('glc').addEventListener('input', e => { if (e.target.id !== 'gl-on') { glDirty = true; st(dev().id).glMsg = ''; } });
+  for (const id of ['brx', 'bmsx', 'invc', 'prc', 'brdc']) {
+    const el = $(id);
+    el.addEventListener('click', e => { const b = e.target.closest('button[data-x]'); if (b) xAct(b.dataset.x, b); });
+    el.addEventListener('change', e => { if (e.target.dataset.x) xAct(e.target.dataset.x, e.target); });
+    el.addEventListener('input', e => { const k = e.target.dataset.xn; if (k) xo()[k] = e.target.value; });
+    el.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.xd; if (k) X.open[k] = e.target.open; }, true);
+  }
   $('brc').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'br-go') brRelay(); else if (b.dataset.br) brLimit(b.dataset.br); });
   $('brc').addEventListener('input', e => { const k = e.target.id.slice(3); if (BR.some(q => q[0] === k)) { brDirty.add(k); st(dev().id).brMsg = ''; } });
   $('glc').addEventListener('change', e => { if (e.target.id === 'gl-on') glToggle(e.target.checked); });
@@ -1230,7 +1495,7 @@
   });
   $('demo').addEventListener('click', () => setDemo(!cfg.demo));
   $('langs').addEventListener('click', e => { const l = e.target.dataset.l; if (!l) return; cfg.lang = l; saveCfg(); applyLang(); if (view === 'set') { readDevs(); drawDevs(); } });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) upCheck(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { bmsOpenAt = Date.now(); upCheck(); } });
   setInterval(() => { if (!document.hidden) upCheck(); }, 1800000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !cfg.demo) for (const o of conns.values()) if (o.c && !o.c.connected) o.c.reconnect(); });
   setInterval(render, 1000);

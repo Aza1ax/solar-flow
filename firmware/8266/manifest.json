@@ -1,14 +1,14 @@
 {
   "name": "Wi-fi Invertor Monitor 8266",
-  "version": "1.15.0",
+  "version": "1.17.0",
   "builds": [
     {
       "chipFamily": "ESP8266",
       "ota": {
-        "path": "wifi-invertor-monitor-8266-1.15.0.ota.bin",
-        "md5": "948931549a0d9408e1d0e656abd4232c",
-        "size": 643968,
-        "summary": "Розумний автомат у Solar Flow: показання, реле та межі захисту"
+        "path": "wifi-invertor-monitor-8266-1.17.0.ota.bin",
+        "md5": "1ca54c47720a59add61ea5ca6e4e4a89",
+        "size": 651072,
+        "summary": "Керування всією платою із Solar Flow"
       }
     }
   ]

@@ -1,14 +1,14 @@
 {
   "name": "Wi-fi Invertor Monitor C6",
-  "version": "1.16.0",
+  "version": "1.18.0",
   "builds": [
     {
       "chipFamily": "ESP32-C6",
       "ota": {
-        "path": "wifi-invertor-monitor-c6-1.16.0.ota.bin",
-        "md5": "eb56b2db57e0e4fbc16b85e4553238f9",
-        "size": 1803264,
-        "summary": "Розумний автомат у Solar Flow: показання, реле та межі захисту"
+        "path": "wifi-invertor-monitor-c6-1.18.0.ota.bin",
+        "md5": "7145e2eced528f317a0605c574a04343",
+        "size": 1811440,
+        "summary": "Керування всією платою із Solar Flow"
       }
     }
   ]
