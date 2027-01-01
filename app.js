@@ -5,7 +5,7 @@
 {
   'use strict';
   // Номер версии. Увеличивайте при каждом изменении (вместе с VER в sw.js): по нему приложение узнаёт об обновлении.
-  const APP_VER = 25;
+  const APP_VER = 26;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -17,7 +17,7 @@
       gl: 'Лимит счётчика', gl_on: 'Подстраивать заряд под нагрузку', gl_now: 'От сети сейчас', gl_cur: 'Ток заряда от сети сейчас', gl_chg: 'Изменений за сутки', gl_lim: 'Лимит счётчика, Вт', gl_mar: 'Запас, Вт', gl_del: 'Задержка повышения тока, с', gl_cei: 'Обычный ток заряда от сети', gl_save: 'Сохранить', gl_wait: 'Отправлено, ждём плату…', gl_ok: 'Плата сохранила', gl_no: 'Плата не подтвердила. Проверьте связь и повторите.', gl_bad: 'Лимит 500–15000 Вт, запас 100–5000 Вт и не больше 80 % лимита, задержка 30–1800 с.',
       gl_q1: 'Включить лимит? Плата будет сама менять ток заряда от сети.', gl_q0: 'Выключить лимит? Вернётся обычный ток заряда ({v}), мощность от сети больше не ограничивается.', gl_qs: 'Сохранить: {v}?', gl_qa: 'АКБ должна допускать такой ток.', gl_lock: 'Током от сети управляет лимит счётчика.', gl_note: 'Это не защита: от включения прибора до снижения заряда проходит около 10–20 секунд. Запас должен быть больше самого мощного прибора, который включается внезапно.', gl_over_b: 'Дом берёт больше лимита счётчика. Выключите часть приборов.',
       gs_off: 'выключен', gs_on: 'включён', gs_unsupported: 'для этого протокола ток изменить нельзя', gs_no_data: 'плата ждёт данные инвертора', gs_outage: 'света нет: ток подготовлен под нагрузку', gs_full: 'заряд обычным током', gs_limited: 'ток снижен, чтобы не превысить лимит', gs_over: 'дом берёт слишком много, ток уже минимальный', gs_refused: 'инвертор не принимает ток заряда',
-      bt_full: 'До полного заряда', bt_empty: 'До разряда', bt_done: 'заряжена', g_bms: 'Батарея · {b} BMS', bm_left: 'Остаток', bm_eta: 'Прогноз', bm_cells: 'Ячейки, мин. / макс.', bm_dl: 'Разница ячеек', bm_cyc: 'Циклы', bm_upd: 'Данные BMS', bm_ago: '{v} мин назад', bm_now: 'только что', bm_err: 'Ошибки BMS', bm_int: 'Читать BMS', bm_op: 'только при открытии', bm_ev: 'раз в', bm_agoh: '{v} ч назад', bm_inth: 'При открытии приложения BMS читается всегда. Каждое чтение попадает в графики.', us_xgv: 'Напряжение сети на входе, В', us_xsoc: 'Заряд АКБ по BMS, %', us_xbv: 'Напряжение АКБ по BMS, В', us_out: 'Сети нет', us_outh: 'Красным отмечено время, когда сети не было.', bm_poll: 'Опрос по Bluetooth', bm_get: 'Прочитать сейчас', bm_note: 'Пока плата читает BMS, приложение BMS к ней не подключится.', bm_type: 'Тип BMS', bm_cl: 'Ячейки, В', bm_mos: 'Ключи', bm_chg: 'заряд', bm_dis: 'разряд', bm_bal: 'балансировка', bm_wait: 'Данных от BMS ещё нет', bm_old: 'данные устарели', bs_scanning: 'Плата ищет BMS рядом…', bs_locked: 'BMS JBD закрыта паролем Bluetooth. Уберите его в приложении JBD.', bs_no_address: 'Адрес этой BMS не задан. Выберите её на странице платы: Настройки → АКБ.', bs_searching: 'Ищу BMS…', bs_connected: 'Подключено, читаю…', bs_not_found: 'BMS не найдена. Закройте приложение BMS на телефоне.', bs_no_data: 'Подключено, но данных нет', bs_ok: 'Данные получены', proto: 'Протокол', nolink: 'Плата на связи, но инвертор ей не отвечает',
+      bt_full: 'До полного заряда', bt_empty: 'До разряда', bt_done: 'заряжена', g_bms: 'Батарея · {b} BMS', bm_left: 'Остаток', bm_eta: 'Прогноз', bm_cells: 'Ячейки, мин. / макс.', bm_dl: 'Разница ячеек', bm_cyc: 'Циклы', bm_upd: 'Данные BMS', bm_ago: '{v} мин назад', bm_now: 'только что', bm_err: 'Ошибки BMS', bm_int: 'Читать BMS', bm_op: 'только при открытии', bm_ev: 'раз в', bm_agoh: '{v} ч назад', bm_inth: 'При открытии приложения BMS читается всегда. Каждое чтение попадает в графики.', us_xgv: 'Напряжение сети на входе, В', us_xsoc: 'Заряд АКБ по BMS, %', us_xbv: 'Напряжение АКБ по BMS, В', us_xisoc: 'Заряд АКБ с инвертора, %', us_xibv: 'Напряжение АКБ с инвертора, В', us_ifw: 'Графики заряда с инвертора пишет прошивка C3 1.32.0, C5 1.18.0, S3 1.18.0, C6 1.19.0 или новее. До обновления платы их нет.', g_binv: 'Батарея · инвертор', us_out: 'Сети нет', us_outh: 'Красным отмечено время, когда сети не было.', bm_poll: 'Опрос по Bluetooth', bm_get: 'Прочитать сейчас', bm_note: 'Пока плата читает BMS, приложение BMS к ней не подключится.', bm_type: 'Тип BMS', bm_cl: 'Ячейки, В', bm_mos: 'Ключи', bm_chg: 'заряд', bm_dis: 'разряд', bm_bal: 'балансировка', bm_wait: 'Данных от BMS ещё нет', bm_old: 'данные устарели', bs_scanning: 'Плата ищет BMS рядом…', bs_locked: 'BMS JBD закрыта паролем Bluetooth. Уберите его в приложении JBD.', bs_no_address: 'Адрес этой BMS не задан. Выберите её на странице платы: Настройки → АКБ.', bs_searching: 'Ищу BMS…', bs_connected: 'Подключено, читаю…', bs_not_found: 'BMS не найдена. Закройте приложение BMS на телефоне.', bs_no_data: 'Подключено, но данных нет', bs_ok: 'Данные получены', proto: 'Протокол', nolink: 'Плата на связи, но инвертор ей не отвечает',
       t_flow: 'Схема', t_data: 'Данные', t_ctl: 'Управление', t_set: 'Настройки',
       today: 'Сегодня, кВт·ч', solar: 'Солнце', grid: 'Сеть', home: 'Дом', battery: 'АКБ',
       k_pv: 'Солнце', k_grid: 'Из сети', k_load: 'Дом', k_chg: 'Заряд', k_dis: 'Разряд', k_cd: 'Заряд / разряд',
@@ -52,7 +52,7 @@
       gl: 'Ліміт лічильника', gl_on: 'Підлаштовувати заряд під навантаження', gl_now: 'Від мережі зараз', gl_cur: 'Струм заряду від мережі зараз', gl_chg: 'Змін за добу', gl_lim: 'Ліміт лічильника, Вт', gl_mar: 'Запас, Вт', gl_del: 'Затримка підвищення струму, с', gl_cei: 'Звичайний струм заряду від мережі', gl_save: 'Зберегти', gl_wait: 'Надіслано, чекаємо плату…', gl_ok: 'Плата зберегла', gl_no: 'Плата не підтвердила. Перевірте зв’язок і повторіть.', gl_bad: 'Ліміт 500–15000 Вт, запас 100–5000 Вт і не більше 80 % ліміту, затримка 30–1800 с.',
       gl_q1: 'Увімкнути ліміт? Плата сама змінюватиме струм заряду від мережі.', gl_q0: 'Вимкнути ліміт? Повернеться звичайний струм заряду ({v}), потужність від мережі більше не обмежуватиметься.', gl_qs: 'Зберегти: {v}?', gl_qa: 'АКБ має допускати такий струм.', gl_lock: 'Струмом від мережі керує ліміт лічильника.', gl_note: 'Це не захист: від увімкнення приладу до зменшення заряду минає близько 10–20 секунд. Запас має бути більшим за найпотужніший прилад, який вмикається раптово.', gl_over_b: 'Дім бере більше за ліміт лічильника. Вимкніть частину приладів.',
       gs_off: 'вимкнено', gs_on: 'увімкнено', gs_unsupported: 'для цього протоколу струм змінити не можна', gs_no_data: 'плата чекає даних інвертора', gs_outage: 'світла немає: струм підготовлено під навантаження', gs_full: 'заряд звичайним струмом', gs_limited: 'струм зменшено, щоб не перевищити ліміт', gs_over: 'дім бере забагато, струм уже мінімальний', gs_refused: 'інвертор не приймає струм заряду',
-      bt_full: 'До повного заряду', bt_empty: 'До розряду', bt_done: 'заряджена', g_bms: 'Батарея · {b} BMS', bm_left: 'Залишок', bm_eta: 'Прогноз', bm_cells: 'Комірки, мін. / макс.', bm_dl: 'Різниця комірок', bm_cyc: 'Цикли', bm_upd: 'Дані BMS', bm_ago: '{v} хв тому', bm_now: 'щойно', bm_err: 'Помилки BMS', bm_int: 'Читати BMS', bm_op: 'лише при відкритті', bm_ev: 'раз на', bm_agoh: '{v} год тому', bm_inth: 'Коли ви відкриваєте застосунок, BMS читається завжди. Кожне читання потрапляє у графіки.', us_xgv: 'Напруга мережі на вході, В', us_xsoc: 'Заряд АКБ за BMS, %', us_xbv: 'Напруга АКБ за BMS, В', us_out: 'Мережі немає', us_outh: 'Червоним позначено час, коли мережі не було.', bm_poll: 'Опитування по Bluetooth', bm_get: 'Прочитати зараз', bm_note: 'Поки плата читає BMS, застосунок BMS до неї не підключиться.', bm_type: 'Тип BMS', bm_cl: 'Комірки, В', bm_mos: 'Ключі', bm_chg: 'заряд', bm_dis: 'розряд', bm_bal: 'балансування', bm_wait: 'Даних від BMS ще немає', bm_old: 'дані застаріли', bs_scanning: 'Плата шукає BMS поруч…', bs_locked: 'BMS JBD закрита паролем Bluetooth. Приберіть його в застосунку JBD.', bs_no_address: 'Адресу цієї BMS не задано. Виберіть її на сторінці плати: Налаштування → АКБ.', bs_searching: 'Шукаю BMS…', bs_connected: 'Підключено, читаю…', bs_not_found: 'BMS не знайдено. Закрийте застосунок BMS на телефоні.', bs_no_data: 'Підключено, але даних немає', bs_ok: 'Дані отримано', proto: 'Протокол', nolink: 'Плата на зв’язку, але інвертор їй не відповідає',
+      bt_full: 'До повного заряду', bt_empty: 'До розряду', bt_done: 'заряджена', g_bms: 'Батарея · {b} BMS', bm_left: 'Залишок', bm_eta: 'Прогноз', bm_cells: 'Комірки, мін. / макс.', bm_dl: 'Різниця комірок', bm_cyc: 'Цикли', bm_upd: 'Дані BMS', bm_ago: '{v} хв тому', bm_now: 'щойно', bm_err: 'Помилки BMS', bm_int: 'Читати BMS', bm_op: 'лише при відкритті', bm_ev: 'раз на', bm_agoh: '{v} год тому', bm_inth: 'Коли ви відкриваєте застосунок, BMS читається завжди. Кожне читання потрапляє у графіки.', us_xgv: 'Напруга мережі на вході, В', us_xsoc: 'Заряд АКБ за BMS, %', us_xbv: 'Напруга АКБ за BMS, В', us_xisoc: 'Заряд АКБ з інвертора, %', us_xibv: 'Напруга АКБ з інвертора, В', us_ifw: 'Графіки заряду з інвертора записує прошивка C3 1.32.0, C5 1.18.0, S3 1.18.0, C6 1.19.0 або новіша. До оновлення плати їх немає.', g_binv: 'Батарея · інвертор', us_out: 'Мережі немає', us_outh: 'Червоним позначено час, коли мережі не було.', bm_poll: 'Опитування по Bluetooth', bm_get: 'Прочитати зараз', bm_note: 'Поки плата читає BMS, застосунок BMS до неї не підключиться.', bm_type: 'Тип BMS', bm_cl: 'Комірки, В', bm_mos: 'Ключі', bm_chg: 'заряд', bm_dis: 'розряд', bm_bal: 'балансування', bm_wait: 'Даних від BMS ще немає', bm_old: 'дані застаріли', bs_scanning: 'Плата шукає BMS поруч…', bs_locked: 'BMS JBD закрита паролем Bluetooth. Приберіть його в застосунку JBD.', bs_no_address: 'Адресу цієї BMS не задано. Виберіть її на сторінці плати: Налаштування → АКБ.', bs_searching: 'Шукаю BMS…', bs_connected: 'Підключено, читаю…', bs_not_found: 'BMS не знайдено. Закрийте застосунок BMS на телефоні.', bs_no_data: 'Підключено, але даних немає', bs_ok: 'Дані отримано', proto: 'Протокол', nolink: 'Плата на зв’язку, але інвертор їй не відповідає',
       t_flow: 'Схема', t_data: 'Дані', t_ctl: 'Керування', t_set: 'Налаштування',
       today: 'Сьогодні, кВт·год', solar: 'Сонце', grid: 'Мережа', home: 'Дім', battery: 'АКБ',
       k_pv: 'Сонце', k_grid: 'З мережі', k_load: 'Дім', k_chg: 'Заряд', k_dis: 'Розряд', k_cd: 'Заряд / розряд',
@@ -87,7 +87,7 @@
       gl: 'Meter limit', gl_on: 'Adjust charging to the house load', gl_now: 'From the grid now', gl_cur: 'Grid charging current now', gl_chg: 'Changes per day', gl_lim: 'Meter limit, W', gl_mar: 'Reserve, W', gl_del: 'Delay before raising the current, s', gl_cei: 'Normal grid charging current', gl_save: 'Save', gl_wait: 'Sent, waiting for the board…', gl_ok: 'Saved by the board', gl_no: 'The board did not confirm. Check the connection and try again.', gl_bad: 'Limit 500–15000 W, reserve 100–5000 W and at most 80 % of the limit, delay 30–1800 s.',
       gl_q1: 'Turn the limit on? The board will change the grid charging current by itself.', gl_q0: 'Turn the limit off? The normal charging current ({v}) returns and grid power is no longer limited.', gl_qs: 'Save: {v}?', gl_qa: 'The battery must allow this current.', gl_lock: 'The grid current is controlled by the meter limit.', gl_note: 'This is not a protection device: it takes about 10–20 seconds from switching an appliance on to lower charging. The reserve should be larger than your most powerful appliance that switches on suddenly.', gl_over_b: 'The house uses more than the meter limit. Switch something off.',
       gs_off: 'off', gs_on: 'on', gs_unsupported: 'this protocol cannot change the current', gs_no_data: 'the board is waiting for inverter data', gs_outage: 'no grid: the current is set for the present load', gs_full: 'charging at the normal current', gs_limited: 'current reduced to stay below the limit', gs_over: 'the house uses too much, the current is already at the minimum', gs_refused: 'the inverter does not accept the current',
-      bt_full: 'Full in', bt_empty: 'Empty in', bt_done: 'fully charged', g_bms: 'Battery · {b} BMS', bm_left: 'Remaining', bm_eta: 'Forecast', bm_cells: 'Cells, min / max', bm_dl: 'Cell difference', bm_cyc: 'Cycles', bm_upd: 'BMS data', bm_ago: '{v} min ago', bm_now: 'just now', bm_err: 'BMS errors', bm_int: 'Read the BMS', bm_op: 'only on opening', bm_ev: 'every', bm_agoh: '{v} h ago', bm_inth: 'The BMS is always read when you open the app. Each reading goes to the charts.', us_xgv: 'Grid input voltage, V', us_xsoc: 'Battery charge from the BMS, %', us_xbv: 'Battery voltage from the BMS, V', us_out: 'No grid', us_outh: 'Red marks the time when there was no grid.', bm_poll: 'Bluetooth polling', bm_get: 'Read now', bm_note: 'While the board reads the BMS, the BMS app cannot connect to it.', bm_type: 'BMS type', bm_cl: 'Cells, V', bm_mos: 'Switches', bm_chg: 'charge', bm_dis: 'discharge', bm_bal: 'balancing', bm_wait: 'No BMS data yet', bm_old: 'data is outdated', bs_scanning: 'The board is looking for a BMS nearby…', bs_locked: 'The JBD BMS is locked with a Bluetooth password. Remove it in the JBD app.', bs_no_address: 'The address of this BMS is not set. Choose it on the board page: Settings → Battery.', bs_searching: 'Looking for the BMS…', bs_connected: 'Connected, reading…', bs_not_found: 'BMS not found. Close the BMS app on the phone.', bs_no_data: 'Connected, but no data', bs_ok: 'Data received', proto: 'Protocol', nolink: 'The board is online, but the inverter does not answer it',
+      bt_full: 'Full in', bt_empty: 'Empty in', bt_done: 'fully charged', g_bms: 'Battery · {b} BMS', bm_left: 'Remaining', bm_eta: 'Forecast', bm_cells: 'Cells, min / max', bm_dl: 'Cell difference', bm_cyc: 'Cycles', bm_upd: 'BMS data', bm_ago: '{v} min ago', bm_now: 'just now', bm_err: 'BMS errors', bm_int: 'Read the BMS', bm_op: 'only on opening', bm_ev: 'every', bm_agoh: '{v} h ago', bm_inth: 'The BMS is always read when you open the app. Each reading goes to the charts.', us_xgv: 'Grid input voltage, V', us_xsoc: 'Battery charge from the BMS, %', us_xbv: 'Battery voltage from the BMS, V', us_xisoc: 'Battery charge from the inverter, %', us_xibv: 'Battery voltage from the inverter, V', us_ifw: 'Charts of the inverter charge level need firmware C3 1.32.0, C5 1.18.0, S3 1.18.0, C6 1.19.0 or later.', g_binv: 'Battery · inverter', us_out: 'No grid', us_outh: 'Red marks the time when there was no grid.', bm_poll: 'Bluetooth polling', bm_get: 'Read now', bm_note: 'While the board reads the BMS, the BMS app cannot connect to it.', bm_type: 'BMS type', bm_cl: 'Cells, V', bm_mos: 'Switches', bm_chg: 'charge', bm_dis: 'discharge', bm_bal: 'balancing', bm_wait: 'No BMS data yet', bm_old: 'data is outdated', bs_scanning: 'The board is looking for a BMS nearby…', bs_locked: 'The JBD BMS is locked with a Bluetooth password. Remove it in the JBD app.', bs_no_address: 'The address of this BMS is not set. Choose it on the board page: Settings → Battery.', bs_searching: 'Looking for the BMS…', bs_connected: 'Connected, reading…', bs_not_found: 'BMS not found. Close the BMS app on the phone.', bs_no_data: 'Connected, but no data', bs_ok: 'Data received', proto: 'Protocol', nolink: 'The board is online, but the inverter does not answer it',
       t_flow: 'Flow', t_data: 'Data', t_ctl: 'Control', t_set: 'Settings',
       today: 'Today, kWh', solar: 'Solar', grid: 'Grid', home: 'Home', battery: 'Battery',
       k_pv: 'Solar', k_grid: 'Grid in', k_load: 'Home', k_chg: 'Charge', k_dis: 'Discharge', k_cd: 'Charge / disch.',
@@ -204,9 +204,11 @@
     const m = Math.round(h * 6) * 10;
     return `${Math.floor(m / 60)} ${T('u_h')}${m % 60 ? ` ${m % 60} ${T('u_m')}` : ''}`;
   }
+  const batInv = d => !!d && d.sel.battery_source === 'Inverter';   // заряд АКБ показывать с инвертора
   // процент, температура и остаток времени. Время — по остатку ёмкости BMS и току инвертора, сглаженному за ~2 минуты
-  function batInfo(d) {
-    const s = d.s, bms = bmsOk(d) && d.sel.battery_source !== 'Inverter', o = { bms, soc: bms ? num(s.bms_soc) : num(d.j.bat_pct), cap: '', time: '', temp: '' };
+  // own — для строк самой BMS: её температура и прогноз нужны при любом источнике
+  function batInfo(d, own) {
+    const s = d.s, bms = bmsOk(d) && (own || !batInv(d)), o = { bms, soc: bms ? num(s.bms_soc) : num(d.j.bat_pct), cap: '', time: '', temp: '' };
     if (!bms) return o;
     const now = Date.now(), inv = num(d.j.bat_a) !== null, i = inv ? +d.j.bat_a : num(s.bms_current), left = num(s.bms_capacity);
     if (i !== null) {
@@ -417,7 +419,7 @@
 
   // ---------- данные ----------
   function bmsRows(d) {
-    const s = d.s, B = batInfo(d), a = bmsAge(d), m = a === null ? null : Math.floor(a / 60), mv = x => num(x) === null ? '—' : (+x).toFixed(3), er = (d.t.bms_errors || '').trim();
+    const s = d.s, B = batInfo(d, true), a = bmsAge(d), m = a === null ? null : Math.floor(a / 60), mv = x => num(x) === null ? '—' : (+x).toFixed(3), er = (d.t.bms_errors || '').trim();
     const mos = [['bms_charge_mos', 'bm_chg'], ['bms_discharge_mos', 'bm_dis']].filter(([k]) => d.b[k]).map(([k, t]) => `${T(t)} ${d.b[k] === 'ON' ? '✓' : '✕'}`);
     if (d.b.bms_balancing === 'ON') mos.push(T('bm_bal'));
     return [['level', f(s.bms_soc, 0, '%')], ['bm_eta', [B.cap, B.time].filter(Boolean).join(' ') || '—'], ['bm_left', f(s.bms_capacity, 1, 'Ah')], ['temp', B.temp || '—'],
@@ -434,7 +436,17 @@
   const bmsMsg = d => { const b = d.t.bms_state || ''; return b && b !== 'ok' && L.en['bs_' + b] ? T('bs_' + b) : ''; };
   // карточка на «Схеме»: заряд, мощность, остаток, температура, ячейки
   let bfSig = '';
-  function renderBmsFlow(d) {
+  // выбран инвертор: в той же карточке заряд, напряжение, ток и мощность с инвертора
+  function renderInvFlow(d, v) {
+    const j = d.j, soc = num(j.bat_pct), has = shown('c') && (soc !== null || num(j.bat_v) !== null);
+    $('bmsflow').classList.toggle('hide', !has); if (!has) return;
+    const html = `<div class="bmh"><h2>${esc(T('g_binv'))}</h2><span>${esc(v.batW === null ? '' : v.batW > 5 ? T('charging') : v.batW < -5 ? T('discharging') : T('idle'))}</span></div>
+      <div class="bmm"><b>${f(soc, 0, '%')}</b><span>${esc([f(j.bat_v, 1, 'V'), f(j.bat_a, 1, 'A'), fw(v.batW)].join(' · '))}</span></div>
+      <div class="bmb"><i style="width:${Math.max(0, Math.min(100, soc || 0))}%"></i></div>`;
+    if (html !== bfSig) { bfSig = html; $('bmsflow').innerHTML = html; }
+  }
+  function renderBmsFlow(d, v) {
+    if (batInv(d)) return renderInvFlow(d, v);
     const s = d.s, soc = num(s.bms_soc), has = shown('c') && (soc !== null || (!!d.sel.bms_interval && bmsOn(d)));
     $('bmsflow').classList.toggle('hide', !has); if (!has) return;
     const B = batInfo(d), old = soc !== null && !bmsOk(d), dl = num(s.bms_cell_delta), er = (d.t.bms_errors || '').trim(), c = Math.max(0, Math.min(100, soc || 0));
@@ -1054,7 +1066,7 @@
     for (let i = last - 287; i <= last; i++) { const h = ((i * step + tz) / 3600) % 24, pv = Math.max(0, Math.round(2400 * Math.sin((h - 7) / 11 * Math.PI))) * (h > 7 && h < 18), ld = Math.round(500 + 250 * Math.sin(i / 5) + (h > 18 && h < 22 ? 1300 : 0) + (h > 7 && h < 9 ? 900 : 0)), b = Math.round(pv > ld ? Math.min(pv - ld, 1500) : h > 18 ? -ld * .6 : 0); p.push([ld, Math.max(0, ld + b - pv), pv, b]); }
     const day = k => { const w = 1 + .25 * Math.sin(k * 1.7); return [1180 * w, 520 * w, 840 * (1 + .4 * Math.sin(k)), 410, 330].map(Math.round); }, T0 = +now + tz * 1000, days = [], mo = {};
     for (let k = 60; k > 0; k--) { const e = day(k), q = pk(new Date(T0 - k * 864e5)); days.push([q, ...e]); const m = mo[q >> 5] || (mo[q >> 5] = [0, 0, 0, 0, 0]); e.forEach((v, i) => { m[i] += v; }); }
-    const x = p.map((r, i) => { const g = i > 205 && i < 219 ? 0 : Math.round(229 + 5 * Math.sin(i / 17) + 2 * Math.sin(i / 3)), s = 62 + 26 * Math.sin((i - 150) / 46); return i % 3 ? [g] : [g, Math.round(s), Math.round(2560 + s * 1.3)]; });
+    const x = p.map((r, i) => { const g = i > 205 && i < 219 ? 0 : Math.round(229 + 5 * Math.sin(i / 17) + 2 * Math.sin(i / 3)), s = 62 + 26 * Math.sin((i - 150) / 46); const inv = [Math.round(s - 3), Math.round(2550 + s * 1.3)]; return i % 3 ? [g, null, null, ...inv] : [g, Math.round(s), Math.round(2560 + s * 1.3), ...inv]; });
     return dhist = { v: 1, tz, step, t0: (last - 287) * step, p, x, today: [pk(new Date(T0)), 642, 281, 505, 240, 160], days, months: Object.keys(mo).map(k => [+k, ...mo[k]]) };
   }
 
@@ -1105,18 +1117,21 @@
 
   // графики под основным, только для дня: напряжение сети и данные BMS. Ряды — usData.x, точки те же, что в usData.p
   // имя, цвет, делитель, знаков после запятой, через сколько секунд без данных рвать линию
-  const USX = [['gv', 'var(--u2)', 1, 0, 0], ['soc', 'var(--u1)', 1, 0, 25200], ['bv', 'var(--u4)', 100, 1, 25200]];
-  const usXv = (P, i, j) => { const r = P.x && P.x[i]; return r && r[j] != null ? r[j] / USX[j][2] : null; };
+  const USX = [['gv', 'var(--u2)', 1, 0, 0], ['soc', 'var(--u1)', 1, 0, 25200], ['bv', 'var(--u4)', 100, 1, 25200], ['isoc', 'var(--u1)', 1, 0, 0], ['ibv', 'var(--u4)', 100, 1, 0]];
+  // заряд и напряжение АКБ — из выбранного источника: BMS или инвертор
+  const usSrc = ([k]) => k === 'gv' || (k[0] === 'i') === batInv(dev() && st(dev().id));
+  const usXv = (P, i, j) => { const r = P.x && P.x[i], q = USX.indexOf(j); return r && r[q] != null ? r[q] / j[2] : null; };
   function usExtra(P) {
-    const t = UT, el = $('us-x'), list = P.x ? USX.map((s, i) => ({s, v: P.x.map(r => r && r[i] != null ? r[i] / s[2] : null)})).filter(q => q.v.some(v => v != null)) : [];
+    const t = UT, el = $('us-x'), list = P.x ? USX.map((s, i) => ({s, v: P.x.map(r => r && r[i] != null ? r[i] / s[2] : null)})).filter(q => usSrc(q.s) && q.v.some(v => v != null)) : [];
     el.innerHTML = list.map(({s, v}) => `<div class=note style="margin:14px 0 4px">${t['us_x' + s[0]]}</div><div class=uschart id=us-x-${s[0]} style="min-height:150px"></div>${s[0] === 'gv' && v.includes(0) ? `<div class=note>${t.us_outh}</div>` : ''}`).join('');
+    if (P.x && batInv(st(dev().id)) && !list.some(q => q.s[0][0] === 'i')) el.innerHTML += `<div class=note style="margin:14px 0 4px">${t.us_ifw}</div>`;
     list.forEach(({s, v}) => usLine($('us-x-' + s[0]), P, s, v));
   }
   function usLine(box, P, [k, col, , dec, gap], v) {
     const t = UT, n = v.length, W = Math.max(240, box.clientWidth), H = 150, L = 34, R = 8, TP = 8, B = 22, pw = W - L - R, ph = H - TP - B, out = x => k === 'gv' && x === 0;
     const q = v.filter(x => x != null && !out(x)), pad = k === 'gv' ? 3 : .2, mn = q.length ? Math.min(...q) - pad : 220, mx = q.length ? Math.max(...q) + pad : 240;
-    const raw = (mx - mn) / 3, e10 = 10 ** Math.floor(Math.log10(raw)), st = k === 'soc' ? 25 : Math.max(k === 'gv' ? 5 : .1, [1, 2, 5, 10].map(x => x * e10).find(x => x >= raw - 1e-9));
-    const lo = k === 'soc' ? 0 : Math.floor(mn / st + 1e-9) * st, hi = k === 'soc' ? 100 : Math.ceil(mx / st - 1e-9) * st, X = i => L + i / n * pw, Y = x => TP + ph - (x - lo) / (hi - lo) * ph;
+    const raw = (mx - mn) / 3, e10 = 10 ** Math.floor(Math.log10(raw)), st = /soc$/.test(k) ? 25 : Math.max(k === 'gv' ? 5 : .1, [1, 2, 5, 10].map(x => x * e10).find(x => x >= raw - 1e-9));
+    const lo = /soc$/.test(k) ? 0 : Math.floor(mn / st + 1e-9) * st, hi = /soc$/.test(k) ? 100 : Math.ceil(mx / st - 1e-9) * st, X = i => L + i / n * pw, Y = x => TP + ph - (x - lo) / (hi - lo) * ph;
     let g = '', c = null, last = 0; const segs = [], mg = gap / usData.step;
     for (let x = lo; x <= hi + 1e-6; x += st) g += `<line x1=${L} x2=${W - R} y1=${Y(x)} y2=${Y(x)} class=${x > lo ? 'usgl' : 'usax'} /><text x=${L - 5} y=${Y(x) + 4} text-anchor=end>${usNum(x, st < 1 ? 1 : 0)}</text>`;
     P.ticks.forEach(([x, s], i) => { g += `<text x=${X(x)} y=${H - 5} text-anchor=${i ? i === P.ticks.length - 1 ? 'end' : 'middle' : 'start'}>${s}</text>`; });
@@ -1139,7 +1154,7 @@
       if (i < 0) { off(); return; }
       const x = X(i + .5), o = out(v[i]);
       cur.innerHTML = `<line x1=${x} x2=${x} y1=${TP} y2=${TP + ph} class=uscr />` + (o ? '' : `<circle cx=${x} cy=${Y(v[i])} r=4 fill="${col}" class=usdot />`);
-      tip.innerHTML = `<b>${o ? t.us_out : usNum(v[i], dec) + (k === 'soc' ? ' %' : ' ' + (cfg.lang === 'en' ? 'V' : 'В'))}</b> · ${P.lbl(i)}`;
+      tip.innerHTML = `<b>${o ? t.us_out : usNum(v[i], dec) + (/soc$/.test(k) ? ' %' : ' ' + (cfg.lang === 'en' ? 'V' : 'В'))}</b> · ${P.lbl(i)}`;
       tip.classList.remove('hide'); tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x < W / 2 ? x + 12 : x - tip.offsetWidth - 12)) + 'px';
     };
     box.onpointerleave = off;
@@ -1210,8 +1225,8 @@
       const d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0; if (!d) return; ev.preventDefault();
       let i = idx < 0 ? (d > 0 ? -1 : n) : idx; do i += d; while (i >= 0 && i < n && !P.rows[i]); if (i >= 0 && i < n) pick(i);
     };
-    usExtra(P); const xs = P.x ? USX : [];
-    $('us-table').innerHTML = `<table><tr><th>${P.head}</th>${US.map(([k]) => `<th>${t['us_' + k]}</th>`).join('')}${xs.map(s => `<th>${t['us_x' + s[0]]}</th>`).join('')}</tr>${P.rows.map((r, i) => r || (P.x && P.x[i]) ? `<tr><td>${P.csv(i)}</td>${(r || US.map(() => null)).map(v => `<td>${usNum(v, 2)}</td>`).join('')}${xs.map((s, j) => `<td>${usNum(usXv(P, i, j), s[3])}</td>`).join('')}</tr>` : '').join('')}</table><p class=note>${P.unit}</p>`;
+    usExtra(P); const xs = P.x ? USX.filter(usSrc) : [];
+    $('us-table').innerHTML = `<table><tr><th>${P.head}</th>${US.map(([k]) => `<th>${t['us_' + k]}</th>`).join('')}${xs.map(s => `<th>${t['us_x' + s[0]]}</th>`).join('')}</tr>${P.rows.map((r, i) => r || (P.x && P.x[i]) ? `<tr><td>${P.csv(i)}</td>${(r || US.map(() => null)).map(v => `<td>${usNum(v, 2)}</td>`).join('')}${xs.map(s => `<td>${usNum(usXv(P, i, s), s[3])}</td>`).join('')}</tr>` : '').join('')}</table><p class=note>${P.unit}</p>`;
   }
   function usInit() {
     $('us-seg').innerHTML = [['d', 'us_day'], ['m', 'us_month'], ['y', 'us_year']].map(([k, n]) => `<button type="button" data-usm="${k}">${esc(T(n))}</button>`).join('');
@@ -1220,8 +1235,8 @@
     $('us-prev').onclick = () => { usOff++; usRender(); }; $('us-next').onclick = () => { usOff--; usRender(); };
     $('us-get').onclick = () => { HR.err = ''; HR.tries = 0; if (HR.id !== dev().id) HR.id = dev().id; histAsk(); if (cfg.demo) return; usRender(); };
     $('us-csv').onclick = () => {
-      const P = usView, t = UT; if (!P) return; const xs = P.x ? USX : [];
-      const txt = [[P.head, ...US.map(([k]) => `${t['us_' + k]}, ${P.unit}`), ...xs.map(s => t['us_x' + s[0]])], ...P.rows.map((r, i) => (r || (P.x && P.x[i])) && [P.csv(i), ...(r || US.map(() => null)).map(v => v == null ? '' : v.toFixed(3).replace('.', ',')), ...xs.map((s, j) => { const v = usXv(P, i, j); return v == null ? '' : String(v).replace('.', ','); })]).filter(Boolean)].map(r => r.map(c => `"${c}"`).join(';')).join('\r\n');
+      const P = usView, t = UT; if (!P) return; const xs = P.x ? USX.filter(usSrc) : [];
+      const txt = [[P.head, ...US.map(([k]) => `${t['us_' + k]}, ${P.unit}`), ...xs.map(s => t['us_x' + s[0]])], ...P.rows.map((r, i) => (r || (P.x && P.x[i])) && [P.csv(i), ...(r || US.map(() => null)).map(v => v == null ? '' : v.toFixed(3).replace('.', ',')), ...xs.map(s => { const v = usXv(P, i, s); return v == null ? '' : String(v).replace('.', ','); })]).filter(Boolean)].map(r => r.map(c => `"${c}"`).join(';')).join('\r\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], {type: 'text/csv'})); a.download = `energy-${P.file}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
   }
@@ -1253,7 +1268,7 @@
     else if (v.gridOk === false) b = ['bad', T('light_off_b')];
     else if (glOver(d)) b = ['bad', T('gl_over_b')];
     bn.className = 'banner' + (b ? ' ' + b[0] : ' hide'); bn.textContent = b ? b[1] : '';
-    if (view === 'flow') { renderFlow(d, v); renderBmsFlow(d); renderLog(); }
+    if (view === 'flow') { renderFlow(d, v); renderBmsFlow(d, v); renderLog(); }
     if (view === 'data') renderData(d, v);
     if (view === 'ctl') renderCtl(d);
     histTick(); bmsTick(); appTick();
